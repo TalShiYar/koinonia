@@ -17,18 +17,28 @@ const canon = o => (o === null || typeof o !== 'object') ? JSON.stringify(o)
 const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
 
 // PROVA: o id TEM de ser o hash da chave pública, a assinatura TEM de fechar e o desafio TEM de ser o desta conexão.
-async function confere(env, c) {
+// [CRI-R1 2026-12-02] prova de trabalho opcional: com a variável POW_BITS = k > 0 no Worker, a PROVA tem de trazer body.pow com
+// SHA-256(chave pública ‖ pow) começando por k bits zero (O-CONLUIO). Sem a variável (padrão), nada muda.
+const bitsZero = u8 => { let k = 0; for (const b of u8) { if (b === 0) { k += 8; continue; } return k + Math.clz32(b) - 24; } return k; };
+async function conferePow(env, k) {
+    if (!(k > 0)) return '';
+    if (typeof env.body.pow !== 'string' || env.body.pow.length > 16) return 'sem-pow';
+    const raw = unb64(env.pub), n = unb64(env.body.pow), buf = new Uint8Array(raw.length + n.length); buf.set(raw); buf.set(n, raw.length);
+    return bitsZero(new Uint8Array(await crypto.subtle.digest('SHA-256', buf))) >= k ? '' : 'pow-fraco';
+}
+async function confere(env, c, powBits = 0) {
     if (!env || env.v !== 1 || env.t !== 'PROVA' || typeof env.from !== 'string' || env.from.length > 32 || typeof env.pub !== 'string' || typeof env.sig !== 'string') return 'formato';
     if (!env.body || env.body.c !== c || env.body.aud !== 'koinonia-relay') return 'desafio';
     const raw = unb64(env.pub);
     if (b64(new Uint8Array(await crypto.subtle.digest('SHA-256', raw))).slice(0, 22) !== env.from) return 'id-nao-bate';
     const key = await crypto.subtle.importKey('raw', raw, ECDSA, false, ['verify']);
     const { sig, pub, h, ...assinado } = env;
-    return (await crypto.subtle.verify(SIG, key, unb64(sig), enc.encode(canon(assinado)))) ? '' : 'assinatura';
+    if (!(await crypto.subtle.verify(SIG, key, unb64(sig), enc.encode(canon(assinado))))) return 'assinatura';
+    return conferePow(env, powBits);   // [CRI-R1]
 }
 
 export class Sala {
-    constructor(state) { this.state = state; }
+    constructor(state, env) { this.state = state; this.powBits = Number((env && env.POW_BITS) || 0) | 0; }   // [CRI-R1]
     async fetch(req) {
         if (new URL(req.url).pathname === '/__hora')            // relógio de referência medido PELO MESMO caminho do WebSocket (mesma Durable Object)
             return new Response(JSON.stringify({ t: Date.now() }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
@@ -48,7 +58,7 @@ export class Sala {
         const att = ws.deserializeAttachment() || {};
         if (!att.id) {                                           // ainda não provou quem é: só a PROVA é ouvida
             if (env.t !== 'PROVA') return;
-            let erro = 'cripto'; try { erro = await confere(env, att.c); } catch (_) {}
+            let erro = 'cripto'; try { erro = await confere(env, att.c, this.powBits); } catch (_) {}
             if (erro) { try { ws.send(JSON.stringify({ t: 'RECUSADO', motivo: erro })); } catch (_) {} return; }
             ws.serializeAttachment({ id: env.from });
             try { ws.send(JSON.stringify({ t: 'ACEITO', id: env.from })); } catch (_) {}

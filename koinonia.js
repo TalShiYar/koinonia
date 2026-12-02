@@ -68,6 +68,9 @@ export async function createIdentity(saved) {
     };
 }
 async function idOf(raw) { return b64(new Uint8Array(await subtle().digest('SHA-256', raw))).slice(0, 22); }
+// [CRI-R1] prova de trabalho: menor nonce (contador de 8 bytes) com SHA-256(raw ‖ nonce) começando por k bits zero. Exportada para o relay conferir.
+export function bitsZeroIniciais(u8) { let k = 0; for (const b of u8) { if (b === 0) { k += 8; continue; } return k + Math.clz32(b) - 24; } return k; }
+export async function acharPow(raw, k) { const buf = new Uint8Array(raw.length + 8); buf.set(raw); for (let n = 0; ; n++) { let x = n; for (let i = 0; i < 8; i++) { buf[raw.length + i] = x & 255; x = Math.floor(x / 256); } if (bitsZeroIniciais(new Uint8Array(await subtle().digest('SHA-256', buf))) >= k) return b64(buf.slice(raw.length)); } }
 
 // Selo (ECIES): ECDH(priv, pub) → HKDF-SHA256(sal = chave efêmera, info = destino) → chave AES-GCM-256.
 async function chaveSelo(privEcdh, pubRaw, sal, para) {
@@ -168,8 +171,13 @@ const DEF = {
 };
 
 export class Node {
-    static async create(opts = {}) {
-        const n = new Node(opts); n.ident = opts.identity || await createIdentity(); n.id = n.ident.id; n._start(); return n;
+        static async create(opts = {}) {
+        const n = new Node(opts); n.ident = opts.identity || await createIdentity(); n.id = n.ident.id;
+        // [CRI-R1 2026-12-02] PROVA DE TRABALHO opcional (brainstorm §5.6, O-CONLUIO): com cfg.powBits = k > 0, o nó acha um nonce com
+        // SHA-256(chave pública ‖ nonce) começando por k bits zero (~2^k resumos; k = 16 ≈ 1–5 s no celular) e o manda na PROVA ao relay.
+        // Padrão 0 = desligado (o protocolo fica idêntico à v0.2). Id continua grátis para quem tem 1; caro para quem quer 1000.
+        if ((n.cfg.powBits | 0) > 0 && !n.ident.pow) n.ident.pow = await acharPow(unb64(n.ident.pubB64), n.cfg.powBits | 0);
+        n._start(); return n;
     }
     constructor(opts) {
         this.cfg = { ...DEF, ...opts }; this.now = this.cfg.now;
@@ -382,7 +390,7 @@ export class Node {
     async _onDesafio(link, env) {
         if (!link || link.relay !== true || typeof env.c !== 'string' || env.c.length > 64) return;
         this.stat.relayProvado = false;
-        this._raw(await this._env('PROVA', null, { c: env.c, aud: 'koinonia-relay' }), link);
+        this._raw(await this._env('PROVA', null, { c: env.c, aud: 'koinonia-relay', ...(this.ident.pow ? { pow: this.ident.pow } : {}) }), link);   // [CRI-R1] pow só se houver
     }
     // ---- recado selado: abre, confere que o envelope de dentro é um NOTE para mim com a mesma validade, e processa como NOTE
     async _onSeal(link, env) {
