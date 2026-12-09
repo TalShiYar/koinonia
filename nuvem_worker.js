@@ -14,9 +14,18 @@
 // CHAVE (opcional, recomendada): segredo NUVEM_CHAVE → toda chamada a /lote e /estado precisa do cabeçalho x-nuvem-chave igual.
 // TETO DIÁRIO: LOTES_DIA (padrão 15 000) — acima disso responde 429 até 00:00 UTC (folga para os outros Workers da conta, que somam 100 000/dia).
 // Publicar: ver PUBLICAR_NUVEM.md (npx wrangler deploy -c wrangler.nuvem.toml).
+// ── 1.1.0 (09/12/2026, rodada AZB-R1): COFRE — o plano C do A.Z.B.A.T.I.U.M. (o cofre do hub no celular) ──
+//   Rotas novas, SÓ com o segredo NUVEM_CHAVE configurado (sem ele o cofre responde 403; o laboratório segue como antes):
+//     POST /cofre/guardar {v:1, nome, parte, partes, hash, dados}   (dados ≤ 1 MB por parte; um nome = um texto JSON em partes)
+//     GET  /cofre/info?nome=   → {partes, recebidas, hash, bytes, em}   (o hub confere o hash antes de liberar o espaço local)
+//     GET  /cofre/ler?nome=&parte=   · GET /cofre/lista   · POST /cofre/apagar {nome}
+//   Fica num Durable Object SEPARADO (nome 'cofre', mesma classe: sem migração nova). Plano grátis (docs da Cloudflare, lidas em 09/12/2026):
+//   5 GB por conta e 1 GB por objeto SQLite; aqui o teto é COFRE_MAX_BYTES (900 MB) e COFRE_ESCRITAS_DIA (5 000 partes/dia).
+//   O Worker NÃO lê nem interpreta o conteúdo: guarda texto, devolve texto. Nada aqui executa o que chega.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const VERSAO = '1.0.0';
-const CFG = { LOTES_DIA: 15000, MAX_UNID_LOTE: 20_000_000, MAX_TAREFAS: 64, MAX_PROBS: 32, MAX_BYTES: 262144, ESPACO_MAX: 2 ** 30, TTL_PROB_MS: 24 * 3600e3 };
+const VERSAO = '1.1.0';
+const CFG = { LOTES_DIA: 15000, MAX_UNID_LOTE: 20_000_000, MAX_TAREFAS: 64, MAX_PROBS: 32, MAX_BYTES: 262144, ESPACO_MAX: 2 ** 30, TTL_PROB_MS: 24 * 3600e3,
+  COFRE_PARTE_MAX: 1_048_576, COFRE_MAX_BYTES: 900 * 2 ** 20, COFRE_ESCRITAS_DIA: 5000, COFRE_PARTES_MAX: 4096, COFRE_NOME_MAX: 200 };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,x-nuvem-chave', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...CORS } });
 
@@ -168,6 +177,7 @@ export class Laboratorio {
   async _dia() { const k = 'd:' + hojeUTC(); return { k, v: (await this.st.get(k)) || { lotes: 0, tarefas: 0, testados: 0, achados: 0, bib: 0, falta: 0, recusados: 0 } }; }
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/cofre/')) return this._cofre(req, url);   // [1.1.0] plano C do A.Z.B.A.T.I.U.M. (só no objeto 'cofre')
     if (url.pathname === '/estado') {
       const { v } = await this._dia(); const tot = (await this.st.get('tot')) || { lotes: 0, testados: 0, achados: 0, esgotados: 0 };
       return json({ ok: true, modulo: 'N.U.V.E.M.', versao: VERSAO, hoje: hojeUTC(), dia: v, total: tot, tetoLotesDia: CFG.LOTES_DIA, maxUnidLote: CFG.MAX_UNID_LOTE, chave: !!this.env.NUVEM_CHAVE });
@@ -214,6 +224,52 @@ export class Laboratorio {
     if (!(await this.st.getAlarm())) await this.st.setAlarm(agora + 6 * 3600e3);
     return json({ ok: true, v: 1, r: R, sobra: orc, dia: { lotes: dia.v.lotes, teto: CFG.LOTES_DIA } });
   }
+  // ═════ [1.1.0] COFRE: texto em partes, com hash e conferência; teto de bytes e de escritas por dia ═════
+  async _cofre(req, url) {
+    const rota = url.pathname.slice('/cofre/'.length), nomeOk = n => typeof n === 'string' && n.length > 0 && n.length <= CFG.COFRE_NOME_MAX;
+    const tot = (await this.st.get('ct')) || { bytes: 0, dia: hojeUTC(), escritas: 0 };
+    if (tot.dia !== hojeUTC()) { tot.dia = hojeUTC(); tot.escritas = 0; }
+    if (rota === 'lista' && req.method === 'GET') {
+      const L = await this.st.list({ prefix: 'cm:', limit: 2000 }), itens = [];
+      for (const [k, m] of L) itens.push({ nome: k.slice(3), partes: m.partes, recebidas: m.rec.length, bytes: m.bytes, hash: m.hash, em: m.em });
+      return json({ ok: true, itens, bytes: tot.bytes, teto: CFG.COFRE_MAX_BYTES, escritasHoje: tot.escritas, tetoEscritasDia: CFG.COFRE_ESCRITAS_DIA });
+    }
+    if ((rota === 'info' || rota === 'ler') && req.method === 'GET') {
+      const nome = url.searchParams.get('nome'); if (!nomeOk(nome)) return json({ ok: false, erro: 'nome' }, 400);
+      const m = await this.st.get('cm:' + nome); if (!m) return json({ ok: false, erro: 'não há' }, 404);
+      if (rota === 'info') return json({ ok: true, nome, partes: m.partes, recebidas: m.rec.length, hash: m.hash, bytes: m.bytes, em: m.em });
+      const i = Number(url.searchParams.get('parte')); if (!Number.isInteger(i) || i < 0 || i >= m.partes) return json({ ok: false, erro: 'parte' }, 400);
+      const d = await this.st.get('cp:' + nome + '#' + i); if (typeof d !== 'string') return json({ ok: false, erro: 'parte ausente' }, 404);
+      return json({ ok: true, nome, parte: i, partes: m.partes, dados: d });
+    }
+    if (req.method !== 'POST') return json({ ok: false, erro: 'rota' }, 404);
+    let c; try { const t = await req.text(); if (t.length > CFG.COFRE_PARTE_MAX + 4096) return json({ ok: false, erro: 'grande' }, 413); c = JSON.parse(t); } catch (_) { return json({ ok: false, erro: 'json' }, 400); }
+    if (!c || !nomeOk(c.nome)) return json({ ok: false, erro: 'nome' }, 400);
+    if (rota === 'apagar') {
+      const m = await this.st.get('cm:' + c.nome); if (!m) return json({ ok: true, apagado: false });
+      for (let i = 0; i < m.partes; i++) await this.st.delete('cp:' + c.nome + '#' + i);
+      await this.st.delete('cm:' + c.nome); tot.bytes = Math.max(0, tot.bytes - m.bytes); await this.st.put('ct', tot);
+      return json({ ok: true, apagado: true });
+    }
+    if (rota !== 'guardar') return json({ ok: false, erro: 'rota' }, 404);
+    const partes = c.partes | 0, i = c.parte | 0;
+    if (c.v !== 1 || typeof c.dados !== 'string' || typeof c.hash !== 'string' || partes < 1 || partes > CFG.COFRE_PARTES_MAX || i < 0 || i >= partes || c.dados.length > CFG.COFRE_PARTE_MAX) return json({ ok: false, erro: 'formato' }, 400);
+    if (tot.escritas >= CFG.COFRE_ESCRITAS_DIA) return json({ ok: false, erro: 'cota_diaria' }, 429);
+    let m = await this.st.get('cm:' + c.nome);
+    if (m && (m.hash !== c.hash || m.partes !== partes)) {   // versão nova do mesmo nome: as partes velhas saem
+      for (let k = 0; k < m.partes; k++) await this.st.delete('cp:' + c.nome + '#' + k);
+      tot.bytes = Math.max(0, tot.bytes - m.bytes); m = null;
+    }
+    if (!m) m = { partes, hash: c.hash, bytes: 0, rec: [], tam: [], em: Date.now() };
+    const ja = m.rec.indexOf(i), velho = ja >= 0 ? (m.tam[ja] | 0) : 0;
+    if (tot.bytes - velho + c.dados.length > CFG.COFRE_MAX_BYTES) return json({ ok: false, erro: 'cofre cheio', bytes: tot.bytes, teto: CFG.COFRE_MAX_BYTES }, 507);
+    try { await this.st.put('cp:' + c.nome + '#' + i, c.dados); }
+    catch (e) { return json({ ok: false, erro: 'armazenamento: ' + String((e && e.message) || e).slice(0, 80) }, 507); }   // SQLITE_FULL: leitura e apagar seguem valendo
+    if (ja >= 0) m.tam[ja] = c.dados.length; else { m.rec.push(i); m.tam.push(c.dados.length); }
+    m.bytes += c.dados.length - velho; m.em = Date.now(); tot.bytes += c.dados.length - velho; tot.escritas++;
+    await this.st.put('cm:' + c.nome, m); await this.st.put('ct', tot);
+    return json({ ok: true, nome: c.nome, parte: i, recebidas: m.rec.length, partes: m.partes });
+  }
   // faxina 4×/dia: dados de problema com mais de 24 h saem (testemunhas e esgotados ficam: são a biblioteca)
   async alarm() {
     const lim = Date.now() - CFG.TTL_PROB_MS; let apagados = 0;
@@ -232,6 +288,14 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === '/' || url.pathname === '/saude') return json({ ok: true, modulo: 'N.U.V.E.M.', versao: VERSAO });
+    if (url.pathname.startsWith('/cofre/')) {   // [1.1.0] cofre: a chave é OBRIGATÓRIA (sem NUVEM_CHAVE configurada, ninguém guarda nada aqui)
+      if (!env.NUVEM_CHAVE) return json({ ok: false, erro: 'o cofre exige o segredo NUVEM_CHAVE (npx wrangler secret put NUVEM_CHAVE -c wrangler.nuvem.toml)' }, 403);
+      if (req.headers.get('x-nuvem-chave') !== env.NUVEM_CHAVE) return json({ ok: false, erro: 'chave' }, 401);
+      if (!env.LAB) return json({ ok: false, erro: 'sem o Durable Object LAB (confira o wrangler.nuvem.toml)' }, 503);
+      const cof = env.LAB.get(env.LAB.idFromName('cofre'));
+      try { return await cof.fetch(new Request('https://lab' + url.pathname + url.search, { method: req.method, body: req.method === 'POST' ? await req.text() : undefined })); }
+      catch (e) { return json({ ok: false, erro: 'cofre: ' + String((e && e.message) || e).slice(0, 120) }, 503); }
+    }
     if (url.pathname !== '/estado' && url.pathname !== '/lote') return json({ ok: false, erro: 'rota fora da lista fixa' }, 404);
     if (env.NUVEM_CHAVE && req.headers.get('x-nuvem-chave') !== env.NUVEM_CHAVE) return json({ ok: false, erro: 'chave' }, 401);
     if (!env.LAB) return json({ ok: false, erro: 'sem o Durable Object LAB (confira o wrangler.nuvem.toml)' }, 503);
