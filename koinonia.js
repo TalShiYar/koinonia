@@ -26,6 +26,11 @@
 //   • relay manda DESAFIO; o nó responde PROVA assinada (só em enlace marcado relay=true: nunca a pedido de um par).
 //   Custo: 1 ECDH + 1 HKDF + 1 AES-GCM por recado (≈ 1 ms). O relay continua vendo: destino, tamanho, hora, e QUAL
 //   conexão (já provada) entregou o selo — o "de quem" só se esconde do que fica guardado e de quem escuta a sala.
+// [LW-E5 2026-12-10] dois ganchos opcionais para o grafo de confiança da família LessWrong (confianca_grafo.js, EigenKarma):
+//   • usarConfianca(fn): _pick multiplica o mérito de cada candidata por clamp(fn(id), 0,25, 1,5) — confiança PERSONALIZADA
+//     (PageRank pessoal a partir deste nó), não popularidade global.
+//   • ouvirAval(fn): _settle avisa fn(deQuem, par, acerto, peso) — este nó → par, e cada quem-indicou → par (meio peso).
+//   Sem fn registrado o protocolo e a escolha ficam idênticos aos da v0.2. Nada sai pela rede.
 // ============================================================================
 
 const enc = new TextEncoder();
@@ -201,7 +206,11 @@ export class Node {
         this.onevent = null;
         this.notasVistas = new Map();   // id da nota -> validade (anti-repetição; guarde com exportNotas/importNotas)
         this.onnote = null;             // ({id, from, name, cap, data, ts, exp, nivel}) => void
+        this._confFn = null;            // [LW-E5] fator de confiança por candidata (null = v0.2)
+        this._ouvintes = [];            // [LW-E5] ≤ 4 ouvintes de aval
     }
+    usarConfianca(fn) { this._confFn = typeof fn === 'function' ? fn : null; return this; }                                 // [LW-E5]
+    ouvirAval(fn) { if (typeof fn === 'function') { this._ouvintes.push(fn); if (this._ouvintes.length > 4) this._ouvintes.shift(); } return this; }   // [LW-E5]
     _start() {
         const t = setInterval(() => this._autopilot(), this.cfg.calibMs);
         if (t.unref) t.unref(); this._timers.push(t);
@@ -270,6 +279,15 @@ export class Node {
     _settle(peer, cap, hit, w) {
         const ev = this.ledger.write(peer, cap, hit, w);
         this.ledger.settleRefs(peer, cap, hit, w);
+        if (this._ouvintes.length) {                                    // [LW-E5] arestas para o grafo de confiança
+            const refs = this.ledger.refs.get(peer + '|' + cap), t = this.now();
+            for (const fn of this._ouvintes) {
+                try {
+                    fn(this.id, peer, !!hit, w);
+                    if (refs) for (const s of refs) if (s.id && t - s.t <= this.cfg.refValidMs) fn(s.id, peer, !!hit, 0.5 * w);
+                } catch (_) {}
+            }
+        }
         if (ev === 'restricao') this._ev('restricao', `${peer.slice(0, 6)} em ${cap}: raio reduzido; volta sozinho com evidência nova`);
     }
 
@@ -279,7 +297,8 @@ export class Node {
         for (const id of cands.slice(0, 24)) {
             const r = this.ledger.read(id, cap);
             if (critical && (r.tier < 2 || r.restr)) continue;
-            const merito = r.restr ? 0 : (r.n >= N1 ? clamp(0.5 + 2.5 * r.skill, 0, 1) : 0.5);   // sem prova = neutro; em restrição = 0
+            let merito = r.restr ? 0 : (r.n >= N1 ? clamp(0.5 + 2.5 * r.skill, 0, 1) : 0.5);   // sem prova = neutro; em restrição = 0
+            if (this._confFn && merito > 0) { let fc = 1; try { fc = +this._confFn(id); } catch (_) { fc = 1; } merito *= Number.isFinite(fc) ? clamp(fc, 0.25, 1.5) : 1; }   // [LW-E5]
             const rod = 1 / (1 + 0.5 * this._loadOf(id));
             const p = this.peers.get(id); const livre = p && p.busy && this.now() < p.busy ? 0.1 : 1;
             const s = 0.5 * merito + 0.2 * livre + 0.3 * rod + (r.tier === 0 && !r.restr ? 0.25 : 0);   // em restrição: sem cadeira de novato (só a missão de calibração a reabilita)

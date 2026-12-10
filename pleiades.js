@@ -27,6 +27,13 @@
 //   • agrega({sem, forca}) puro → a aduana compara o mundo SEM e COM cada leitura.
 //   • teste de adulteração: localStorage.pleiadesMentir = '1' faz ESTE aparelho mentir (hora +5 s, RTT 5 ms, bateria 100 %).
 // Depende só do Node da Koinonia (serve/request com check). Não toca o mundo das entidades; só entrega sentidos (getContextAugment).
+// v1.2 [LW 2026-12-10] QUARENTENA SEPARADA + TESTEMUNHAS CORRELACIONADAS (ADUANA 1.2).
+//   • Leitura de par cuja origem a aduana pôs em quarentena (origemDe(id) === 'quarentena') NÃO entra nos sentidos de sempre:
+//     vai para env_rede_q_rtt / env_rede_q_bat / env_rede_q_mag (0 quando não há nenhuma). É por eles que o C11 (roteamento)
+//     sabe que o treino da vez carrega dado suspeito e o manda só para a ala de quarentena do cérebro.
+//   • Pares PARENTES (mesma semente de código, aduana.parentesDe(id) = tamanho do grupo) dividem o peso: n mundos-gêmeos
+//     valem como 1 testemunha, não n.
+//   Sem a aduana 1.2 (métodos ausentes), tudo fica como na v1.1 (as chaves q_ ficam em 0).
 // ============================================================================
 const q = (v, b) => Math.round(v / b) * b;
 const q1 = v => Math.round(v * 10) / 10;                 // passo 0,1 sem lixo de ponto flutuante
@@ -45,7 +52,7 @@ export function horaDeRelay(url) { const u = new URL(String(url).replace(/^ws/, 
 export class PLEIADES {
     constructor(node, { horaUrl, relayAberto = () => true, fontes = {}, log = () => {}, cicloMs = 30000, buscar = (u, o) => globalThis.fetch(u, o), aduana = null } = {}) {
         this.buscar = buscar;                    // v1.1: arrow → o fetch roda com o this certo (ver cabeçalho)
-        this.versao = '1.1 (2026-10-27)';
+        this.versao = '1.2 (2026-12-10)';
         this.node = node; this.horaUrl = horaUrl; this.relayAberto = relayAberto; this.fontes = fontes; this.log = log;
         this.aduana = aduana;                    // { enfileira(item) , veredito(id, canal) } — opcional
         this.amostras = []; this.eu = null;
@@ -57,6 +64,7 @@ export class PLEIADES {
         this.c = { ciclos: 0, verificadas: 0, acertos: 0, falhas: 0, semBase: 0, naoVerificaveis: 0, horaFalhas: 0, horaErro: '', erros: 0, ultimoErro: '' };
         this._ctx = {};
         for (const k of ['rtt', 'relay_visto', 'relogio', 'confianca', 'bat', 'mag']) { const v = k === 'confianca' ? 0.5 : 0; this._ctx['env_rede_' + k] = v; this._ctx['Ω_rede_' + k] = v; }
+        for (const k of ['rtt', 'bat', 'mag']) this._ctx['env_rede_q_' + k] = 0;   // v1.2 [LW]: leituras em quarentena, à parte
         this._serve();
         this._lerBateria();
         const t0 = setTimeout(() => this.ciclo().catch(e => this._erro(e)), 3000);
@@ -213,18 +221,29 @@ export class PLEIADES {
     agrega({ sem = null, forca = null } = {}) {
         const now = Date.now(), fresh = r => r && now - r.t < 150000;
         const w = (id, canal) => { const k = id + '|' + canal; return k === sem ? 0 : k === forca ? this._pesoBase(id, canal) : this._peso(id, canal); };
+        // v1.2 [LW]: quarentena à parte; parentes dividem o peso (n gêmeos = 1 testemunha)
+        const A = this.aduana, quar = id => !!(A && typeof A.origemDe === 'function' && A.origemDe(id) === 'quarentena');
+        const par = id => { const n = A && typeof A.parentesDe === 'function' ? A.parentesDe(id) : 1; return n > 1 ? 1 / n : 1; };
+        const qv = [], qw = [], qbv = [], qbw = [], qmv = [], qmw = [];
         const v = [], wv = [], up = [], wu = [], bv = [], wb = [], mv = [], wm = [];
         if (this.eu) { v.push(this.eu.rttMin); wv.push(2); up.push(this.relayAberto() ? 1 : 0); wu.push(2); }
         if (this._bat) { bv.push(q1(this._bat.nivel)); wb.push(2); }
         const ml = this._magLocal(); if (Number.isFinite(ml)) { mv.push(q1(ml)); wm.push(2); }
         for (const [id, reg] of this.mapa) {
+            if (quar(id)) {                                                              // v1.2 [LW]: só nos sentidos q_
+                if (fresh(reg.rtt) && Number.isFinite(reg.rtt.min)) { qv.push(reg.rtt.min); qw.push(this._pesoBase(id, 'rtt')); }
+                if (fresh(reg.bat) && Number.isFinite(reg.bat.nivel)) { qbv.push(reg.bat.nivel); qbw.push(this._pesoBase(id, 'bat')); }
+                if (fresh(reg.mag) && Number.isFinite(reg.mag.d)) { qmv.push(reg.mag.d); qmw.push(this._pesoBase(id, 'mag')); }
+                continue;
+            }
+            const pp = par(id);
             if (fresh(reg.rtt) && Number.isFinite(reg.rtt.min)) {
-                const pw = w(id, 'rtt'); v.push(reg.rtt.min); wv.push(pw);
+                const pw = w(id, 'rtt') * pp; v.push(reg.rtt.min); wv.push(pw);
                 if (reg.via === 'relay') { up.push(1); wu.push(pw); }                    // chegou pelo relay: está de fato conectado a ele (provado)
                 else if (typeof reg.rtt.relayUp === 'boolean') { up.push(reg.rtt.relayUp ? 1 : 0); wu.push(pw * 0.5); }   // via direta: só alegação
             }
-            if (fresh(reg.bat) && Number.isFinite(reg.bat.nivel)) { bv.push(reg.bat.nivel); wb.push(w(id, 'bat')); }
-            if (fresh(reg.mag) && Number.isFinite(reg.mag.d)) { mv.push(reg.mag.d); wm.push(w(id, 'mag')); }
+            if (fresh(reg.bat) && Number.isFinite(reg.bat.nivel)) { bv.push(reg.bat.nivel); wb.push(w(id, 'bat') * pp); }
+            if (fresh(reg.mag) && Number.isFinite(reg.mag.d)) { mv.push(reg.mag.d); wm.push(w(id, 'mag') * pp); }
         }
         const m = medPond(v, wv), b = medPond(bv, wb), g = medPond(mv, wm);
         const sw = wu.reduce((s, x) => s + x, 0);
@@ -238,6 +257,11 @@ export class PLEIADES {
         };
         const ctx = {};
         for (const k in o) { ctx['env_rede_' + k] = o[k]; ctx['Ω_rede_' + k] = o[k]; }
+        // v1.2 [LW]: sentidos da quarentena (0 = nenhuma leitura em quarentena)
+        const qm = medPond(qv, qw), qb = medPond(qbv, qbw), qg = medPond(qmv, qmw);
+        ctx['env_rede_q_rtt'] = Number.isFinite(qm) ? clamp(Math.log10(1 + qm) / Math.log10(1 + 2000), 0, 1) : 0;
+        ctx['env_rede_q_bat'] = Number.isFinite(qb) ? clamp(qb, 0, 1) : 0;
+        ctx['env_rede_q_mag'] = Number.isFinite(qg) ? clamp(qg, 0, 1) : 0;
         return ctx;
     }
     // "O mundo segundo esta leitura": os sentidos sem ela, trocando o do canal dela pelo que ELA afirma. É a pergunta da aduana:

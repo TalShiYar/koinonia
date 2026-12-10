@@ -47,6 +47,16 @@
 //   CAMINHO DE VOLTA = 5 acertos em proposições DIFÍCEIS no domínio (ou recuperar a própria linha de base, ou a evidência esmaecer); funil do S2 no painel.
 // v1.2 (2026-10-27): cada cidadã guarda as ≤ 6 proposições que mais testou no domínio 'externo' (texto + placar de verdade);
 //   melhorProposicao(id) devolve a "lei" mais firme dela — é o que a A.D.U.A.N.A. usa como MOTIVO para barrar ou deixar entrar.
+// v1.3 [LW 2026-12-10] família LessWrong (LessWrong/js/modules/LESSWRONG):
+//   • 6 domínios novos no FIM de NOMES (os índices 0–17 não mudam): abertura (C1), introspeccao (C3), fiscal (C5),
+//     infiltracao (C7a), fala_acao (D3/C6), calibracao (E1b). Nenhuma chave de expressão cai neles: só registrar() escreve.
+//   • registrar(id, dominio, hit, w): evidência que um MÓDULO confere sozinho (gabarito do mundo), mesma régua de observar().
+//     id pode ser uma entidade (número) ou uma instituição (texto, ex. 'livro'); as institucionais (≤ 64) não saem no _gc.
+//   • usarConfianca(fn): escolherParceiro multiplica a pontuação de cada candidata por clamp(fn(propId, candId), 0,25, 1,5).
+//   • arestasAval(fn): testemunhar avisa fn(testemunhaId, alvoId, correto) — o grafo de confiança (E5) monta as arestas.
+//   • CORREÇÃO §V(g): o aval guardava o id cru num Float64Array em que 0 = vaga vazia; a entidade de id 0 (o hub numera a
+//     partir de 0, l.34373) dava aval que nunca respondia por acerto ou erro. Agora guarda id + 1.
+//   Sem o lw (nenhum fn registrado) o comportamento é idêntico ao da v1.2 (fora a correção do id 0).
 // Autônomo: sem flag para ligar. Ablação (só para provar o efeito): window.themisOff = true.
 // Não mexe em energia, reprodução nem recompensas — mede, roteia experimentos mentais e
 // expõe API (peso/procurar/especialidade) para outros módulos (ex.: consultor do PLUTUS).
@@ -55,9 +65,11 @@
 const NOMES = [
     'sentidos', 'rede', 'mercado', 'fisica', 'geologia', 'astronomia', 'terra', 'ecologia',
     'modelagem', 'quimica', 'estatistica', 'substrato', 'cultura', 'estrutura', 'fenomenos',
-    'anima', 'aritmetica', 'externo'
+    'anima', 'aritmetica', 'externo',
+    // v1.3 [LW 2026-12-10]: domínios da família LessWrong (só registrar() escreve neles)
+    'abertura', 'introspeccao', 'fiscal', 'infiltracao', 'fala_acao', 'calibracao'
 ];
-const D = NOMES.length;                       // 18
+const D = NOMES.length;                       // 24 (v1.3; eram 18)
 const D_IDX = new Map(NOMES.map((n, i) => [n, i]));
 
 const META_VIDA = 4000;      // ticks: meia-vida da evidência ("confiança com validade")
@@ -113,7 +125,7 @@ function classificaChave(k) {
 
 export class THEMIS_Engine {
     constructor() {
-        this.versao = '1.2 (2026-10-27)';
+        this.versao = '1.3 (2026-12-10)';
         // --- tempo
         this._t = 0;
         this._epoca = 0;
@@ -154,6 +166,10 @@ export class THEMIS_Engine {
         this._ui = null;
         this._aberto = false;
         this._timer = null;
+        // v1.3 [LW]: ganchos opcionais (null = comportamento da v1.2) e ids institucionais (texto) poupados pelo _gc
+        this._confFn = null;
+        this._avalFn = null;
+        this._inst = new Set();
     }
 
     // ------------------------------------------------------------------ núcleo
@@ -434,9 +450,9 @@ export class THEMIS_Engine {
     _avalia(recAlvo, d, hit, w) {
         const av = recAlvo.av, o = d * 4;
         for (let s = 0; s < 2; s++) {
-            const id = av[o + s * 2];
-            if (!id || this._t - av[o + s * 2 + 1] > AVAL_VALE) continue;
-            const ra = this._regs.get(id);
+            const id1 = av[o + s * 2];                                   // v1.3 [§V(g)]: guarda id + 1 (0 = vaga vazia); antes o aval da entidade id 0 nunca respondia
+            if (!id1 || this._t - av[o + s * 2 + 1] > AVAL_VALE) continue;
+            const ra = this._regs.get(id1 - 1);
             if (!ra) continue;
             if (hit) ra.ca += 0.5 * w; else ra.cb += 1.0 * w;           // aval furado dói mais do que aval certo ajuda
             if (ra.ca + ra.cb > 60) { ra.ca *= 0.9; ra.cb *= 0.9; }
@@ -460,6 +476,7 @@ export class THEMIS_Engine {
         let cred = 0.4 + 0.6 * (rw.ca / (rw.ca + rw.cb));              // avalista que errou avais pesa menos (piso 0,4)
         for (let i = 0; i < m; i++) if (rw.cel[this._buf[i] * 4 + 3] === 1) { cred *= 0.5; break; }   // em restrição: "recomendações valem menos por um tempo"
         const w = S2_BASE * orc * cred / Math.sqrt(np) / m;
+        if (this._avalFn) { try { this._avalFn(wit.id, targetId, !!correct); } catch (_) {} }   // v1.3 [LW]: aresta para o grafo de confiança (E5)
         this._c.obs2++;
         for (let i = 0; i < m; i++) {
             const d = this._buf[i];
@@ -472,11 +489,12 @@ export class THEMIS_Engine {
 
     _daAval(recAlvo, d, avalistaId) {
         if (recAlvo.av === null) recAlvo.av = new Float64Array(D * 4);
-        const av = recAlvo.av, o = d * 4;
-        if (av[o] === avalistaId) { av[o + 1] = this._t; return; }
-        if (av[o + 2] === avalistaId) { av[o + 3] = this._t; return; }
+        if (typeof avalistaId !== 'number' || !Number.isFinite(avalistaId)) return;   // v1.3 [§V(a)]: só ids numéricos cabem no Float64Array
+        const av = recAlvo.av, o = d * 4, k = avalistaId + 1;            // v1.3 [§V(g)]: id + 1, para o id 0 não virar "vaga vazia"
+        if (av[o] === k) { av[o + 1] = this._t; return; }
+        if (av[o + 2] === k) { av[o + 3] = this._t; return; }
         const s = av[o + 1] <= av[o + 3] ? 0 : 1;                      // troca o aval mais antigo
-        av[o + s * 2] = avalistaId; av[o + s * 2 + 1] = this._t;
+        av[o + s * 2] = k; av[o + s * 2 + 1] = this._t;
     }
 
     // ------------------------------------------- roteamento: mérito + folga + rodízio
@@ -511,6 +529,10 @@ export class THEMIS_Engine {
             const livre = e.currentProblemToSolve ? 0 : 1;              // disponibilidade
             let s = livre ? (0.5 * mer + 0.2 + 0.3 * rot + (tier === 0 ? 0.25 : 0)) : 0.02;   // +0,25 = cadeira do novato ("sem fama, com chance")
             if (livre && typeof e.energy === 'number' && e.energy < 15) s *= 0.5;
+            if (livre && this._confFn) {                                 // v1.3 [LW]: confiança personalizada (E5), fator limitado
+                let fc = 1; try { fc = +this._confFn(prop && prop.id !== undefined ? prop.id : prop, e.id); } catch (_) { fc = 1; }
+                s *= Number.isFinite(fc) ? clamp(fc, 0.25, 1.5) : 1;
+            }
             sc[i] = s; tot += s;
         }
         let r = Math.random() * tot, pick = n - 1;
@@ -528,6 +550,25 @@ export class THEMIS_Engine {
         if (m > 0) this._c.porTier[tr]++; else this._c.semDominio++;   // sem variável do mundo: só folga + rodízio
         return alvo;
     }
+
+    // ------------------------------------------------ v1.3 [LW 2026-12-10] evidência de módulos + ganchos do grafo de confiança
+    // Evidência que o próprio módulo confere contra o mundo (ex.: C5 pegou o furto; E1b a previsão aconteceu). w ∈ (0, 2].
+    registrar(id, dominio, hit, w = 1) {
+        if (typeof window !== 'undefined' && window.themisOff === true) return false;
+        const d = this._dIdx(dominio);
+        if (d === undefined || id === undefined || id === null) return false;
+        const ww = Number.isFinite(+w) ? clamp(+w, 0, 2) : 1;
+        if (!(ww > 0)) return false;
+        if (typeof id === 'string') { if (!this._inst.has(id) && this._inst.size >= 64) return false; this._inst.add(id); }
+        const rec = this._rec(id, true);
+        this._escrever(rec, d, !!hit, ww, false);
+        this._gAdd(d, !!hit, ww);
+        this._c.registros = (this._c.registros || 0) + 1;
+        if ((rec.nObs & 15) === 0) this._varre(rec);
+        return true;
+    }
+    usarConfianca(fn) { this._confFn = typeof fn === 'function' ? fn : null; return this; }
+    arestasAval(fn) { this._avalFn = typeof fn === 'function' ? fn : null; return this; }
 
     // "Sem fama, mas com chance": vizinha sem nível ≥ 1 em NENHUM domínio entra no sorteio mesmo sem confiança pessoal prévia.
     calibrando(id) {
@@ -597,6 +638,29 @@ export class THEMIS_Engine {
         return out.slice(0, k);
     }
 
+        // [THEMIS-PROG] progresso por domínio, para a curiosidade do museu: a cada época (600 ticks) guarda, por domínio, quantas cidadãs têm nível ≥ 1
+    // e o nível médio; progressoDominio() devolve o agora e a variação desde a época anterior. O(N·D) por época; leitura O(1). Só mede.
+    _amostraNiveis() {
+        const pg = this._pg || (this._pg = { n: new Float64Array(D), soma: new Float64Array(D), nA: new Float64Array(D), somaA: new Float64Array(D), ep: 0, tem: false });
+        pg.nA.set(pg.n); pg.somaA.set(pg.soma); pg.n.fill(0); pg.soma.fill(0);
+        for (let i = 0; i < this._lista.length; i++) {
+            const rec = this._lista[i];
+            for (let d = 0; d < D; d++) {
+                if (rec.cel[d * 4] + rec.cel[d * 4 + 1] < 0.5) continue;
+                const L = this._ler(rec, d);
+                if (L.tier >= 1) { pg.n[d]++; pg.soma[d] += L.tier; }
+            }
+        }
+        pg.tem = pg.ep > 0; pg.ep = this._epoca;
+    }
+    progressoDominio(dominio) {
+        const d = this._dIdx(dominio), pg = this._pg;
+        if (d === undefined || !pg) return null;
+        const n = pg.n[d], nA = pg.nA[d];
+        return { dominio: NOMES[d], cidadasNivel1: n, nivelMedio: n ? +(pg.soma[d] / n).toFixed(3) : 0,
+                 deltaCidadas: pg.tem ? n - nA : null, deltaNivelTotal: pg.tem ? +(pg.soma[d] - pg.somaA[d]).toFixed(3) : null, epoca: pg.ep };
+    }
+
     removeEntity(id) {
         const r = this._regs.get(id);
         if (!r) return;
@@ -614,19 +678,20 @@ export class THEMIS_Engine {
         let rem = 0;
         for (let i = this._lista.length - 1; i >= 0; i--) {
             const r = this._lista[i];
-            if (!vivos.has(r.id)) { this.removeEntity(r.id); rem++; }
+            if (!vivos.has(r.id) && !this._inst.has(r.id)) { this.removeEntity(r.id); rem++; }   // v1.3: institucionais ficam
         }
         this._c.gcRemovidos += rem;
     }
 
     _resetar() {
-        this._regs.clear(); this._lista.length = 0; this._cursor = 0;
+        this._regs.clear(); this._lista.length = 0; this._cursor = 0; this._inst.clear();
         this._popExpr.clear(); this._pares.clear();
         this._gE.fill(0); this._gT.fill(0); this._ch.fill(0.5);
         for (let d = 0; d < D; d++) this._topo[d].length = 0;
         this._bM = 0; this._bB = 0; this._bC = 0;
-        this._eventos.length = 0;
+                this._eventos.length = 0;
         this._epoca = 0;
+        this._pg = null;   // [THEMIS-PROG]
     }
 
     tick(f) {
@@ -635,7 +700,7 @@ export class THEMIS_Engine {
             if (f + 2000 < this._t) this._resetar();                     // frameCount voltou: nova simulação
             this._t = f;
             const ep = (f / EPOCA) | 0;
-            if (ep !== this._epoca) { this._epoca = ep; this._pares.clear(); this._gc(); }
+            if (ep !== this._epoca) { this._epoca = ep; this._pares.clear(); this._gc(); this._amostraNiveis(); }   // [THEMIS-PROG]
             if ((f & 15) === 0) this._chanceAtualiza();
             const n = this._lista.length;
             for (let i = 0; i < 8 && n > 0; i++) {
