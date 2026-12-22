@@ -13,3 +13,8 @@ let html = ler('fonte/molde.html');
 for (const [k, v] of Object.entries({ KOINONIA, NUCLEO, TRABALHADOR: ler('fonte/trabalhador.js'), PAGINA })) { const m = `/*${k}*/`; if (html.split(m).length !== 2) throw new Error('marca ausente ou repetida: ' + m); html = html.replace(m, () => seguro(v)); }
 writeFileSync(join(aqui, 'index.html'), html);
 console.log('platonia/index.html', html.length, 'bytes');
+// O módulo dos Pytronicos leva uma cópia da página, para abrir a Platônia com um toque dentro do hub, sem rede e sem sair da simulação.
+const MARCA = /^(\s*)const PAGINA_PLATONIA = .*$/m, caminhoNunc = join(aqui, 'pytronicos/nunc.js'), nunc = ler('pytronicos/nunc.js');
+if (!MARCA.test(nunc)) throw new Error('pytronicos/nunc.js sem a linha const PAGINA_PLATONIA');
+writeFileSync(caminhoNunc, nunc.replace(MARCA, (_, r) => `${r}const PAGINA_PLATONIA = ${JSON.stringify(html)};   // [gerado por construir.mjs a partir de index.html: não edite à mão]`));
+console.log('platonia/pytronicos/nunc.js', readFileSync(caminhoNunc).length, 'bytes (com a página dentro)');

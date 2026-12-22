@@ -67,6 +67,6 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
   - `pagina.js` e `saida.js`: a tela.
   - `molde.html`: o molde da página.
 - `sw.js`: guarda a página para abrir sem rede e leva o toque na notificação de volta à página.
-- `pytronicos/nunc.js`: o módulo N.U.N.C. dos Pytronicos. O botão "◷ Abrir N.U.N.C. (Platônia)" fica no Painel Avançado do Administrador; no console, `nunc.abrir()`.
+- `pytronicos/nunc.js`: o módulo N.U.N.C. dos Pytronicos. No Painel Avançado do Administrador ficam os botões "◷ Abrir N.U.N.C. (Platônia)" e "🌌 Abrir a Platônia" (a página abre por cima da simulação, sem rede). No console: `nunc.abrir()` e `nunc.platonia()`. O `construir.mjs` coloca uma cópia de `index.html` dentro dele (linha `PAGINA_PLATONIA`).
 - `PREREGISTRO.md`: previsões e critérios.
 - `testes/testar.mjs`: os testes.
