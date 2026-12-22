@@ -1,0 +1,71 @@
+# Platônia
+
+Um universo pequeno onde o tempo não corre: só existem fotos (estados) e as relações entre elas. Lá vivem os **Nuncs**, que recebem fotos embaralhadas e sem data e tentam descobrir a lei que as liga. O que funciona lá vira técnica de programação aqui, e um sentido novo em metade das criaturas dos Pytronicos.
+
+A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensando na varinha como algo que impõe uma **relação** entre realidades passadas e futuras separadas, em vez de **mudar** algo ao longo do tempo. No cap. 17, ele usa o Vira-Tempo para fatorar 181.429, e a resposta que volta é "NÃO BRINQUE COM O TEMPO".
+
+## Abrir
+
+- **No celular ou PC:** `platonia/index.html` é um arquivo só, sem dependências. Abre direto do disco, e pelo GitHub Pages quando o ramo estiver no `main`.
+- **Montar de novo** depois de mexer em `fonte/`: `node platonia/construir.mjs`.
+- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca` ou `resto`.
+
+## O que tem na página
+
+| aba | o que faz |
+|---|---|
+| Universo | o bloco inteiro do espaço-tempo em 3D (arraste para girar). "Agora" só escolhe uma camada. O salto leva o universo 2^k gerações à frente sem calcular o meio. |
+| Nuncs | a colônia: metade pensa em sequência e metade em relações. Leis provadas, relógios inventados, filhos mutantes. "Ler o futuro" usa a lei descoberta para prever 2^30 passos e confere com o real. |
+| Perguntas | 1, 2 e 4, com o veredito contra o [pré-registro](PREREGISTRO.md). A 3 roda nos Pytronicos. |
+| Caça | Nuncs exploradores jogam sopas em leis vizinhas de Life e catalogam naves, piscas e parados, com nome canônico (apgcode), RLE e link "alguém já viu?" para o Catagolue. |
+| Vira-Tempo | o laço do Harry com 181.429 (histórias que se fecham), o rho de Pollard, SAT (só o que mudou × recontar tudo; aceita DIMACS colado) e coloração de mapas com três cores. |
+| Previsão | análogos × persistência × passado embaralhado: Lorenz, passeio aleatório, números colados, Binance, Open-Meteo. |
+| Biblioteca | a bancada do `atemporal.js`, que mede cada truque contra o jeito ingênuo neste aparelho. |
+| Saída | caixa de saída, avisos, museu (`descobertas/` no GitHub) e futuros compartilhados pela Koinonia. |
+
+## Regra de saída
+
+**Nada sai do aparelho sem um toque seu.** Leis novas, naves e resultados entram sozinhos na caixa de saída, e cada item só sai pelo botão que você tocar:
+
+- **Publicar no GitHub:** abre a página de arquivo novo do GitHub já preenchida em `descobertas/AAAA-MM-DD-nome.md`. Quem publica é você, no "Commit changes".
+- **Compartilhar, Copiar, Baixar:** do jeito que o aparelho oferece.
+- **Mural da Koinonia:** fica visível para os pares conectados enquanto você estiver conectado.
+- **Avisos:** vibração e notificação no próprio aparelho, só se você ligar. Não mandam nada para fora.
+
+## Futuros compartilhados (Koinonia)
+
+Um par calcula para você o futuro de um universo, por exemplo 2^40 gerações de qualquer lei B/S, e manda 9 fotos (8 trechos). Você confere 3 trechos sorteados. Um trapaceiro que mente em 1 trecho é pego com chance de 3/8 por pedido, e a reputação dele cai no livro da Koinonia. O botão "Testar aqui mesmo" cria um par honesto e um trapaceiro dentro do aparelho e mede a taxa de captura.
+
+## A biblioteca (`fonte/atemporal.js`)
+
+Um módulo ES sem dependências, para usar em qualquer projeto JavaScript.
+
+```js
+import { Bloco, SoOndeMuda, Agenda, Reta, saltarAfim, saltarCiclo, resolverSAT, lerRegra } from './atemporal.js';
+```
+
+- **`Bloco`:** o "filme no rolo" (HashLife). Pula 2^k passos de qualquer autômato B/S. Lança `Estouro` quando o mundo não se repete, e isso é a resposta: ali não há atalho.
+- **`SoOndeMuda`:** planilha reativa. Recalcula só o que depende do que mudou e corta a propagação quando o valor novo é igual ao velho.
+- **`Agenda` + `Reta`:** o tempo só passa nos acontecimentos. Um valor que muda em linha reta não precisa de tique: basta marcar quando ele cruza o limite.
+- **`saltarAfim`:** recorrência linear em O(log T) (Fibonacci, juros, matrizes). **`saltarCiclo`:** detecta o ciclo e pula.
+- **`resolverSAT`:** busca local que mantém só as cláusulas tocadas pela variável que virou.
+
+A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes, a agenda fica mais lenta que o tique a tique.
+
+## Arquivos
+
+- `index.html`: gerado; não edite, edite `fonte/` e rode `construir.mjs`.
+- `fonte/`:
+  - `atemporal.js`: a biblioteca.
+  - `nuncs.js`: seres, perguntas 1 e 4, colônia.
+  - `caca.js`: caça e apgcode.
+  - `atlas.js`: pergunta 2.
+  - `viratempo.js`: o laço do Harry, fatoração, SAT, cores.
+  - `previsao.js`: previsão por análogos.
+  - `bancada.js`: a bancada da biblioteca.
+  - `trabalhador.js`: o Worker.
+  - `pagina.js` e `saida.js`: a tela.
+  - `molde.html`: o molde da página.
+- `sw.js`: guarda a página para abrir sem rede e leva o toque na notificação de volta à página.
+- `PREREGISTRO.md`: previsões e critérios.
+- `testes/testar.mjs`: os testes.

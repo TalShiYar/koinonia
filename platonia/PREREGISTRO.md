@@ -1,0 +1,59 @@
+# Platônia — pré-registro
+
+Cada pergunta tem uma previsão escrita antes, um controle que precisa dar **não**, e um critério que a página confere sozinha (✓ ou ✗ ao lado do resultado).
+
+**Honestidade sobre a ordem:** as perguntas 1, 2 e 4 foram escritas depois dos ensaios de viabilidade feitos na construção (ver `testes/`). Cada toque em "Rodar" sorteia sementes novas, e o critério vale para essas rodadas novas. As previsões P-NUNC-1 e P-NUNC-2 (Pytronicos) foram escritas **antes** de qualquer rodada no hub.
+
+## Pergunta 1 — dá para perceber o tempo de dentro?
+
+Cada Nunc recebe 32 fotos de um mesmo lugar, embaralhadas e sem data. Ele procura uma lei que ligue fotos. A lei só vale depois de ligar as fotos de um lugar que ele nunca viu. Encadeando as fotos pela lei, o Nunc monta uma fila. Essa fila é o relógio dele, e é comparada com a ordem verdadeira (τ de Kendall).
+
+| mundo | previsão | critério |
+|---|---|---|
+| com ordem (B/S, cada instante tem um seguinte) | lei certa, relógio igual à ordem real, **com seta** (a lei ao contrário não vale) | provadas ≥ 90% dos lugares; \|τ\| médio ≥ 0,95; seta em ≥ 90%; toda fila no sentido real (τ > 0) |
+| mão dupla (depois = lei(agora) XOR antes) | lei certa e relógio certo, mas **sem seta**: o sentido da fila é cara ou coroa | provadas ≥ 90%; \|τ\| ≥ 0,95; seta em 0; filas nos dois sentidos |
+| controle (fotos sem parentesco) | **nenhuma lei** | 0 provadas |
+
+Se o controle provar alguma lei, o método está errado, e não o universo.
+
+## Pergunta 2 — dá para pular o meio?
+
+Para 16 leis, o salto da HashLife dobra o alcance até 2^40 ou até estourar a memória ou o tempo (2,5 s).
+
+- Previsão: leis que assentam em objetos que se repetem (Life, HighLife, Day & Night, Replicador…) **pulam**: o número de pedaços diferentes para de crescer. Leis que só fazem crescer caos (B2/S, B34/S34, B25/S4…) **não pulam**: o custo do salto vira o custo de andar.
+- Critério: "pula" = chegou a 2^40; "não pula" = estourou antes de 2^16.
+- O atlas fica guardado no aparelho e é o mapa de onde o truque "filme no rolo" serve.
+
+## Pergunta 3 — o tempo é desperdício?
+
+Nos Pytronicos, a parte que sente o ambiente é recalculada em toda criatura a cada tique. Se só as que mudaram fossem recalculadas, caberiam mais criaturas que as ~23 de hoje?
+
+- Previsão: uma parte relevante dos recálculos dá **exatamente** o mesmo contexto do tique anterior.
+- Critério: em sombra, sem pular nada, compara-se o contexto recalculado com a impressão digital do anterior. Só se ≥ 500 amostras seguidas forem idênticas o salto entra, e mesmo assim em blocos ABAB de 40 tiques (pula / não pula). Pelo custo medido em cada bloco, projeta-se quantas criaturas cabem nos 300 ms. Se o salto mudar o comportamento (mais mortes no bloco que pula), ele é desligado sozinho.
+
+## Pergunta 4 — pensar sem tempo ajuda?
+
+Metade dos Nuncs pensa em **sequência**: confia no relógio que recebe e só compara fotos vizinhas nele. A outra metade pensa em **relações**: compara qualquer par. O relógio dado é quebrado em 0, 30, 60 e 100%.
+
+| relógio | previsão | critério |
+|---|---|---|
+| certo (0%) | sequência acerta igual e gasta menos | acertos(seq) ≥ acertos(rel) − max(1, 10%) e conferências(seq) < conferências(rel) |
+| embaralhado (100%) | relações vence | acertos(rel) ≥ acertos(seq) + 50% das repetições |
+
+## Previsão de dados reais
+
+- Comparação: análogos (procurar no passado trechos parecidos com o de agora e ver o que veio depois) contra **persistência** (amanhã = hoje) e contra o **passado embaralhado** (controle).
+- Previsão: no Lorenz há estrutura e os análogos vencem com folga. No passeio aleatório não há, e a persistência vence ou empata.
+- Critério: habilidade = 1 − erro(análogos)/erro(persistência), com t pareado. Só se diz que "ajuda" quando habilidade > 0 e t ≥ 2.
+- Em dados reais (preço, temperatura), o resultado é o que der, e a página diz qual foi.
+
+## Pytronicos — o sentido Nunc (módulo `nunc.js`, patch D-2026-12-22-01)
+
+Metade das criaturas, sorteada no nascimento, ganha o sentido Nunc. O sentido é uma memória **compartilhada e sem ordem** de lugares. A chave é a célula de 150 px × a faixa de energia × a direção. O valor é o quanto a energia mudou 6 tiques depois de passar ali com aquela direção. Criaturas COM recebem o valor verdadeiro e um empurrão leve (peso 0,35) para a direção que historicamente deu mais energia. Criaturas SEM recebem um **placebo**: a mesma tabela da mesma célula, com as direções giradas de 2 a 6 oitavos (fixo por criatura). Assim, as duas metades têm o mesmo custo e a mesma quantidade de empurrões, mas só COM recebe a direção certa. Parar (direção 0) não gira, e as duas metades recebem igual.
+
+- **P-NUNC-1:** COM morre menos de fome que SEM. Critério: depois de ≥ 40 mortes por fome em cada braço, a razão mortes/criatura·tique de COM é menor, com z ≥ 2 (teste de duas proporções de Poisson).
+- **P-NUNC-2:** a variação média de energia em 6 tiques é maior em COM. Critério: diferença com t ≥ 2 depois de ≥ 2000 amostras por braço.
+- **Controle de ablação:** `window.nuncOff = true` desliga o empurrão nas duas metades (a memória continua a ser gravada). Com ele ligado, P-NUNC-1 e P-NUNC-2 devem dar diferença nula (|z| < 2).
+- **Ablação limpa:** a comparação mais limpa é uma sessão inteira com `window.nuncOff = true` desde o começo (digitado antes de as criaturas nascerem). Desligar no meio da sessão serve para olhar, mas as criaturas COM que sobreviveram por causa do sentido continuam nos bons lugares por um tempo.
+- **Lavagem:** depois de cada troca de condição (ligar ou desligar `nuncOff`), os 300 primeiros tiques não contam. Na bancada, sem a lavagem, as criaturas COM que já estavam bem posicionadas contaminavam a ablação.
+- **Se der errado:** o resultado entra no Diário assim mesmo. Um sentido que não ajuda é uma resposta.

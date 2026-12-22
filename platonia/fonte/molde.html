@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platônia</title>
+<meta name="claude:search" content="Platônia é um laboratório num universo pequeno em que o tempo não corre: só existem fotos do mundo e as relações entre elas. Habitantes chamados Nuncs recebem fotos embaralhadas e sem data, descobrem a lei do lugar e inventam um relógio. A página tem a vista do espaço-tempo inteiro como um bloco de pontos que se gira com o dedo, experimentos sobre o tempo, uma caça a padrões de autômatos celulares, problemas difíceis e previsão de séries pelo método dos análogos.">
+<meta name="theme-color" content="#0d0e12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e12);--ink:light-dark(#14131a,#ecebf2);--mid:light-dark(#5d5b69,#a3a1b3);--line:light-dark(#e3e2ea,#24252d);--card:light-dark(#f5f5f8,#16171d);--azul:light-dark(#2a3cf4,#8391ff);--fogo:light-dark(#e2490f,#ff7a45);--noite:#0d0e12;--ok:light-dark(#0a7d4f,#4fd39b);--ruim:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(26px,4.4vw,36px)}h3{font-size:20px;margin-top:1.2em}
+p{margin:.4em 0 .8em;max-width:68ch}
+a{color:var(--azul)}
+header{background:var(--noite);color:#ecebf2;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+header .t{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(28px,5vw,40px)}
+header .sub{color:#a3a1b3;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+nav a{flex:none;color:#cfcde0;text-decoration:none;padding:10px 12px;border-bottom:3px solid transparent;font-size:15px}
+nav a[aria-current=page]{color:#fff;border-color:var(--fogo)}
+.aba{display:none}.aba.ativa{display:block}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.escura{background:var(--noite);color:#ecebf2}.escura p,.escura .nota{color:#c9c7d8}
+.wrap{max-width:1240px;margin:0 auto}
+.grade{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){.grade{grid-template-columns:minmax(0,1fr)}}
+#cena{width:100%;aspect-ratio:1/1;max-height:72vh;display:block;touch-action:none;cursor:grab;background:var(--noite);border-radius:6px}
+#fatia{width:128px;height:128px;image-rendering:pixelated;border:1px solid #33343d;border-radius:4px;background:#000}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+label{font-size:15px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.forte{background:var(--fogo);border-color:var(--fogo);color:#fff;font-weight:600}
+.escura button{background:#1d1e26;border-color:#33343d;color:#ecebf2}.escura button.forte{background:var(--fogo);border-color:var(--fogo)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+select,input[type=text],input[type=number],textarea{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.escura select,.escura input{background:#16171d;border-color:#33343d}
+input[type=number]{width:7.5em}
+input[type=range]{width:min(100%,420px);min-height:44px;accent-color:var(--fogo)}
+textarea{width:100%;min-height:110px}
+.nota{color:var(--mid);font-size:14px}
+.num{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,4vw,40px);line-height:1}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.cartao{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.cartao h3{margin:0 0 4px;font-size:19px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:4px}
+.tag.seq{color:var(--fogo);border-color:currentColor}.tag.rel{color:var(--azul);border-color:currentColor}
+.feed{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto}
+.feed li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed li.eureca{font-weight:600}
+.barras{display:grid;gap:6px;margin:10px 0}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,6.5em);gap:8px;align-items:center;font-size:14px}
+.barra .trilho{background:var(--line);border-radius:4px;height:16px;overflow:hidden;display:flex}
+.barra .cheio{background:var(--azul);height:100%}.barra .cheio.f{background:var(--fogo)}
+.ok{color:var(--ok);font-weight:600}.ruim{color:var(--ruim);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}
+code{overflow-wrap:anywhere}
+.grafcx{position:relative;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);touch-action:pan-y}.grafcx svg{display:block;overflow:visible}.grafcx text{fill:var(--mid);font-size:12px}.grafcx .eixo{stroke:var(--line)}.legenda{display:flex;gap:14px;font-size:13px;color:var(--mid);margin:8px 0 2px}.legenda i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}.dica{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--ink);display:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}.dica i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:5px}
+.previsto{border-left:4px solid var(--azul);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
+#estado{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#1d1e26;color:#ecebf2;padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:9;display:none}
+.duas{display:flex;gap:12px;flex-wrap:wrap}.duas figure{margin:0}.duas canvas{width:160px;height:160px;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
+figcaption{font-size:13px;color:var(--mid)}
+svg text{fill:var(--mid);font-size:12px}
+.obj{width:96px;height:96px;image-rendering:pixelated;background:#000;border-radius:4px;float:right;margin:0 0 6px 8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mid)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span></div>
+  <nav aria-label="Partes">
+    <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#perguntas">Perguntas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
+  </nav>
+</header>
+
+<main>
+<!-- ======================================================= UNIVERSO -->
+<section id="universo" class="aba">
+  <div class="band escura"><div class="wrap grade">
+    <div>
+      <canvas id="cena" aria-label="O espaço-tempo inteiro como um bloco de pontos: x e y na base, o tempo subindo. Arraste para girar."></canvas>
+      <div class="ctl"><label for="agora">Agora: <b id="agoraTxt">0</b></label><input id="agora" type="range" min="0" max="95" value="0"></div>
+    </div>
+    <div>
+      <h2>O bloco inteiro já existe</h2>
+      <p>Cada ponto é uma célula acesa numa foto do universo. As fotos estão empilhadas, a mais antiga embaixo. O controle "agora" só escolhe uma camada para olhar e não calcula nada: o bloco já está pronto.</p>
+      <div class="ctl"><canvas id="fatia" width="64" height="64" aria-label="A foto do agora"></canvas><span class="nota" id="fatiaTxt">A camada escolhida, vista de cima.</span></div>
+      <div class="ctl">
+        <label for="tipoMundo">Mundo</label>
+        <select id="tipoMundo"><option value="ordem">com ordem</option><option value="maodupla">mão dupla</option><option value="controle">controle (sem ordem)</option></select>
+        <button id="novoMundo" class="forte">Novo universo</button>
+      </div>
+      <p class="nota" id="tipoTxt"></p>
+      <div class="ctl"><label for="saltoK">Pular 2^</label><input id="saltoK" type="number" min="0" max="52" value="40"><button id="saltar">Pular o meio</button></div>
+      <p class="nota" id="saltoInfo">Pula até 2^52 gerações sem calcular o meio (HashLife). Só funciona no mundo com ordem.</p>
+      <div class="ctl"><button id="revelar">Revelar a lei escondida</button><span id="leiOculta" class="nota"></span></div>
+      <p class="nota">De dentro, ninguém nota a diferença entre ser calculado passo a passo e ser pulado: a foto que sai é a mesma, bit a bit. Por isso a pergunta "perceber o tempo de dentro" é feita aos Nuncs de outra forma: pedindo que achem a ordem num saco de fotos sem data.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================================================= NUNCS -->
+<section id="nuncs" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>Os Nuncs</h2>
+    <p>Cada Nunc recebe um saco de 32 fotos do mesmo lugar, embaralhadas e sem data. Ele procura pares de fotos que caibam numa lei só ("toda célula nesta situação fica assim na outra foto"). Quando a mesma lei explica vários pares, ele a propõe. A lei só vale se também ligar as fotos de um lugar que ele nunca viu. Encadeando as fotos pela lei, aparece uma ordem que ninguém deu: o relógio dele.</p>
+    <p>Metade pensa em <span class="tag seq">sequência</span>: confia no relógio que recebe e só compara fotos vizinhas nele. A outra metade pensa em <span class="tag rel">relações</span>: compara qualquer par. O lado de cada Nunc é sorteado no nascimento e não passa para os filhos. A cada 12 batidas, o Nunc que menos prova por esforço dá lugar a um filho mutante do que mais prova.</p>
+    <div class="ctl"><button id="colRodar" class="forte">Pausar</button><label for="quebrado">Relógio dos de sequência quebrado em <b id="quebradoTxt">40</b>%</label><input id="quebrado" type="range" min="0" max="100" step="10" value="40"></div>
+    <p class="nota" id="batidaInfo">acordando…</p>
+    <div class="grade">
+      <div><h3>Os habitantes</h3><div id="listaNuncs" class="cartoes"></div></div>
+      <div><h3>O que aconteceu</h3><ul id="feed" class="feed"></ul>
+        <div id="futuroPainel" class="cartao" style="display:none;margin-top:16px">
+          <h3 id="futTit">Ler o futuro</h3>
+          <p class="nota">O Nunc usa a lei que ELE provou para dizer como estará o lugar dele daqui a T passos. O universo confere com a lei verdadeira.</p>
+          <div class="ctl"><label for="futK">T = 2^</label><input id="futK" type="number" min="0" max="52" value="30"><button id="futLer">Ler de novo</button></div>
+          <div class="duas"><figure><canvas id="futDele" width="32" height="32"></canvas><figcaption>o que o Nunc diz</figcaption></figure><figure><canvas id="futReal" width="32" height="32"></canvas><figcaption>o que aconteceu</figcaption></figure></div>
+          <p id="futTxt"></p>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================================================= PERGUNTAS -->
+<section id="perguntas" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>As quatro perguntas</h2>
+    <p>Cada pergunta tem a previsão escrita antes (na página e em <a href="https://github.com/TalShiYar/koinonia/blob/main/platonia/PREREGISTRO.md">PREREGISTRO.md</a>) e um controle que tem de dar "nada".</p>
+
+    <h3>1. Dá para perceber o tempo de dentro?</h3>
+    <div class="previsto">Previsto: no mundo com ordem, os Nuncs acham a lei, enfileiram as fotos na ordem certa (concordância τ = +1) e notam a seta (a lei não vale lida ao contrário). Na mão dupla, acham a ordem mas não a seta: o sentido da fila sai cara ou coroa (τ = +1 ou −1, perto de meio a meio). No controle, nenhuma lei é provada.</div>
+    <div class="ctl"><button id="p1Rodar" class="forte">Rodar com 12 lugares por mundo</button></div>
+    <div id="p1Res"></div>
+
+    <h3>2. Dá para pular o meio?</h3>
+    <div class="previsto">Previsto: em leis que assentam (Life, HighLife, Dia e Noite…), o salto chega a 2^40 gerações com poucos pedaços de espaço-tempo. Em leis caóticas (Seeds, B2/S), a memória estoura cedo: o mundo não se repete e pular custa o mesmo que andar.</div>
+    <div class="ctl"><button id="p2Rodar" class="forte">Medir as 16 leis neste aparelho</button></div>
+    <div id="p2Res"></div>
+
+    <h3>3. O tempo é desperdício?</h3>
+    <p>Se o tempo só passasse onde algo muda, caberiam mais criaturas no celular? A resposta de verdade é medida dentro do Pytronicos, pelo módulo <code>nunc.js</code>, de três jeitos: conta quantas vezes cada criatura recalcula a mesma coisa no mesmo tique; prova que o resultado é idêntico antes de pular; e só então pula, em blocos alternados (pula, calcula, pula, calcula), medindo o tempo do tique em cada bloco. Aqui na Platônia, a <a href="#biblioteca">bancada da biblioteca</a> mede o mesmo truque em mundos de teste, inclusive onde ele perde.</p>
+
+    <h3>4. Pensar sem tempo ajuda?</h3>
+    <div class="previsto">Previsto: com o relógio certo, quem pensa em sequência acerta tanto quanto quem pensa em relações e gasta bem menos. Com o relógio todo embaralhado, sequência quase nunca acerta e relações continua acertando. 25% das fotos faltam em todos os casos.</div>
+    <div class="ctl"><button id="p4Rodar" class="forte">Rodar 16 repetições</button></div>
+    <div id="p4Res"></div>
+  </div></div>
+</section>
+
+<!-- ======================================================= CAÇA -->
+<section id="caca" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>Caça ao que ninguém viu</h2>
+    <p>Dez Nuncs exploradores carregam, cada um, uma lei. Eles jogam sopas de células, esperam assentar, recortam o que sobrou e conferem, peça por peça, se ela volta a si mesma: parada, piscando ou andando (nave). Cada objeto ganha o nome canônico do <a href="https://catagolue.hatsya.com/">Catagolue</a>, o arquivo mundial desses objetos: o link mostra se alguém já o registrou. A cada 40 sopas, o explorador que menos acha dá lugar a um filho do melhor, com a lei levemente mudada.</p>
+    <p class="nota">Não há garantia de novidade. Há garantia de que o objeto existe: o RLE abre no Golly ou no LifeViewer e refaz o objeto.</p>
+    <div class="ctl"><button id="cacaRodar" class="forte">Começar a caça</button><span id="cacaInfo" class="nota"></span></div>
+    <div class="grade"><div><h3>Achados</h3><div id="cacaLista" class="cartoes"></div></div><div><h3>Exploradores</h3><div id="cacaExpl"></div></div></div>
+  </div></div>
+</section>
+
+<!-- ======================================================= VIRA-TEMPO -->
+<section id="viratempo" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>Problemas difíceis</h2>
+    <p>No capítulo 17 de HPMOR, Harry quer receber do futuro os fatores de 181.429. O plano: se o papel que chegar estiver certo, ele manda o mesmo papel de volta; se estiver errado, manda outro. Só a história em que o papel confere se fecha sobre si mesma. O papel que chegou dizia "NÃO BRINQUE COM O TEMPO", que também se fecha, e sai mais barato para o universo.</p>
+    <p>Aqui não há Vira-Tempo. Para achar as histórias que se fecham, é preciso conferir candidato por candidato, e cada conferência é contada. O que dá para fazer de verdade é conferir depressa e procurar com inteligência.</p>
+    <div class="cartoes">
+      <div class="cartao"><h3>O laço do Harry</h3>
+        <div class="ctl"><label for="hN">Número</label><input id="hN" type="text" inputmode="numeric" value="181429"></div>
+        <div class="ctl"><label><input id="hMedo" type="checkbox" checked> Harry aceita ficar com medo</label></div>
+        <button id="hRodar" class="forte">Achar as histórias que se fecham</button><div id="hRes"></div></div>
+      <div class="cartao"><h3>3-SAT: reconhecer é fácil, achar custa</h3>
+        <div class="ctl"><label for="satN">Variáveis</label><input id="satN" type="number" min="10" max="5000" value="300"><label for="satR">cláusulas por variável</label><input id="satR" type="number" min="1" max="6" step="0.1" value="4.0"></div>
+        <details><summary>Colar um problema DIMACS</summary><textarea id="satDimacs" placeholder="p cnf 3 2&#10;1 -2 0&#10;2 3 0"></textarea></details>
+        <button id="satRodar" class="forte">Procurar</button><div id="satRes"></div></div>
+      <div class="cartao"><h3>Colorir um mapa com 3 cores</h3>
+        <div class="ctl"><label for="corN">Países</label><input id="corN" type="number" min="6" max="400" value="60"></div>
+        <button id="corRodar" class="forte">Colorir</button><div id="corRes"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================================================= PREVISÃO -->
+<section id="previsao" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>Prever um sistema real</h2>
+    <p>O método dos análogos (Lorenz, 1969) é a ideia atemporal aplicada a dados: para saber o que vem depois de agora, ache no passado os trechos mais parecidos com o trecho atual e veja o que veio depois deles. Importa a relação "trecho → continuação", não a data. Ele é comparado no mesmo pedaço final da série, sempre só com o que se sabia até cada instante, contra três rivais: a persistência (amanhã igual a hoje), os análogos encadeados um passo de cada vez e os análogos num passado embaralhado (o controle).</p>
+    <div class="ctl">
+      <label for="pvFonte">Série</label>
+      <select id="pvFonte"><option value="lorenz">Lorenz (sintética, caótica)</option><option value="passeio">passeio aleatório (sintética, sem padrão)</option><option value="colar">colar números ou CSV</option><option value="binance">preço na Binance</option><option value="openmeteo">temperatura (Open-Meteo)</option></select>
+    </div>
+    <div id="pvOpc"></div>
+    <div class="ctl"><label for="pvH">Prever a</label><input id="pvH" type="number" min="1" max="48" value="1"><span>passos</span><label for="pvM">trecho</label><input id="pvM" type="number" min="2" max="48" value="8"><label for="pvK">vizinhos</label><input id="pvK" type="number" min="1" max="40" value="8"><button id="pvRodar" class="forte">Prever</button></div>
+    <div id="pvRes"></div>
+    <div id="pvGrafCx" class="grafcx"><svg id="pvGraf" width="100%" height="250" role="img" aria-label="Série real e previsão dos análogos no trecho de teste"></svg><div id="pvDica" class="dica" role="status"></div></div><div id="pvTabela"></div>
+  </div></div>
+</section>
+
+<!-- ======================================================= BIBLIOTECA -->
+<section id="biblioteca" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>atemporal.js: o poder que sai daqui</h2>
+    <p>Truques que tratam o tempo como relação, prontos para usar em qualquer programa (navegador ou Node, sem dependências). Cada um foi medido abaixo, neste aparelho, contra o jeito ingênuo, e cada linha diz se as duas contas deram igual.</p>
+    <div class="ctl"><button id="bRodar" class="forte">Medir neste aparelho</button></div>
+    <div id="bRes"></div>
+    <h3>Como usar</h3>
+    <div class="ctl"><button id="copiarUso">Copiar</button></div>
+<pre id="uso">import { Bloco, SoOndeMuda, Agenda, Reta, saltarAfim, saltarCiclo, resolverSAT } from './atemporal.js';
+
+// o filme já no rolo: 2^40 gerações de Life num toro 64×64, sem calcular o meio
+const b = new Bloco('B3/S23');
+const fim = b.paraLinhas(b.saltarToro(b.deLinhas(linhas, 2, 6), 2 ** 40), 2);
+
+// só onde muda: planilha de relações; mudar uma fonte só recalcula quem depende dela
+const s = new SoOndeMuda().fonte('preco', 10).fonte('qtd', 3).regra('total', ['preco', 'qtd'], (p, q) => p * q);
+s.por('qtd', 4); s.ler('total');   // 40
+
+// tempo só nos acontecimentos: entre dois, nada é calculado
+const ag = new Agenda(), energia = new Reta(100, -2);   // perde 2 por instante
+ag.marcar(energia.quando(0), t => console.log('acabou em', t));
+ag.ate(1e9);
+
+// x(t+1) = M·x(t) + b, direto para qualquer T
+saltarAfim([[1, 1], [1, 0]], [1, 0], 10n ** 15n, null, 1000000007n);</pre>
+    <p class="nota">Arquivo: <a href="https://github.com/TalShiYar/koinonia/blob/main/platonia/fonte/atemporal.js">platonia/fonte/atemporal.js</a>. Onde o truque perde também aparece: num mundo caótico o salto estoura a memória, e com acontecimentos frequentes a agenda empata com o tique a tique.</p>
+  </div></div>
+</section>
+
+<!-- ======================================================= SAÍDA -->
+<section id="saida" class="aba">
+  <div class="band"><div class="wrap">
+    <h2>Caixa de saída</h2>
+    <p>Descobertas e resultados entram aqui sozinhos. Nada sai do aparelho sem um toque seu em cada item: publicar no GitHub, compartilhar, baixar ou mandar à Koinonia.</p>
+    <div class="ctl"><label for="repo">Repositório</label><input id="repo" type="text" value="TalShiYar/koinonia"><label for="ramo">ramo</label><input id="ramo" type="text" value="main"></div>
+    <div class="ctl"><button id="avisos">Ligar avisos no aparelho</button><span id="avisosTxt" class="nota">Vibra e notifica quando um Nunc prova uma lei nova ou a caça acha uma nave. Só enquanto a página estiver aberta.</span></div>
+    <div id="caixa" class="cartoes"></div>
+    <h3>Museu</h3>
+    <p>As descobertas já publicadas na pasta <code>descobertas/</code> do repositório.</p>
+    <button id="museuLer">Ler o museu</button><div id="museu"></div>
+    <h3>Futuros compartilhados (Koinonia)</h3>
+    <p>Um aparelho calcula um futuro distante e entrega fotos intermediárias. Quem pede refaz alguns trechos sorteados: se um trecho não bate, pegou a mentira. Quem trapaceia em 1 de 8 trechos é pego com chance 3/8 a cada pedido em que se conferem 3.</p>
+    <div class="ctl"><button id="kTeste" class="forte">Testar aqui, com um par trapaceiro</button></div>
+    <div id="kTesteRes"></div>
+    <div class="ctl"><label for="kRelay">Relay</label><input id="kRelay" type="text" value="wss://koinonia.caio-marciahelena.workers.dev/platonia"><button id="kConectar">Conectar</button><span id="kEstado" class="nota">desconectado</span></div>
+    <div class="ctl"><label for="kRegra">Lei</label><input id="kRegra" type="text" value="B3/S23"><label for="kE">T = 2^</label><input id="kE" type="number" min="3" max="52" value="40"><button id="kPedir" disabled>Pedir um futuro aos pares</button><button id="kMural" disabled>Ler o mural dos pares</button></div>
+    <div id="kRes"></div>
+  </div></div>
+</section>
+</main>
+<div id="estado" role="status" aria-live="polite"></div>
+
+<script id="koinonia">/*KOINONIA*/</script>
+<script id="nucleo">/*NUCLEO*/</script>
+<script id="trab" type="text/plain">/*TRABALHADOR*/</script>
+<script>
+{
+/*PAGINA*/
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
