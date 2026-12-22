@@ -57,6 +57,18 @@ Uma escada de capacidades, da mais perto à mais longe. Nos degraus 1 a 4 compet
 
 Nos degraus 5 e 6 os Nuncs de células nem conseguem ler os dados. O que se testa ali é a **ideia** (ligar estados pela relação; a seta é "cabe de ida e não de volta"), refeita com outra máquina. O resultado, seja qual for, entra na página.
 
+### Resultado da 1ª rodada nos dados reais, e uma 2ª tentativa declarada (2026-12-22)
+
+Rodada única, com critérios e método do commit 6ebde5f:
+
+- **Texto: reprovou.** \|τ\| médio 0,65 (underscore 0,90; jquery 0,70; lodash 0,86; backbone 0,93; moment 0,19; mustache 0,33). A previsão era passar.
+- Células 1,00 e economia 0,92: passaram. Clima 0,19: falhou, como previsto.
+- **Causa e efeito: reprovou.** 56,6% de acerto por família, z 1,09.
+
+Olhando as filas do texto **depois** do resultado: elas saíram em pedaços certos colados ao contrário, sempre numa grande reescrita. A **2ª tentativa** (`enfileirarCurta`: a fila mais curta que passa por todas as versões, elo a elo) foi ajustada em textos sintéticos com reescritas, onde \|τ\| foi de ~0,47 para 1,00. Uma opção intermediária (usar todas as distâncias) não ajudou e foi descartada, também no sintético. Em dados com muito ruído a fila curta é pior, por isso ela vale só para texto.
+
+Ela não pode ser julgada nos 6 programas que motivaram o conserto. **Teste limpo, escrito antes de baixar:** 6 programas novos (os primeiros com ≥ 20 versões diferentes entre async, axios, handlebars, redux, marked, vue, preact, immutable). Passa se \|τ\| médio ≥ 0,8 e controle ≤ 0,2. Previsão: passa, entre 0,8 e 0,95; versões de manutenção lançadas em paralelo devem atrapalhar. A causa e efeito não ganha 2ª tentativa: trocar de método até um passar seria pescaria.
+
 ## Previsão de dados reais
 
 - Comparação: análogos (procurar no passado trechos parecidos com o de agora e ver o que veio depois) contra **persistência** (amanhã = hoje) e contra o **passado embaralhado** (controle).

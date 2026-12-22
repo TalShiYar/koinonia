@@ -12,19 +12,28 @@ def col16(X):  # cada coluna vira 0..65535 (a escala não importa: tudo é padro
 ordem = []
 # 1. versões de um texto: o maior arquivo NOME.js de cada versão estável; até 40 versões espaçadas; verdade = data de publicação
 def baixa(u): return urllib.request.urlopen(u, timeout=60).read()
-for nome in ['underscore', 'jquery', 'lodash', 'backbone', 'moment', 'mustache']:
+from concurrent.futures import ThreadPoolExecutor
+def texto(nome, grupo):
     j = json.loads(baixa('https://registry.npmjs.org/' + nome)); vs = sorted((v for v in j['versions'] if '-' not in v), key=lambda v: j['time'][v])
     if len(vs) > 40: vs = [vs[round(i * (len(vs) - 1) / 39)] for i in range(40)]
+    with ThreadPoolExecutor(6) as ex: pac = dict(zip(vs, ex.map(lambda v: baixa(j['versions'][v]['dist']['tarball']), vs)))
     T, dt = [], []
     for v in vs:
-        with tarfile.open(fileobj=io.BytesIO(baixa(j['versions'][v]['dist']['tarball']))) as t:
+        with tarfile.open(fileobj=io.BytesIO(pac[v])) as t:
             m = max((m for m in t.getmembers() if m.isfile() and os.path.basename(m.name) == nome + '.js'), key=lambda m: m.size, default=None)
             if m is None: continue
             L = frozenset(l.strip() for l in t.extractfile(m).read().decode('utf8', 'replace').splitlines() if l.strip())
         if L in T: continue
         T.append(L); dt.append(j['time'][v][:10])
     D = [1 - len(T[a] & T[b]) / len(T[a] | T[b]) for a in range(len(T)) for b in range(a)]
-    ordem.append(dict(nome=nome + '.js', grupo='texto', tipo='D', n=len(T), data=[int(d.replace('-', '')) for d in dt], b=b64(np.round(np.array(D) * 65535))))
+    return (dict(nome=nome + '.js', grupo=grupo, tipo='D', n=len(T), data=[int(d.replace('-', '')) for d in dt], b=b64(np.round(np.array(D) * 65535))))
+for nome in ['underscore', 'jquery', 'lodash', 'backbone', 'moment', 'mustache']: ordem.append(texto(nome, 'texto'))
+# programas novos para a 2ª tentativa (lista e regra gravadas antes de baixar): os 6 primeiros com pelo menos 20 versões diferentes
+novos = 0
+for nome in ['async', 'axios', 'handlebars', 'redux', 'marked', 'vue', 'preact', 'immutable']:
+    c = texto(nome, 'texto novo') if novos < 6 else None
+    if c and c['n'] >= 20: ordem.append(c); novos += 1
+    elif c: print('fora:', nome, c['n'])
 # 2. células: os 60 genes que mais variam; verdade = estágio (0 h ou 6 h de estímulo)
 import rdata
 x = rdata.read_rda(pasta + '/lpsdata.rda')['lpsdata']; nomes = [str(c) for c in x.coords[x.dims[1]].values]; X = np.asarray(x.values, float).T

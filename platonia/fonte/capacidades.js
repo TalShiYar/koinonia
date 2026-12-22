@@ -180,6 +180,32 @@ export function enfileirar(D, n, viz = 7) {
     for (let it = 0; it < 3000; it++) { let d = 0; for (let i = 0; i < n; i++) d += v[i] * u[i]; for (let i = 0; i < n; i++) v[i] -= d * u[i] / nu / nu; const z = new Float64Array(n); let s = 0; for (let i = 0; i < n; i++) { let t = v[i]; for (let j = 0; j < n; j++) t += W[i * n + j] * v[j] / u[i] / u[j]; z[i] = t / 2; s += z[i] ** 2; } s = Math.sqrt(s) || 1; let dif = 0; for (let i = 0; i < n; i++) { z[i] /= s; dif = Math.max(dif, Math.abs(z[i] - v[i])); } v = z; if (dif < 1e-10) break; }
     return Float64Array.from(v, (x, i) => x / u[i]);
 }
+/**
+ * 2ª tentativa, escrita depois de ver a 1ª falhar em textos: uma grande reescrita quebrava a fila em pedaços certos colados ao
+ * contrário. Depois da reescrita tudo fica igualmente longe, e a pista que sobra está na emenda: a última versão de um bloco
+ * ainda lembra a primeira do seguinte. Então: a fila mais curta que passa por todos, elo a elo, como os Nuncs ligam fotos.
+ */
+export function enfileirarCurta(D, n) {
+    const d = (a, b) => a < 0 || b < 0 || a >= n || b >= n ? 0 : D[f[a] * n + f[b]], comprimento = () => { let s = 0; for (let i = 1; i < n; i++) s += d(i - 1, i); return s; };
+    // começo: os elos mais curtos primeiro; cada item com no máximo dois vizinhos e nenhuma roda
+    const elos = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) elos.push([D[i * n + j], i, j]); elos.sort((a, b) => a[0] - b[0]); const pai = Array.from({ length: n }, (_, i) => i), raiz = i => { while (pai[i] !== i) i = pai[i]; return i; }, viz = Array.from({ length: n }, () => []);
+    for (const [, i, j] of elos) if (viz[i].length < 2 && viz[j].length < 2 && raiz(i) !== raiz(j)) { viz[i].push(j); viz[j].push(i); pai[raiz(i)] = raiz(j); }
+    let f = [], k = viz.findIndex(v => v.length < 2), ant = -1; while (k !== undefined && k >= 0) { f.push(k); const x = viz[k].find(v => v !== ant); ant = k; k = x; }
+    const melhora = () => {
+        for (let mudou = true, v = 0; mudou && v < 60; v++) {
+            mudou = false;
+            for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (d(i - 1, j) + d(i, j + 1) < d(i - 1, i) + d(j, j + 1) - 1e-12) { for (let a = i, b = j; a < b; a++, b--) [f[a], f[b]] = [f[b], f[a]]; mudou = true; }   // vira um trecho
+            for (let t = 1; t <= 12; t++) for (let i = 0; i + t <= n; i++) {   // muda um trecho de lugar
+                const ganho = d(i - 1, i) + d(i + t - 1, i + t) - (i > 0 && i + t < n ? d(i - 1, i + t) : 0); let bg = 1e-12, bo = -1, bv = false;
+                for (let o = 0; o <= n; o++) { if (o >= i && o <= i + t) continue; const base = o > 0 && o < n ? d(o - 1, o) : 0; for (const v of [false, true]) { const c = d(o - 1, v ? i + t - 1 : i) + d(v ? i : i + t - 1, o) - base; if (ganho - c > bg) { bg = ganho - c; bo = o; bv = v; } } }
+                if (bo >= 0) { const p = f.splice(i, t); if (bv) p.reverse(); f.splice(bo > i ? bo - t : bo, 0, ...p); mudou = true; }
+            }
+        }
+    };
+    melhora(); let melhor = f.slice(), L = comprimento(); const r = sorteio(79);
+    for (let q = 0; q < 30; q++) { f = melhor.slice(); const [a, b, c] = [0, 0, 0].map(() => Math.floor(r() * (n + 1))).sort((x, y) => x - y); f = [...f.slice(0, a), ...f.slice(b, c), ...f.slice(a, b), ...f.slice(c)]; melhora(); const M = comprimento(); if (M < L - 1e-12) { L = M; melhor = f.slice(); } }
+    const pos = new Float64Array(n); melhor.forEach((i, p) => { pos[i] = p; }); return pos;
+}
 /** Concordância entre a posição na fila e a data: |τ| só com pares de datas diferentes. */
 export function tauAbs(pos, data) { let c = 0, m = 0; for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { const a = Math.sign(data[i] - data[j]); if (!a) continue; m++; c += a * Math.sign(pos[i] - pos[j]); } return Math.abs(c) / Math.max(1, m); }
 /** Distância euclidiana entre linhas, com cada coluna padronizada; ou 1 − correlação entre as linhas. */
@@ -190,9 +216,9 @@ export function distancias(X, modo = 'euclid') {
     return D;
 }
 /** Um conjunto { D, n, data } embaralhado antes de pensar; controle: as mesmas distâncias trocadas de lugar entre si. */
-export function ordenarDados({ D, n, data }, semente = 55) {
-    const r = sorteio(semente), p = embaralhar([...Array(n).keys()], r).fotos, E = new Float64Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) E[i * n + j] = D[p[i] * n + p[j]]; const d = p.map(i => data[i]), tau = tauAbs(enfileirar(E, n), d);
-    let soma = 0; const K = 20; for (let k = 0; k < K; k++) { const v = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) v.push(E[i * n + j]); const w = embaralhar(v, r).fotos, C = new Float64Array(n * n); let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) C[i * n + j] = C[j * n + i] = w[q++]; soma += tauAbs(enfileirar(C, n), d); }
+export function ordenarDados({ D, n, data }, semente = 55, fila = enfileirar) {
+    const r = sorteio(semente), p = embaralhar([...Array(n).keys()], r).fotos, E = new Float64Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) E[i * n + j] = D[p[i] * n + p[j]]; const d = p.map(i => data[i]), tau = tauAbs(fila(E, n), d);
+    let soma = 0; const K = 20; for (let k = 0; k < K; k++) { const v = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) v.push(E[i * n + j]); const w = embaralhar(v, r).fotos, C = new Float64Array(n * n); let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) C[i * n + j] = C[j * n + i] = w[q++]; soma += tauAbs(fila(C, n), d); }
     return { n, tau, controle: soma / K };
 }
 
@@ -227,7 +253,7 @@ export function abrirOrdem(c) {
     const v = de64(c.b), n = c.n; if (c.tipo === 'D') { const D = new Float64Array(n * n); let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) D[i * n + j] = D[j * n + i] = v[q++] / 65535; return { D, n, data: c.data }; }
     const m = c.m, X = Array.from({ length: n }, (_, i) => v.subarray(i * m, i * m + m)); return { D: distancias(X, c.tipo), n, data: c.data };
 }
-export function* degrauOrdenar(dados) { const R = []; for (const c of dados.ordem) { R.push({ nome: c.nome, grupo: c.grupo, ...ordenarDados(abrirOrdem(c)) }); yield { degrau: 'ordenar dados reais', feito: R.length, de: dados.ordem.length }; } return R; }
+export function* degrauOrdenar(dados) { const R = []; for (const c of dados.ordem) { const o = abrirOrdem(c), b = c.tipo === 'D' ? ordenarDados(o, 55, enfileirarCurta) : {}; R.push({ nome: c.nome, grupo: c.grupo, ...ordenarDados(o), tau2: b.tau, controle2: b.controle }); yield { degrau: 'ordenar dados reais', feito: R.length, de: dados.ordem.length }; } return R; }
 /** Cada família de pares (que dividem uma mesma medida) vale um voto. */
 export function* degrauCausa(dados, semente = 56) {
     const v = de64(dados.causa.b), m = dados.causa.m, P = dados.causa.pares, rnd = sorteio(semente), R = []; let q = 0, calados = 0;
