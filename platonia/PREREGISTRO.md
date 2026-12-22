@@ -140,3 +140,49 @@ Escrito antes de qualquer sessão com o R7.
   - Enquanto o teste roda, o ensaio P-LOTE-1 do C.E.N.S.O. fica pausado; os pares já juntados não se perdem.
 - **P-COPO-1.** O laudo do Android (`dumpsys activity exit-info`) dirá FALTA DE MEMÓRIA, ou morte por sinal 9, em ≥ 80% das quedas da página que ele ainda guarda. Se disser outra coisa (erro nativo, não respondeu), a hipótese da memória cai. Previsão: confirmada (0,85).
 - **P-NUNC-1 e P-NUNC-2: emenda.** A contagem passa a somar as sessões e cada veredito trava na primeira gravação em que o mínimo é atingido. Motivo: ela zerava a cada queda, e com sessões de ~10 min nunca chegaria a 40 mortes ou 30 criaturas por braço. As fórmulas e os limites são os mesmos. Nada das sessões passadas entra na soma (não foi gravado). Sessões "sem N.U.N.C." não contam.
+
+## 2026-12-22, noite: uma sessão que responda (P-LAUDO-1, C.O.P.O. 2.0.0)
+
+Escrito antes de qualquer laudo no celular. Substitui o P-QUEM-1, que pedia 8 a 16 sessões e só podia acusar uma de duas novidades. Ao começar, o laudo encerra aquele teste.
+
+**Uma correção minha antes.** O P-QUEM-1 dava a mudança como feita em 22/12 01:28. A lista de sessões não prova isso: entre a última sessão longa (21/12 10:53, 50 min) e a primeira curta (22/12 01:28, 11 min) há uma de 24 min (21/12 18:41) que tanto pode ser azar quanto já ser o defeito. Então a causa pode ter entrado em qualquer das duas datas, ou ser algo antigo que passou do limite. O laudo não depende de data: mede o que enche.
+
+**Como é a sessão** (`node ~/copo.mjs laudo`, de fora da página):
+
+1. Até perto do minuto 4 só olha: o peso a cada 2 s, as gavetas da memória a cada 20 s, quem criou o que continua vivo e, durante 40 s, quem mais suja.
+2. Oito blocos de 50 s, com tudo ligado ou sem as quatro novidades de 22/12 que dá para desligar ao vivo (CAIXA-LOTE, N.U.N.C., crítico-sombra, ensaio FALA), na ordem ABBABAAB ou no espelho dela, sorteada. Em cada troca, uma faxina na memória da página e dos Workers: o que sai era lixo, o que fica está preso. Se der empate, mais oito.
+3. Só se as novidades forem acusadas: outros oito blocos, desligando uma por vez.
+4. Tudo ligado e sem faxina até cair, ou até o minuto 45. Na queda, pergunta ao Android quem matou.
+
+**Regras, fixadas agora:**
+
+- **Quem matou:** o registro do Android. Falta de memória (motivo 3, ou o `lowmemorykiller` citando o processo), quebra do motor (motivo 5, ou sinais 4, 5, 6, 7, 11), ou de fora (sinal 9 sem registro de memória).
+- **O que enche:** o peso no alto dos últimos 45 s (é no alto que a página morre) é dividido em base (1º piso) + degrau + preso aos poucos + lixo. Se o que cresceu passa de 20 MB: "lixo" com 60% ou mais de lixo, "preso" com 40% ou menos, senão "os dois". Degrau é um bloco com 25 MB ou mais acima do bloco do meio e pelo menos o dobro do segundo maior.
+- **As novidades são culpadas** se o limite de baixo da diferença fica acima de zero e a diferença é pelo menos metade do que enche com elas ligadas. **Inocentes** se o limite de cima fica abaixo dessa metade. Fora disso, **não separou**, e o relatório dá a faixa. O preso (a partir de 12 MB) e o lixo (a partir de 20 MB) são julgados cada um por si.
+- **O peso sozinho não acusa.** No hub de verdade ele balança de 6 a 11 MB entre uma faxina e a seguinte; os bytes vivos do JS, de 2 a 3. Então, no que fica preso, a acusação tem de aparecer na conta fina: os bytes vivos da página e dos Workers, sozinhos ou somados ao que o motor guarda fora do JS (fila de mensagens, por exemplo). Se as contas discordam, não separou. Se quase nada enche, não há culpado.
+- **Os limites** são de 95% de cada lado e cobrem dois tipos de acaso: pesagem que erra e peso que vagueia. Com poucos blocos o acaso pode parecer pequeno por sorte; por isso o balanço medido no hub de verdade (8 MB no peso, 3 nos bytes vivos, 6 no lixo) entra na conta como mais quatro observações. Com menos de 6 blocos, a resposta sai marcada como indício.
+- **Quem guarda e quem suja** saem com nome de função, arquivo e linha. É a única parte que alcança o que não dá para desligar ao vivo (LAUDO-H4, CRIT-H2, DIZER-H2, LOGOS-R1, RIBO-R5) e tudo o que é antigo.
+
+**Força da regra**, por simulação: 300 sessões inventadas por caso, com o balanço do hub de verdade, criaturas nascendo e morrendo, e o peso vagando 3 ou 6 MB por bloco. Cada par é (vagando 3 / vagando 6), em % das sessões:
+
+| a página cai no minuto | blocos | culpadas que prendem 20 MB/min: acusadas | culpadas que somam 60 MB de lixo: acusadas | inocentes acusadas por engano, no pior caso |
+|---|---|---|---|---|
+| 9 | 5 | 46 / 41 | 82 / 79 | 8 / 12 |
+| 10 | 6 | 82 / 69 | 96 / 94 | 3 / 6 |
+| 12 | 8 | 96 / 88 | 99 / 97 | 1 / 4 |
+| 14 | 8 a 16 | 100 / 96 | 100 / 97 | 3 / 6 |
+| 18 ou mais | 8 a 16 | 100 / 99 | 100 / 100 | 4 / 8 |
+
+O que não é acusado sai quase sempre como "não separou". O ponto fraco é absolver: se o que enche está preso e a culpa não é delas, a resposta sai "não separou" na maior parte das sessões curtas.
+
+Um primeiro desenho, com blocos de 75 s e o peso como juiz, foi abandonado antes de qualquer dado do celular: com a página caindo no minuto 10 ele não chegava a responder, e numa rodada com o hub de verdade acusou as novidades sem prova.
+
+Conferido também com páginas de teste que têm um culpado plantado, e com o hub sem os módulos que não estão aqui, com 12 criaturas.
+
+**Previsões:**
+
+- Quem matou: o Android, por falta de memória (0,85).
+- O que enche: lixo (0,45), preso (0,25), os dois (0,2), ou quase nada depois da montagem (0,1).
+- As novidades de 22/12: inocentes (0,45), culpadas (0,3), não separou (0,25).
+
+**O que uma sessão não dá:** ela é uma só. Diz com nome o que encheu naquela vez; se alguma acusação sair apertada, uma segunda sessão confirma.
