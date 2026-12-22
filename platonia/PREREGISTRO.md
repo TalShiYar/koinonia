@@ -40,6 +40,23 @@ Metade dos Nuncs pensa em **sequência**: confia no relógio que recebe e só co
 | certo (0%) | sequência acerta igual e gasta menos | acertos(seq) ≥ acertos(rel) − max(1, 10%) e conferências(seq) < conferências(rel) |
 | embaralhado (100%) | relações vence | acertos(rel) ≥ acertos(seq) + 50% das repetições |
 
+## Pergunta 5 — até onde vai o jeito Nunc de pensar?
+
+Uma escada de capacidades, da mais perto à mais longe. Nos degraus 1 a 4 competem o Nunc de **hoje** (um único par que contradiz a lei a derruba) e o Nunc que **perdoa** (o mesmo raciocínio, mas aceita exceções e estima a taxa de erro das fotos).
+
+**Honestidade sobre a ordem.** Degraus 1 a 4 (mundos sintéticos): critérios escritos **depois** dos ensaios de construção, que já mostravam o resultado; eles valem para sementes novas. Antes de construir, a única previsão dita ao operador foi "o Nunc de hoje quebra já em 1% de ruído". Degraus 5 e 6 (dados reais): critérios, método e preparação dos dados escritos e gravados em commit **antes** de qualquer rodada nesses dados. O método foi ajustado só em dados sintéticos.
+
+| degrau | o que é | passa se | previsão |
+|---|---|---|---|
+| 1. ruído | 0; 0,1; 1; 5; 10; 20% das células trocadas em cada foto | lei provada e certa (≥ 99,5% das células de um lugar novo) em ≥ 80% dos lugares; controle: 0 leis provadas | hoje: só 0%. perdoa: até 10% |
+| 2. leis nunca vistas | leis sorteadas; e leis de outra família (4 vizinhas), que não cabem na linguagem dele | mesma família: ≥ 90% certas. Outra família: não provar lei falsa, ou ao menos acertar a ordem (≥ 0,8) | hoje: diz "não sei" na outra família. perdoa: prova uma lei aproximada (errada) e acerta quase toda a ordem |
+| 3. intruso | foto de outro lugar; ou foto verdadeira com um remendo de 12×12 | apontada em ≥ 80%, alarme falso em ≤ 10% | perdoa: estranha sim até 5% de ruído; remendo só até perto de 1% |
+| 4. restaurar | quadrado de 12×12 apagado | erra no máximo metade do que erra o chute | perdoa: sim até 5% |
+| 5. ordenar dados reais sem data | 6 programas (versões do texto), células (0 h × 6 h), economia dos EUA, temperatura do Pacífico | \|τ\| médio do grupo ≥ 0,8, com as distâncias embaralhadas ≤ 0,2 | texto, células e economia passam. **O clima falha** (\|τ\| < 0,3): a temperatura vai e volta, e sem nada que se acumule não há fila para achar |
+| 6. causa e efeito | 99 pares reais de causa conhecida (Tübingen) | acerto ≥ 60% **e** z ≥ 1,645, com cada família de pares valendo um voto; controle (pares desfeitos): "não sei" em ≥ 90% | **duvidoso**: entre 55% e 70% de acerto. A literatura fica perto de 63% com este tipo de método |
+
+Nos degraus 5 e 6 os Nuncs de células nem conseguem ler os dados. O que se testa ali é a **ideia** (ligar estados pela relação; a seta é "cabe de ida e não de volta"), refeita com outra máquina. O resultado, seja qual for, entra na página.
+
 ## Previsão de dados reais
 
 - Comparação: análogos (procurar no passado trechos parecidos com o de agora e ver o que veio depois) contra **persistência** (amanhã = hoje) e contra o **passado embaralhado** (controle).
