@@ -53,6 +53,7 @@ const tarefas = {
     *bancada() { return yield* bancada(); },
     futuro(a) { const t = performance.now(), r = futuro(a); return { ...r, ms: performance.now() - t }; },
     conferir({ resposta, s }) { const t = performance.now(), r = conferirFuturo(resposta, s); return { ...r, ms: performance.now() - t }; },
+    config({ teto }) { if (teto > 0) Bloco.teto = teto; return { teto: Bloco.teto }; },
     estadoInicial({ semente }) { const a = linhas64(sorteio(semente)); return b64(new Uint8Array(a.buffer)); }
 };
 onmessage = async e => {

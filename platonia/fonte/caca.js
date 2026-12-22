@@ -9,11 +9,15 @@
 import { passoToro, sorteio, nomeRegra } from './atemporal.js';
 
 // ---------------------------------------------------------------- plano infinito, passo a passo
-const chaveXY = (x, y) => (x + 32768) * 65536 + (y + 32768);
+// Uma grade de bytes do tamanho da caixa do objeto (+2 de cada lado). A versão com Set/Map de chaves grandes criava milhões
+// de números embrulhados por segundo na caça, e o trabalhador inchava ~130 MB antes de limpar (a queda no hub, D-2026-12-22-04).
 export function passoPlano(cel, B, S) {
-    const viva = new Set(cel.map(([x, y]) => chaveXY(x, y))), n = new Map();
-    for (const [x, y] of cel) for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) { const k = chaveXY(x + dx, y + dy); n.set(k, (n.get(k) || 0) + 1); }
-    const o = []; for (const [k, c] of n) if ((((viva.has(k) ? S : B) >> c) & 1)) o.push([Math.floor(k / 65536) - 32768, (k % 65536) - 32768]); return o;
+    if (!cel.length) return [];
+    const b = caixa(cel), W = b.w + 4, H = b.h + 4, ox = b.x0 - 2, oy = b.y0 - 2, g = new Uint8Array(W * H), n = new Uint8Array(W * H);
+    for (const [x, y] of cel) g[(y - oy) * W + (x - ox)] = 1;
+    for (const [x, y] of cel) { const i = (y - oy) * W + (x - ox); n[i - W - 1]++; n[i - W]++; n[i - W + 1]++; n[i - 1]++; n[i + 1]++; n[i + W - 1]++; n[i + W]++; n[i + W + 1]++; }
+    const o = []; for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) { const v = g[i], c = n[i]; if ((v || c) && (((v ? S : B) >> c) & 1)) o.push([x + ox, y + oy]); }
+    return o;
 }
 const caixa = c => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of c) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; };
 const forma = c => { const b = caixa(c); return c.map(([x, y]) => (x - b.x0) * 4096 + (y - b.y0)).sort((a, b) => a - b).join(','); };

@@ -87,7 +87,8 @@ svg text{fill:var(--mid);font-size:12px}
 </head>
 <body>
 <header>
-  <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span></div>
+  <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span>
+    <p id="modoLeve" class="nota" hidden>Dentro dos Pytronicos: modo leve. A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair.</p></div>
   <nav aria-label="Partes">
     <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#perguntas">Perguntas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
   </nav>
@@ -901,8 +902,10 @@ function sopa(w, h, dens, rnd) { const r = new Uint32Array(w * h); for (let y = 
 class Estouro extends Error { constructor(m) { super(m); this.name = 'Estouro'; } }
 
 class Bloco {
+    /** Teto de pedaços para todos os blocos deste programa (dentro do hub, a página baixa para 2^19: ~23 MB por bloco). */
+    static teto = 1 << 21;
     constructor(regra, { maxNos = 1 << 21, maxMs = Infinity } = {}) {
-        this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this.maxNos = maxNos; this.maxMs = maxMs; this.calculados = 0; this._ate = Infinity;
+        this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this.maxNos = Math.min(maxNos, Bloco.teto); this.maxMs = maxMs; this.calculados = 0; this._ate = Infinity;
         const { B, S } = this.regra, T = this._t4 = new Uint8Array(65536);
         for (let k = 0; k < 65536; k++) { let r = 0; for (let j = 0; j < 4; j++) { const x = 1 + (j & 1), y = 1 + (j >> 1); let c = 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) c += (k >> ((y + dy) * 4 + x + dx)) & 1; if (((((k >> (y * 4 + x)) & 1) ? S : B) >> c) & 1) r |= 1 << j; } T[k] = r; }
         this.n = 0; this._cap = 0; this._cresce(1 << 14); this._tam = 1 << 15; this._tab = new Int32Array(this._tam).fill(-1);
@@ -1277,11 +1280,15 @@ class Colonia {
 // ============================================================================
 
 // ---------------------------------------------------------------- plano infinito, passo a passo
-const chaveXY = (x, y) => (x + 32768) * 65536 + (y + 32768);
+// Uma grade de bytes do tamanho da caixa do objeto (+2 de cada lado). A versão com Set/Map de chaves grandes criava milhões
+// de números embrulhados por segundo na caça, e o trabalhador inchava ~130 MB antes de limpar (a queda no hub, D-2026-12-22-04).
 function passoPlano(cel, B, S) {
-    const viva = new Set(cel.map(([x, y]) => chaveXY(x, y))), n = new Map();
-    for (const [x, y] of cel) for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) { const k = chaveXY(x + dx, y + dy); n.set(k, (n.get(k) || 0) + 1); }
-    const o = []; for (const [k, c] of n) if ((((viva.has(k) ? S : B) >> c) & 1)) o.push([Math.floor(k / 65536) - 32768, (k % 65536) - 32768]); return o;
+    if (!cel.length) return [];
+    const b = caixa(cel), W = b.w + 4, H = b.h + 4, ox = b.x0 - 2, oy = b.y0 - 2, g = new Uint8Array(W * H), n = new Uint8Array(W * H);
+    for (const [x, y] of cel) g[(y - oy) * W + (x - ox)] = 1;
+    for (const [x, y] of cel) { const i = (y - oy) * W + (x - ox); n[i - W - 1]++; n[i - W]++; n[i - W + 1]++; n[i - 1]++; n[i + 1]++; n[i + W - 1]++; n[i + W]++; n[i + W + 1]++; }
+    const o = []; for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) { const v = g[i], c = n[i]; if ((v || c) && (((v ? S : B) >> c) & 1)) o.push([x + ox, y + oy]); }
+    return o;
 }
 const caixa = c => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of c) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; };
 const forma = c => { const b = caixa(c); return c.map(([x, y]) => (x - b.x0) * 4096 + (y - b.y0)).sort((a, b) => a - b).join(','); };
@@ -1568,6 +1575,7 @@ const tarefas = {
     *bancada() { return yield* bancada(); },
     futuro(a) { const t = performance.now(), r = futuro(a); return { ...r, ms: performance.now() - t }; },
     conferir({ resposta, s }) { const t = performance.now(), r = conferirFuturo(resposta, s); return { ...r, ms: performance.now() - t }; },
+    config({ teto }) { if (teto > 0) Bloco.teto = teto; return { teto: Bloco.teto }; },
     estadoInicial({ semente }) { const a = linhas64(sorteio(semente)); return b64(new Uint8Array(a.buffer)); }
 };
 onmessage = async e => {
@@ -1606,19 +1614,41 @@ function estado(txt, ms = 3500) { const e = $('estado'); e.textContent = txt; e.
 const MOLDURA = 'nesta moldura a rede de fora é bloqueada: abra a página pelo endereço do GitHub Pages ou cole os dados';
 
 // ---------------------------------------------------------------- o trabalhador
-let W = null, wid = 0; const esperando = new Map();
+let W = null, wid = 0, URL_W = null; const esperando = new Map();
+// dentro dos Pytronicos (o nunc.js dá este nome à janela): modo leve, para a página e o hub caberem juntos na memória do celular
+const NO_HUB = window.name === 'platonia-no-hub';
+// o que a página está fazendo agora, só na memória (o hub lê isto a cada 5 s para a caixa-preta do N.U.N.C.; nada vai para o disco)
+const ATV = window.platoniaAtividade = { aba: 'universo', emCurso: {}, ultima: '', vistas: {} };
+// e conta ao hub por mensagem (funciona mesmo quando o hub não pode olhar dentro desta janela), no máximo 1 vez por segundo
+let avisoT = 0;
+function avisarHub() { if (!NO_HUB || avisoT || window.parent === window) return; avisoT = setTimeout(() => { avisoT = 0; const agora = Date.now(), em = Object.keys(ATV.vistas).filter(k => ATV.emCurso[k] > 0 || agora - ATV.vistas[k] < 3000); try { window.parent.postMessage({ platoniaAtividade: { aba: ATV.aba, em } }, '*'); } catch (_) {} }, 1000); }
 function iniciarW() {
     const src = $('nucleo').textContent + '\n' + $('trab').textContent;
-    W = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    W.onmessage = e => { const m = e.data, h = esperando.get(m.id); if (!h) return; if ('progresso' in m) { h.prog?.(m.progresso); return; } esperando.delete(m.id); if (m.erro) h.no(Object.assign(new Error(m.erro), { estouro: m.estouro })); else h.ok(m.fim); };
+    URL_W = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); W = new Worker(URL_W);
+    W.onmessage = e => { const m = e.data, h = esperando.get(m.id); if (!h) return; if ('progresso' in m) { h.prog?.(m.progresso); return; } esperando.delete(m.id); ATV.emCurso[h.tipo] = Math.max(0, (ATV.emCurso[h.tipo] || 1) - 1); if (m.erro) h.no(Object.assign(new Error(m.erro), { estouro: m.estouro })); else h.ok(m.fim); };
     W.onerror = e => estado('O trabalhador caiu: ' + (e.message || 'erro desconhecido'), 8000);
+    if (NO_HUB) { W.postMessage({ id: 0, tipo: 'config', args: { teto: 1 << 19 } }); const m = document.getElementById('modoLeve'); if (m) m.hidden = false; }
 }
-function pedir(tipo, args, prog) { const id = ++wid, p = new Promise((ok, no) => { esperando.set(id, { ok, no, prog }); W.postMessage({ id, tipo, args }); }); p.id = id; return p; }
-const parar = id => W.postMessage({ tipo: 'parar', args: { alvo: id } });
+// Modo leve: as tarefas pesadas e de uma vez só rodam num trabalhador descartável, encerrado ao terminar. Medido na D-2026-12-22-04:
+// quase nada fica guardado (menos de 1 MB depois de uma limpeza forçada), mas o lixo entre uma limpeza e outra chegava a ~70 MB,
+// e o celular pode matar a página antes de o navegador limpar. Encerrar o trabalhador devolve tudo de uma vez.
+const AVULSAS = new Set(['p1', 'p4', 'atlas', 'harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
+function pedirAvulso(tipo, args, prog) {
+    const id = ++wid, w = new Worker(URL_W), fim = () => { w.terminate(); avulsos.delete(id); ATV.avulsos = avulsos.size; ATV.emCurso[tipo] = Math.max(0, (ATV.emCurso[tipo] || 1) - 1); };
+    const p = new Promise((ok, no) => {
+        w.onmessage = e => { const m = e.data; if (m.id !== id) return; if ('progresso' in m) { prog?.(m.progresso); return; } fim(); if (m.erro) no(Object.assign(new Error(m.erro), { estouro: m.estouro })); else ok(m.fim); };
+        w.onerror = e => { fim(); no(new Error('o trabalhador caiu: ' + (e.message || 'erro desconhecido'))); };
+        w.postMessage({ id: 0, tipo: 'config', args: { teto: 1 << 19 } }); w.postMessage({ id, tipo, args });
+    });
+    avulsos.set(id, w); ATV.avulsos = avulsos.size; ATV.emCurso[tipo] = (ATV.emCurso[tipo] || 0) + 1; ATV.ultima = tipo; ATV.vistas[tipo] = Date.now(); avisarHub(); p.id = id; return p;
+}
+function pedir(tipo, args, prog) { if (NO_HUB && AVULSAS.has(tipo)) return pedirAvulso(tipo, args, prog); const id = ++wid, p = new Promise((ok, no) => { esperando.set(id, { ok, no, prog, tipo }); W.postMessage({ id, tipo, args }); }); ATV.emCurso[tipo] = (ATV.emCurso[tipo] || 0) + 1; ATV.ultima = tipo; ATV.vistas[tipo] = Date.now(); avisarHub(); p.id = id; return p; }
+const parar = id => (avulsos.get(id) || W).postMessage({ tipo: 'parar', args: { alvo: id } });
 
 // ---------------------------------------------------------------- abas
 const ABAS = ['universo', 'nuncs', 'perguntas', 'caca', 'viratempo', 'previsao', 'biblioteca', 'saida'];
-function rota() { const h = location.hash.slice(1), a = ABAS.includes(h) ? h : 'universo'; for (const x of ABAS) $(x).classList.toggle('ativa', x === a); document.querySelectorAll('nav a').forEach(l => l.setAttribute('aria-current', l.getAttribute('href') === '#' + a ? 'page' : 'false')); if (a === 'universo') pedirDesenho(); }
+const abaAtual = () => { const h = location.hash.slice(1); return ABAS.includes(h) ? h : 'universo'; };
+function rota() { const h = location.hash.slice(1), a = ABAS.includes(h) ? h : 'universo'; ATV.aba = a; avisarHub(); for (const x of ABAS) $(x).classList.toggle('ativa', x === a); document.querySelectorAll('nav a').forEach(l => l.setAttribute('aria-current', l.getAttribute('href') === '#' + a ? 'page' : 'false')); if (a === 'universo') pedirDesenho(); }
 addEventListener('hashchange', () => { rota(); scrollTo(0, 0); });
 
 // ---------------------------------------------------------------- o bloco
@@ -1674,6 +1704,7 @@ let confirmaRevelar = false;
 let rodando = true, orc = 2500, timerB = null, nuncsAtuais = [], futId = null;
 async function batida() {
     timerB = null; if (!rodando || !mundoAtual) return;
+    if (NO_HUB && abaAtual() !== 'nuncs') { timerB = setTimeout(batida, 1500); return; }   // modo leve: a colônia espera a aba dela
     try { const r = await pedir('batida', { orcamento: orc, quebrado: +$('quebrado').value }); if (r) { orc = Math.max(300, Math.min(40000, Math.round(orc * Math.min(1.5, Math.max(0.5, 90 / Math.max(5, r.ms)))))); nuncsAtuais = r.nuncs; mostrarNuncs(); for (const e of r.eventos) evento(e); $('batidaInfo').textContent = `batida ${fmt(r.batida)} · ${fmt(r.ms)} ms · ${fmt(orc)} conferências por batida neste aparelho`; } }
     catch (e) { $('batidaInfo').textContent = 'erro: ' + e.message; }
     if (rodando) timerB = setTimeout(batida, document.hidden ? 4000 : 300);
@@ -1721,6 +1752,7 @@ $('p1Rodar').addEventListener('click', async () => { $('p1Res').textContent = 'r
 function mostrarP2(R) {
     $('p2Res').innerHTML = `<div class="barras">${R.map(r => `<div class="barra"><span>${esc(r.regra)}</span><span class="trilho"><span class="cheio${r.veredito === 'não pula' ? ' f' : ''}" style="width:${Math.min(100, 100 * Math.log2(r.alcance + 1) / 40)}%"></span></span><span>${r.veredito === 'não pula' ? 'até 2^' + fmt(Math.log2(r.alcance + 1), 0) : '2^' + fmt(Math.log2(r.alcance + 1), 0)}</span></div>`).join('')}</div><p class="nota">Barra = até onde o salto chegou (2^40 é o teto pedido). Laranja = a memória estourou: o mundo não se repete e pular custa o mesmo que andar.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>Lei</th><th>Veredito</th><th>Pedaços diferentes</th><th>Tempo do salto</th><th>Vezes mais rápido que andar</th></tr></thead><tbody>${R.map(r => { const d = r.dobras[r.dobras.length - 1] || { pedacos: 0, ms: 0 }; return `<tr><td>${esc(r.regra)}</td><td>${r.veredito}</td><td>${fmt(d.pedacos)}</td><td>${fmt(d.ms)} ms</td><td>${r.vantagem >= 1 ? fmt(r.vantagem) : 'mais lento (' + fmt(r.vantagem, 2) + '×)'}</td></tr>`; }).join('')}</tbody></table></div>` + botaoCaixa('p2', 'Pergunta 2: atlas do salto', `# Pergunta 2 · atlas do salto · ${new Date().toLocaleString('pt-BR')}\n\n| lei | veredito | alcance | pedaços | ms | vantagem |\n|---|---|---|---|---|---|\n` + R.map(r => { const d = r.dobras[r.dobras.length - 1] || { pedacos: 0, ms: 0 }; return `| ${r.regra} | ${r.veredito} | 2^${Math.log2(r.alcance + 1).toFixed(0)} | ${d.pedacos} | ${d.ms.toFixed(0)} | ${r.vantagem.toExponential(1)} |`; }).join('\n') + '\n');
+    if (NO_HUB) $('p2Res').insertAdjacentHTML('afterbegin', '<p class="nota">Modo leve (dentro do hub): o teto é de 2^19 pedaços, metade do de fora. Uma lei perto do limite pode aparecer aqui como "não pula" e pular fora do hub.</p>');
 }
 $('p2Rodar').addEventListener('click', async () => { $('p2Res').textContent = 'medindo…'; const r = await pedir('atlas', { maxMs: 2500 }, p => { $('p2Res').textContent = `medindo… ${p.feito} de ${p.de} leis`; }); LS.set('atlas', r.map(x => ({ ...x, dobras: x.dobras.slice(-1) }))); mostrarP2(r); });
 function mostrarP4(G) {
@@ -1733,28 +1765,31 @@ function mostrarP4(G) {
 $('p4Rodar').addEventListener('click', async () => { $('p4Res').textContent = 'rodando…'; const r = await pedir('p4', { repeticoes: 16, semente: (Math.random() * 2 ** 31) | 0 }, p => { $('p4Res').textContent = `rodando… ${p.feito} de ${p.de}`; }); mostrarP4(r); });
 
 // ---------------------------------------------------------------- a caça
-let cacando = false, cacaSem = (Math.random() * 2 ** 31) | 0, livro = LS.get('livro', []), ultExpl = [];
+let cacando = false, cacaVez = 0, sopasSessao = 0, cacaSem = (Math.random() * 2 ** 31) | 0, livro = LS.get('livro', []), ultExpl = [];
 function lerRLE(txt) { const c = []; let x = 0, y = 0, n = ''; const corpo = txt.split('\n').filter(l => l && l[0] !== '#' && !/^x\s*=/.test(l)).join(''); for (const ch of corpo) { if (ch >= '0' && ch <= '9') { n += ch; continue; } const k = n ? +n : 1; n = ''; if (ch === 'b') x += k; else if (ch === 'o') { for (let i = 0; i < k; i++) c.push([x + i, y]); x += k; } else if (ch === '$') { y += k; x = 0; } else if (ch === '!') break; } return c; }
 function desenharObj(c, cel) { let w = 1, h = 1; for (const [x, y] of cel) { w = Math.max(w, x + 1); h = Math.max(h, y + 1); } const L = Math.max(w, h) + 2; c.width = L; c.height = L; const g = c.getContext('2d'); g.fillStyle = '#0d0e12'; g.fillRect(0, 0, L, L); g.fillStyle = '#fff'; const ox = Math.floor((L - w) / 2), oy = Math.floor((L - h) / 2); for (const [x, y] of cel) g.fillRect(ox + x, oy + y, 1, 1); }
 const NOME_TIPO = { nave: 'nave', pisca: 'pisca', parado: 'parado' };
 function mostrarLivro() {
     const L = livro.slice(0, 60); $('cacaLista').innerHTML = L.length ? L.map((d, i) => `<div class="cartao"><canvas class="obj" data-obj="${i}"></canvas><h3>${NOME_TIPO[d.tipo]}${d.p > 1 ? ', período ' + d.p : ''}</h3><p class="nota">${esc(d.regra)} · ${d.pop} células${d.tipo === 'nave' ? ` · anda (${d.dx}, ${d.dy}) a cada ${d.p}` : ''} · visto ${d.vezes}×</p><p><code>${esc(d.cod)}</code></p><div class="ctl"><a href="${esc(d.link)}" target="_blank" rel="noopener">Alguém já viu?</a><button data-rle="${i}">Copiar RLE</button><button data-pub="${i}">Caixa de saída</button></div></div>`).join('') : '<p class="nota">Nada ainda. Comece a caça.</p>';
     document.querySelectorAll('[data-obj]').forEach(c => desenharObj(c, lerRLE(livro[+c.dataset.obj].rle)));
-    const n = livro.filter(d => d.tipo === 'nave').length, p = livro.filter(d => d.tipo === 'pisca').length; $('cacaInfo').textContent = `${livro.length} objetos neste aparelho: ${n} naves, ${p} que piscam, ${livro.length - n - p} parados`;
+    textoCaca();
 }
+// o contador é reescrito inteiro (antes, " · N sopas" era acrescentado a cada rodada sem apagar o anterior)
+function textoCaca() { const n = livro.filter(d => d.tipo === 'nave').length, p = livro.filter(d => d.tipo === 'pisca').length; $('cacaInfo').textContent = `${livro.length} objetos neste aparelho: ${n} naves, ${p} que piscam, ${livro.length - n - p} parados` + (sopasSessao ? ` · ${fmt(sopasSessao)} sopas nesta sessão` : ''); }
 $('cacaLista').addEventListener('click', async e => { const r = e.target.closest('[data-rle]'), p = e.target.closest('[data-pub]'); if (r) copiar(livro[+r.dataset.rle].rle); if (p) { caixa.add({ tipo: 'objeto', titulo: tituloObj(livro[+p.dataset.pub]), texto: mdObj(livro[+p.dataset.pub]) }); estado('Foi para a caixa de saída.'); } });
 const tituloObj = d => `${NOME_TIPO[d.tipo]} ${d.cod} em ${d.regra}`;
 const mdObj = d => `# ${tituloObj(d)}\n\n- achado por um Nunc explorador da Platônia em ${new Date(d.quando).toLocaleString('pt-BR')}\n- ${d.p > 1 ? 'período ' + d.p : 'parado'}${d.tipo === 'nave' ? `, anda (${d.dx}, ${d.dy}) a cada período` : ''}, ${d.pop} células\n- nome canônico (apgcode): \`${d.cod}\`\n- alguém já viu? ${d.link}\n\n\`\`\`\n${d.rle}\`\`\`\n`;
 function mostrarExpl() { $('cacaExpl').innerHTML = ultExpl.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Lei</th><th>Pontos por sopa</th><th>Achou</th><th>Explodiu</th><th>Mãe</th></tr></thead><tbody>${ultExpl.map(e => `<tr><td>${esc(e.regra)}</td><td>${fmt(e.pontos / Math.max(1, e.sopas), 2)}</td><td>${e.achou}</td><td>${e.explosoes}</td><td>${e.pai ? esc(e.pai) : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''; }
-async function cacar() {
-    if (!cacando) return;
+async function cacar(vez = cacaVez) {
+    if (!cacando || vez !== cacaVez) return;
+    if (NO_HUB && abaAtual() !== 'caca') { setTimeout(() => cacar(vez), 1500); return; }   // modo leve: a caça espera a aba dela
     try { const r = await pedir('caca', { sopas: 12, semente: cacaSem }); ultExpl = r.exploradoras; const vistos = new Set(livro.map(d => d.chave));
       for (const d of r.novos) { if (vistos.has(d.chave)) continue; livro.unshift(d); if (d.tipo === 'nave' || (d.tipo === 'pisca' && d.p > 2)) { caixa.add({ tipo: 'objeto', titulo: tituloObj(d), texto: mdObj(d) }); if (d.tipo === 'nave') avisar('A caça achou uma nave', `${d.cod} em ${d.regra}`); } }
-      if (livro.length > 300) livro.length = 300; LS.set('livro', livro); if (r.novos.length) mostrarLivro(); mostrarExpl(); $('cacaInfo').textContent += ` · ${fmt(r.sopas)} sopas nesta sessão`; }
+      if (livro.length > 300) livro.length = 300; sopasSessao = r.sopas; if (r.novos.length) { LS.set('livro', livro); mostrarLivro(); } else textoCaca(); mostrarExpl(); }
     catch (e) { $('cacaInfo').textContent = 'erro: ' + e.message; }
-    if (cacando) setTimeout(cacar, document.hidden ? 3000 : 120);
+    if (cacando && vez === cacaVez) setTimeout(() => cacar(vez), document.hidden ? 3000 : NO_HUB ? 400 : 120);
 }
-$('cacaRodar').addEventListener('click', () => { cacando = !cacando; $('cacaRodar').textContent = cacando ? 'Parar a caça' : 'Continuar a caça'; if (cacando) cacar(); });
+$('cacaRodar').addEventListener('click', () => { cacando = !cacando; cacaVez++; $('cacaRodar').textContent = cacando ? 'Parar a caça' : 'Continuar a caça'; if (cacando) cacar(cacaVez); });
 addEventListener('claude:export', e => e.detail?.setRows?.('#cacaLista', livro.map(d => ({ Tipo: NOME_TIPO[d.tipo], Lei: d.regra, Apgcode: d.cod, Período: d.p, Deslocamento: `${d.dx},${d.dy}`, Células: d.pop, 'Alguém já viu?': d.link, RLE: d.rle }))));
 
 // ---------------------------------------------------------------- Vira-Tempo

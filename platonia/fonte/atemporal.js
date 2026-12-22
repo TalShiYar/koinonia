@@ -65,8 +65,10 @@ export function sopa(w, h, dens, rnd) { const r = new Uint32Array(w * h); for (l
 export class Estouro extends Error { constructor(m) { super(m); this.name = 'Estouro'; } }
 
 export class Bloco {
+    /** Teto de pedaços para todos os blocos deste programa (dentro do hub, a página baixa para 2^19: ~23 MB por bloco). */
+    static teto = 1 << 21;
     constructor(regra, { maxNos = 1 << 21, maxMs = Infinity } = {}) {
-        this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this.maxNos = maxNos; this.maxMs = maxMs; this.calculados = 0; this._ate = Infinity;
+        this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this.maxNos = Math.min(maxNos, Bloco.teto); this.maxMs = maxMs; this.calculados = 0; this._ate = Infinity;
         const { B, S } = this.regra, T = this._t4 = new Uint8Array(65536);
         for (let k = 0; k < 65536; k++) { let r = 0; for (let j = 0; j < 4; j++) { const x = 1 + (j & 1), y = 1 + (j >> 1); let c = 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) c += (k >> ((y + dy) * 4 + x + dx)) & 1; if (((((k >> (y * 4 + x)) & 1) ? S : B) >> c) & 1) r |= 1 << j; } T[k] = r; }
         this.n = 0; this._cap = 0; this._cresce(1 << 14); this._tam = 1 << 15; this._tab = new Int32Array(this._tam).fill(-1);

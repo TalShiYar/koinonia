@@ -67,6 +67,6 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
   - `pagina.js` e `saida.js`: a tela.
   - `molde.html`: o molde da página.
 - `sw.js`: guarda a página para abrir sem rede e leva o toque na notificação de volta à página.
-- `pytronicos/nunc.js`: o módulo N.U.N.C. dos Pytronicos. No Painel Avançado do Administrador ficam os botões "◷ Abrir N.U.N.C. (Platônia)" e "🌌 Abrir a Platônia" (a página abre por cima da simulação, sem rede). No console: `nunc.abrir()` e `nunc.platonia()`. O `construir.mjs` coloca uma cópia de `index.html` dentro dele (linha `PAGINA_PLATONIA`).
+- `pytronicos/nunc.js`: o módulo N.U.N.C. dos Pytronicos. No Painel Avançado do Administrador ficam os botões "◷ Abrir N.U.N.C. (Platônia)" e "🌌 Abrir a Platônia" (a página abre por cima da simulação, sem rede). No console: `nunc.abrir()` e `nunc.platonia()`. O `construir.mjs` coloca uma cópia de `index.html` dentro dele (linha `PAGINA_PLATONIA`). Dentro do hub, a página entra em **modo leve** (a janela se chama `platonia-no-hub`): a caça e a colônia só rodam com a aba delas aberta, o HashLife tem teto de 2^19 pedaços e as tarefas pesadas de uma vez só rodam num trabalhador descartável. O painel tem uma **caixa-preta**: a cada 5 s o módulo anota onde a sessão estava, e se a página cair, a sessão seguinte mostra o último estado.
 - `PREREGISTRO.md`: previsões e critérios.
 - `testes/testar.mjs`: os testes.
