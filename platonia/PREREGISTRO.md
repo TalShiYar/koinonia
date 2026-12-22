@@ -167,11 +167,11 @@ Escrito antes de qualquer laudo no celular. Substitui o P-QUEM-1, que pedia 8 a 
 
 | a página cai no minuto | blocos | culpadas que prendem 20 MB/min: acusadas | culpadas que somam 60 MB de lixo: acusadas | inocentes acusadas por engano, no pior caso |
 |---|---|---|---|---|
-| 9 | 5 | 46 / 41 | 82 / 79 | 8 / 12 |
-| 10 | 6 | 82 / 69 | 96 / 94 | 3 / 6 |
+| 9 | 5 | 46 / 41 | 85 / 84 | 8 / 12 |
+| 10 | 6 | 82 / 69 | 96 / 95 | 3 / 6 |
 | 12 | 8 | 96 / 88 | 99 / 97 | 1 / 4 |
 | 14 | 8 a 16 | 100 / 96 | 100 / 97 | 3 / 6 |
-| 18 ou mais | 8 a 16 | 100 / 99 | 100 / 100 | 4 / 8 |
+| 18 | 8 a 16 | 100 / 99 | 100 / 100 | 2 / 5 |
 
 O que não é acusado sai quase sempre como "não separou". O ponto fraco é absolver: se o que enche está preso e a culpa não é delas, a resposta sai "não separou" na maior parte das sessões curtas.
 
