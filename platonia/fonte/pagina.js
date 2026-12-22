@@ -112,7 +112,7 @@ async function lerFuturoNunc(id) {
     futId = id; $('futuroPainel').style.display = ''; $('futTxt').textContent = 'lendo…'; const k = Math.max(0, Math.min(52, +$('futK').value | 0));
     try { const r = await pedir('futuroDoNunc', { id, k }); if (!r) { $('futTxt').textContent = 'Este Nunc já não está na colônia ou ainda não provou lei.'; return; } draw32($('futDele'), r.dele); draw32($('futReal'), r.real); $('futTit').textContent = `${r.nome} lê o futuro`;
       $('futTxt').innerHTML = (r.erradas === 0 ? `<span class="ok">Acertou as 1024 células</span>` : `<span class="ruim">Errou ${r.erradas} de 1024 células</span>`) + ` a ${fmtT(r.T)} passos daqui (${fmt(r.ms, 1)} ms).` + (r.T < 2 ** k ? ' Lei de três instantes não tem atalho: conta passo a passo, até 4096.' : '') + (r.erradas && r.erradas < 1024 ? ' O erro vem das situações que ele nunca viu e chutou "apagada".' : ''); }
-    catch (e) { $('futTxt').textContent = 'Erro: ' + e.message; }
+    catch (e) { $('futTxt').textContent = e.estouro ? 'Este mundo não se repete o bastante para ler tão longe: a memória estourou antes de chegar lá (' + e.message + '). Diminua o 2^ ou leia outro Nunc. Isso é a pergunta 2 respondendo, não um defeito.' : 'Erro: ' + e.message; }
 }
 $('futLer').addEventListener('click', () => futId != null && lerFuturoNunc(futId));
 

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Platônia</title>
+<script>/* se algo quebrar ao abrir, o motivo aparece na tela (para quem não tem PC) */
+(function () { var n = 0; function mostrar(t) { try { if (++n > 6) return; var d = document.getElementById('erroNaTela');
+  if (!d) { d = document.createElement('pre'); d.id = 'erroNaTela'; d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;margin:0;padding:8px 10px;max-height:40vh;overflow:auto;white-space:pre-wrap;background:#3b0d0d;color:#ffd7d7;border:1px solid #ff6b6b;border-radius:8px;font:12px/1.4 ui-monospace,monospace'; (document.body || document.documentElement).appendChild(d); d.textContent = 'A página encontrou um erro. Tire um print disto:\n'; }
+  d.textContent += '\n• ' + t; } catch (_) {} }
+  window.addEventListener('error', function (e) { mostrar((e.message || 'erro') + (e.filename ? ' [' + String(e.filename).slice(-40) + ':' + e.lineno + ']' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; mostrar('promessa: ' + ((r && r.message) || String(r))); }); })();</script>
 <meta name="claude:search" content="Platônia é um laboratório num universo pequeno em que o tempo não corre: só existem fotos do mundo e as relações entre elas. Habitantes chamados Nuncs recebem fotos embaralhadas e sem data, descobrem a lei do lugar e inventam um relógio. A página tem a vista do espaço-tempo inteiro como um bloco de pontos que se gira com o dedo, experimentos sobre o tempo, uma caça a padrões de autômatos celulares, problemas difíceis e previsão de séries pelo método dos análogos.">
 <meta name="theme-color" content="#0d0e12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1695,7 +1701,7 @@ async function lerFuturoNunc(id) {
     futId = id; $('futuroPainel').style.display = ''; $('futTxt').textContent = 'lendo…'; const k = Math.max(0, Math.min(52, +$('futK').value | 0));
     try { const r = await pedir('futuroDoNunc', { id, k }); if (!r) { $('futTxt').textContent = 'Este Nunc já não está na colônia ou ainda não provou lei.'; return; } draw32($('futDele'), r.dele); draw32($('futReal'), r.real); $('futTit').textContent = `${r.nome} lê o futuro`;
       $('futTxt').innerHTML = (r.erradas === 0 ? `<span class="ok">Acertou as 1024 células</span>` : `<span class="ruim">Errou ${r.erradas} de 1024 células</span>`) + ` a ${fmtT(r.T)} passos daqui (${fmt(r.ms, 1)} ms).` + (r.T < 2 ** k ? ' Lei de três instantes não tem atalho: conta passo a passo, até 4096.' : '') + (r.erradas && r.erradas < 1024 ? ' O erro vem das situações que ele nunca viu e chutou "apagada".' : ''); }
-    catch (e) { $('futTxt').textContent = 'Erro: ' + e.message; }
+    catch (e) { $('futTxt').textContent = e.estouro ? 'Este mundo não se repete o bastante para ler tão longe: a memória estourou antes de chegar lá (' + e.message + '). Diminua o 2^ ou leia outro Nunc. Isso é a pergunta 2 respondendo, não um defeito.' : 'Erro: ' + e.message; }
 }
 $('futLer').addEventListener('click', () => futId != null && lerFuturoNunc(futId));
 

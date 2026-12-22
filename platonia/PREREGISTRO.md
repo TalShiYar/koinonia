@@ -57,3 +57,15 @@ Metade das criaturas, sorteada no nascimento, ganha o sentido Nunc. O sentido é
 - **Ablação limpa:** a comparação mais limpa é uma sessão inteira com `window.nuncOff = true` desde o começo (digitado antes de as criaturas nascerem). Desligar no meio da sessão serve para olhar, mas as criaturas COM que sobreviveram por causa do sentido continuam nos bons lugares por um tempo.
 - **Lavagem:** depois de cada troca de condição (ligar ou desligar `nuncOff`), os 300 primeiros tiques não contam. Na bancada, sem a lavagem, as criaturas COM que já estavam bem posicionadas contaminavam a ablação.
 - **Se der errado:** o resultado entra no Diário assim mesmo. Um sentido que não ajuda é uma resposta.
+
+### Correção de 2026-12-22, feita DEPOIS de ver a 1ª sessão no hub (NUNC-R2, D-2026-12-22-02)
+
+Declarado aqui porque muda a análise depois de ver dados. A 1ª sessão no hub de verdade (até o tique 1213) mostrou três defeitos meus:
+
+1. **P-NUNC-2 contava errado.** O t de Welch tratava como independentes milhares de janelas de 6 tiques que se sobrepõem (cada janela divide 5 dos 6 tiques com a seguinte) e que vêm das mesmas ~15 criaturas por braço. Isso exagera o t. A sessão mostrou "CONTRÁRIA" com t = −2,79; esse veredito **fica retirado**: o teste não valia. **Critério novo:** cada criatura vale um voto, a média do ΔE dela na condição (só entram criaturas com ≥ 18 medidas). Veredito com t ≥ 2 (Welch, entre criaturas) depois de **≥ 30 criaturas por braço**. Na bancada de brinquedo, o critério novo mantém o efeito verdadeiro (t 11,2) e tira o falso positivo da ablação (de t 2,04 para 0,91).
+2. **Os empurrões eram contados na lavagem, e a exposição não.** O número "empurrões por criatura·tique" saiu inflado (2,6 no tique 399, quando o máximo possível é 1). Agora os dois contam nos mesmos tiques.
+3. **A lavagem valia também no começo da sessão.** Ela deveria valer só depois de uma troca de condição. Agora é assim.
+
+P-NUNC-1 (mortes por fome) não muda: cada criatura morre uma vez, e a razão de Poisson por criatura·tique já é a unidade certa.
+
+**Pergunta 3 no hub:** o contexto das criaturas muda dentro do mesmo tique sem a criatura mudar (vento estelar `sWX`/`sWY`, e também `x`, `y`, `trendH`). A sombra parou no tique 1, como deveria. O critério de resposta passa a ser medido sem pular nada: quanto pular TODAS as repetições pouparia no máximo, em ms e em % do tique. Abaixo de 2 % do tique, a resposta é "há desperdício, mas não muda o limite de criaturas".
