@@ -125,3 +125,18 @@ A página do hub cai sem erro nenhum. O hub já guarda quanto viveu cada uma das
 - **O que ela não separa:** CAIXA-LOTE e N.U.N.C. entraram no mesmo momento, e o estado do celular também muda. Se for confirmada, o passo seguinte é desligar um de cada vez.
 - **P-PESO-1 (laboratório, já medida):** fechar a Platônia passa a devolver a memória em até 3 s (sobra ≤ 5 MB acima da limpeza forçada de fora). No Chromium em modo pouca memória: R5 sobrava 13 a 20 MB acima dela; R6, 1 a 2 MB.
 - **Hipóteses minhas que caíram no laboratório:** o vaivém de workers não deixa memória para trás (0,02 MB por nascimento); criaturas mortas não ficam presas (0 de 12, com e sem N.U.N.C.); pedir limpeza a cada 5 ou 15 s com a simulação gerando lixo não muda a memória (136 contra 136 MB).
+
+## 2026-12-22, 14h (Brasília): quem encurta a vida da página (NUNC-R7 e C.O.P.O. 1.0.0)
+
+Escrito antes de qualquer sessão com o R7.
+
+- **P-VIDA-1: CONFIRMADA, raspando.** Lida no celular às 13:49: 5 quedas em 0,9 h depois, contra 12 em 6,8 h nas 15 logo antes; p = 0,040 (limite 0,05). Às 13:38 ainda era 0,07. Foram duas olhadas, e isso enfraquece o resultado. Observação feita depois de ver os dados, sem peso de teste: as 5 sessões viveram 9, 10, 10, 11 e 14 min, parecidas demais para quedas ao acaso (menos de 1 em 500), o que combina com algo que enche num ritmo fixo.
+- **P-QUEM-1.** Cada sessão desliga uma das novidades de 22/12, sorteada em duplas: o CAIXA-LOTE (`caixaLoteOff`) ou o N.U.N.C. (sentido, empurrão e pergunta 3 viram passagem direta).
+  - Vale a sessão com ≥ 30 quadros, sem troca no meio, com a Platônia aberta por no máximo 1 min, que caiu ou, se saiu direito, viveu ≥ 10 min. O operador pode marcar a última sessão como "fui eu que fechei": ela vira saída, não queda.
+  - Só olha com 4 e com 8 sessões de cada (as primeiras, na ordem). **Culpado** = p < 0,03 no teste exato de postos com censura (dentro de cada grupo, com e sem Termux) e vida mediana ≥ 1,5 vez a do outro lado. Aos 8 sem isso: **nenhum dos dois sozinho**.
+  - Força da regra, por simulação: 28 contra 10 min é achado em 89 a 100% das vezes; com vidas iguais, culpa alguém em 0,3 a 4,1%.
+  - Previsão: nenhum dos dois sozinho (0,45), CAIXA-LOTE (0,3), N.U.N.C. (0,25).
+  - O que não separa: os consertos que vieram no mesmo pacote do CAIXA-LOTE (LAUDO-H4, CRIT-H2, DIZER-H2) ficam ligados nos dois lados.
+  - Enquanto o teste roda, o ensaio P-LOTE-1 do C.E.N.S.O. fica pausado; os pares já juntados não se perdem.
+- **P-COPO-1.** O laudo do Android (`dumpsys activity exit-info`) dirá FALTA DE MEMÓRIA, ou morte por sinal 9, em ≥ 80% das quedas da página que ele ainda guarda. Se disser outra coisa (erro nativo, não respondeu), a hipótese da memória cai. Previsão: confirmada (0,85).
+- **P-NUNC-1 e P-NUNC-2: emenda.** A contagem passa a somar as sessões e cada veredito trava na primeira gravação em que o mínimo é atingido. Motivo: ela zerava a cada queda, e com sessões de ~10 min nunca chegaria a 40 mortes ou 30 criaturas por braço. As fórmulas e os limites são os mesmos. Nada das sessões passadas entra na soma (não foi gravado). Sessões "sem N.U.N.C." não contam.
