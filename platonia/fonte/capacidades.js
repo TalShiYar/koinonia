@@ -87,7 +87,7 @@ function pensa(quem, fotos, rnd) {
     const r = pensarPerdoando(fotos); if (!r.lei) return { lei: null }; return { lei: r.lei, filas: filasDe(r.dep, r.ant), solta: i => r.dep[i] < 0 && r.ant[i] < 0, ...r };
 }
 const provaDe = (quem, lei, fotos) => quem === 'hoje' ? provar(lei, fotos).vale : provarPerdoando(lei, fotos).vale;
-const lugar = (mundo, rnd, p) => { const s = embaralhar(fazerLugar(mundo, rnd), rnd); return { de: s.de, limpas: s.fotos, fotos: s.fotos.map(f => sujar(f, p, rnd)) }; };
+const lugar = (mundo, rnd, p) => { const h = fazerLugar(mundo, rnd); if (!h) return null; const s = embaralhar(h, rnd); return { de: s.de, limpas: s.fotos, fotos: s.fotos.map(f => sujar(f, p, rnd)) }; };
 
 // ---------------------------------------------------------------- degrau 1: ruído
 export const RUIDOS = [0, 0.1, 1, 5, 10, 20];
@@ -111,9 +111,10 @@ function lugar4(tab, rnd, N = LADO) { for (let k = 0; k < 20; k++) { let a = suj
 export function* degrauLeis({ lugares = 12, semente = 52 } = {}) {
     const rnd = sorteio(semente), G = []; for (const familia of ['mesma', 'outra']) for (const quem of NUNCS5) G.push({ familia, quem, n: 0, provadas: 0, certas: 0, ordem: 0 });
     for (let q = 0; q < lugares; q++) {
-        let mundo = null; while (!mundo) { try { mundo = criarMundo('ordem', Math.floor(rnd() * 2 ** 32), nomeRegra(Math.floor(rnd() * 512) & ~1, Math.floor(rnd() * 512))); } catch (_) { } }
+        const sorteiaLei = () => { for (;;) { try { return criarMundo('ordem', Math.floor(rnd() * 2 ** 32), nomeRegra(Math.floor(rnd() * 512) & ~1, Math.floor(rnd() * 512))); } catch (_) { } } }; let mundo = sorteiaLei();
         let tab = 0, L4 = null, M4 = null; while (!L4 || !M4) { tab = Math.floor(rnd() * 1024) & ~1; L4 = lugar4(tab, rnd); M4 = L4 && lugar4(tab, rnd); }
-        const a = lugar(mundo, rnd, 0), b = lugar(mundo, rnd, 0), a4 = embaralhar(L4, rnd), b4 = embaralhar(M4, rnd);
+        let a = null, b = null; for (;;) { a = lugar(mundo, rnd, 0); b = a && lugar(mundo, rnd, 0); if (b) break; mundo = sorteiaLei(); }   // há leis que rendem um lugar e não o segundo: sorteia outra
+        const a4 = embaralhar(L4, rnd), b4 = embaralhar(M4, rnd);
         for (const g of G) { const x = g.familia === 'mesma' ? a : a4, y = g.familia === 'mesma' ? b : b4, v = pensa(g.quem, x.fotos, rnd); g.n++; if (v.lei && provaDe(g.quem, v.lei, y.fotos)) { g.provadas++; g.ordem += ordemInteira(v.filas, x.de, v.anel); if (g.familia === 'mesma' && acertoReal(v.lei, mundo, rnd) >= 0.995) g.certas++; } yield { degrau: 'leis nunca vistas', feito: q, de: lugares }; }
     }
     return G;

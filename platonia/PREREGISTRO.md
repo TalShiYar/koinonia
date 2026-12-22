@@ -115,3 +115,13 @@ Declarado aqui porque muda a análise depois de ver dados. A 1ª sessão no hub 
 P-NUNC-1 (mortes por fome) não muda: cada criatura morre uma vez, e a razão de Poisson por criatura·tique já é a unidade certa.
 
 **Pergunta 3 no hub:** o contexto das criaturas muda dentro do mesmo tique sem a criatura mudar (vento estelar `sWX`/`sWY`, e também `x`, `y`, `trendH`). A sombra parou no tique 1, como deveria. O critério de resposta passa a ser medido sem pular nada: quanto pular TODAS as repetições pouparia no máximo, em ms e em % do tique. Abaixo de 2 % do tique, a resposta é "há desperdício, mas não muda o limite de criaturas".
+
+## Vida da página no hub (NUNC-R6, D-2026-12-22-06), registrado ANTES de ler o histórico do celular
+
+A página do hub cai sem erro nenhum. O hub já guarda quanto viveu cada uma das últimas 60 sessões; o NUNC-R6 passa a mostrar isso no painel.
+
+- **P-VIDA-1:** as sessões com o CAIXA-LOTE e o N.U.N.C. (desde 2026-12-22 01:28) caem mais vezes por hora que as 15 logo antes. Critério: teste exato (binomial, dado o total de quedas e as horas de cada lado) com p < 0,05. Sessões com menos de 30 quadros não contam.
+- **O que já foi visto:** o relatório da queda e as telas mostraram ~4 sessões de depois (~10 min cada) e ~5 de antes (24 a 50 min). O histórico completo ainda não foi lido. Por isso é uma conferência com mais dados, não uma previsão às cegas.
+- **O que ela não separa:** CAIXA-LOTE e N.U.N.C. entraram no mesmo momento, e o estado do celular também muda. Se for confirmada, o passo seguinte é desligar um de cada vez.
+- **P-PESO-1 (laboratório, já medida):** fechar a Platônia passa a devolver a memória em até 3 s (sobra ≤ 5 MB acima da limpeza forçada de fora). No Chromium em modo pouca memória: R5 sobrava 13 a 20 MB acima dela; R6, 1 a 2 MB.
+- **Hipóteses minhas que caíram no laboratório:** o vaivém de workers não deixa memória para trás (0,02 MB por nascimento); criaturas mortas não ficam presas (0 de 12, com e sem N.U.N.C.); pedir limpeza a cada 5 ou 15 s com a simulação gerando lixo não muda a memória (136 contra 136 MB).

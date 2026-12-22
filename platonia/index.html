@@ -88,7 +88,7 @@ svg text{fill:var(--mid);font-size:12px}
 <body>
 <header>
   <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span>
-    <p id="modoLeve" class="nota" hidden>Dentro dos Pytronicos: modo leve. A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair.</p></div>
+    <p id="modoLeve" class="nota" hidden>Dentro dos Pytronicos: modo leve. A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair. Esta janela pesa uns 20 MB, e as tarefas pesadas (como subir a escada) chegam a uns 80 MB enquanto rodam. Com a simulação cheia isso pode derrubar a página: prefira rodá-las logo ao abrir o hub, com poucas criaturas.</p></div>
   <nav aria-label="Partes">
     <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#perguntas">Perguntas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
   </nav>
@@ -1365,7 +1365,7 @@ function pensa(quem, fotos, rnd) {
     const r = pensarPerdoando(fotos); if (!r.lei) return { lei: null }; return { lei: r.lei, filas: filasDe(r.dep, r.ant), solta: i => r.dep[i] < 0 && r.ant[i] < 0, ...r };
 }
 const provaDe = (quem, lei, fotos) => quem === 'hoje' ? provar(lei, fotos).vale : provarPerdoando(lei, fotos).vale;
-const lugar = (mundo, rnd, p) => { const s = embaralhar(fazerLugar(mundo, rnd), rnd); return { de: s.de, limpas: s.fotos, fotos: s.fotos.map(f => sujar(f, p, rnd)) }; };
+const lugar = (mundo, rnd, p) => { const h = fazerLugar(mundo, rnd); if (!h) return null; const s = embaralhar(h, rnd); return { de: s.de, limpas: s.fotos, fotos: s.fotos.map(f => sujar(f, p, rnd)) }; };
 
 // ---------------------------------------------------------------- degrau 1: ruído
 const RUIDOS = [0, 0.1, 1, 5, 10, 20];
@@ -1389,9 +1389,10 @@ function lugar4(tab, rnd, N = LADO) { for (let k = 0; k < 20; k++) { let a = suj
 function* degrauLeis({ lugares = 12, semente = 52 } = {}) {
     const rnd = sorteio(semente), G = []; for (const familia of ['mesma', 'outra']) for (const quem of NUNCS5) G.push({ familia, quem, n: 0, provadas: 0, certas: 0, ordem: 0 });
     for (let q = 0; q < lugares; q++) {
-        let mundo = null; while (!mundo) { try { mundo = criarMundo('ordem', Math.floor(rnd() * 2 ** 32), nomeRegra(Math.floor(rnd() * 512) & ~1, Math.floor(rnd() * 512))); } catch (_) { } }
+        const sorteiaLei = () => { for (;;) { try { return criarMundo('ordem', Math.floor(rnd() * 2 ** 32), nomeRegra(Math.floor(rnd() * 512) & ~1, Math.floor(rnd() * 512))); } catch (_) { } } }; let mundo = sorteiaLei();
         let tab = 0, L4 = null, M4 = null; while (!L4 || !M4) { tab = Math.floor(rnd() * 1024) & ~1; L4 = lugar4(tab, rnd); M4 = L4 && lugar4(tab, rnd); }
-        const a = lugar(mundo, rnd, 0), b = lugar(mundo, rnd, 0), a4 = embaralhar(L4, rnd), b4 = embaralhar(M4, rnd);
+        let a = null, b = null; for (;;) { a = lugar(mundo, rnd, 0); b = a && lugar(mundo, rnd, 0); if (b) break; mundo = sorteiaLei(); }   // há leis que rendem um lugar e não o segundo: sorteia outra
+        const a4 = embaralhar(L4, rnd), b4 = embaralhar(M4, rnd);
         for (const g of G) { const x = g.familia === 'mesma' ? a : a4, y = g.familia === 'mesma' ? b : b4, v = pensa(g.quem, x.fotos, rnd); g.n++; if (v.lei && provaDe(g.quem, v.lei, y.fotos)) { g.provadas++; g.ordem += ordemInteira(v.filas, x.de, v.anel); if (g.familia === 'mesma' && acertoReal(v.lei, mundo, rnd) >= 0.995) g.certas++; } yield { degrau: 'leis nunca vistas', feito: q, de: lugares }; }
     }
     return G;
@@ -1962,6 +1963,9 @@ function iniciarW() {
 // quase nada fica guardado (menos de 1 MB depois de uma limpeza forçada), mas o lixo entre uma limpeza e outra chegava a ~70 MB,
 // e o celular pode matar a página antes de o navegador limpar. Encerrar o trabalhador devolve tudo de uma vez.
 const AVULSAS = new Set(['p1', 'p4', 'p5', 'atlas', 'harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
+// Ao fechar a janela dentro do hub: solta o que é grande na hora, sem esperar o navegador limpar.
+function soltarTudo() { for (const w of avulsos.values()) w.terminate(); avulsos.clear(); if (W) W.terminate(); W = null; if (rafD) cancelAnimationFrame(rafD); quadros = []; pts = null; tela = null; document.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; }); document.body.replaceChildren(); }
+if (NO_HUB) window.platoniaSoltar = soltarTudo;
 function pedirAvulso(tipo, args, prog) {
     const id = ++wid, w = new Worker(URL_W), fim = () => { w.terminate(); avulsos.delete(id); ATV.avulsos = avulsos.size; ATV.emCurso[tipo] = Math.max(0, (ATV.emCurso[tipo] || 1) - 1); };
     const p = new Promise((ok, no) => {
@@ -1981,7 +1985,7 @@ function rota() { const h = location.hash.slice(1), a = ABAS.includes(h) ? h : '
 addEventListener('hashchange', () => { rota(); scrollTo(0, 0); });
 
 // ---------------------------------------------------------------- o bloco
-const cena = $('cena'), cx = cena.getContext('2d'); let quadros = [], pts = null, yaw = 0.75, pitch = 0.42, agoraT = 0, rafD = 0;
+const cena = $('cena'), cx = cena.getContext('2d'); let quadros = [], pts = null, yaw = 0.75, pitch = 0.42, agoraT = 0, rafD = 0, tela = null;   // tela: uma imagem só, reaproveitada (cada desenho criava uma nova de ~2 MB e deixava a velha para o navegador limpar quando desse)
 function prepararPontos() {
     let n = 0; for (const q of quadros) for (const v of q) n += pop32(v); pts = new Uint16Array(n * 3); let i = 0;
     quadros.forEach((q, t) => { for (let y = 0; y < 64; y++) for (let w = 0; w < 2; w++) { let v = q[y * 2 + w]; while (v) { const b = 31 - Math.clz32(v & -v); v &= v - 1; pts[i++] = w * 32 + b; pts[i++] = y; pts[i++] = t; } } });
@@ -1989,9 +1993,10 @@ function prepararPontos() {
 function pedirDesenho() { if (!rafD) rafD = requestAnimationFrame(() => { rafD = 0; desenhar(); }); }
 function desenhar() {
     if (!$('universo').classList.contains('ativa')) return;
-    const dpr = Math.min(2, devicePixelRatio || 1), W2 = Math.round(cena.clientWidth * dpr), H2 = Math.round(cena.clientHeight * dpr); if (!W2 || !H2) return;
+    const dpr = Math.min(NO_HUB ? 1.5 : 2, devicePixelRatio || 1), W2 = Math.round(cena.clientWidth * dpr), H2 = Math.round(cena.clientHeight * dpr); if (!W2 || !H2) return;
     if (cena.width !== W2 || cena.height !== H2) { cena.width = W2; cena.height = H2; }
-    const img = cx.createImageData(W2, H2), u = new Uint32Array(img.data.buffer); u.fill(0xff120e0d);
+    if (!tela || tela.width !== W2 || tela.height !== H2) tela = cx.createImageData(W2, H2);
+    const img = tela, u = new Uint32Array(img.data.buffer); u.fill(0xff120e0d);
     if (!pts) { cx.putImageData(img, 0, 0); return; }
     const nT = quadros.length, alt = 0.72, cY = Math.cos(yaw), sY = Math.sin(yaw), cP = Math.cos(pitch), sP = Math.sin(pitch), esca = Math.min(W2, H2) / 118, f = 230, tam = Math.max(1, Math.round(dpr * 1.2));
     const proj = (X, Y, Z) => { const rx = X * cY - Y * sY, ry = X * sY + Y * cY, up = Z * cP - ry * sP, dep = Z * sP + ry * cP, s = f / (f + dep); return [W2 / 2 + rx * s * esca, H2 / 2 - up * s * esca, dep]; };

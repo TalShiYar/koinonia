@@ -36,6 +36,9 @@ function iniciarW() {
 // quase nada fica guardado (menos de 1 MB depois de uma limpeza forçada), mas o lixo entre uma limpeza e outra chegava a ~70 MB,
 // e o celular pode matar a página antes de o navegador limpar. Encerrar o trabalhador devolve tudo de uma vez.
 const AVULSAS = new Set(['p1', 'p4', 'p5', 'atlas', 'harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
+// Ao fechar a janela dentro do hub: solta o que é grande na hora, sem esperar o navegador limpar.
+function soltarTudo() { for (const w of avulsos.values()) w.terminate(); avulsos.clear(); if (W) W.terminate(); W = null; if (rafD) cancelAnimationFrame(rafD); quadros = []; pts = null; tela = null; document.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; }); document.body.replaceChildren(); }
+if (NO_HUB) window.platoniaSoltar = soltarTudo;
 function pedirAvulso(tipo, args, prog) {
     const id = ++wid, w = new Worker(URL_W), fim = () => { w.terminate(); avulsos.delete(id); ATV.avulsos = avulsos.size; ATV.emCurso[tipo] = Math.max(0, (ATV.emCurso[tipo] || 1) - 1); };
     const p = new Promise((ok, no) => {
@@ -55,7 +58,7 @@ function rota() { const h = location.hash.slice(1), a = ABAS.includes(h) ? h : '
 addEventListener('hashchange', () => { rota(); scrollTo(0, 0); });
 
 // ---------------------------------------------------------------- o bloco
-const cena = $('cena'), cx = cena.getContext('2d'); let quadros = [], pts = null, yaw = 0.75, pitch = 0.42, agoraT = 0, rafD = 0;
+const cena = $('cena'), cx = cena.getContext('2d'); let quadros = [], pts = null, yaw = 0.75, pitch = 0.42, agoraT = 0, rafD = 0, tela = null;   // tela: uma imagem só, reaproveitada (cada desenho criava uma nova de ~2 MB e deixava a velha para o navegador limpar quando desse)
 function prepararPontos() {
     let n = 0; for (const q of quadros) for (const v of q) n += pop32(v); pts = new Uint16Array(n * 3); let i = 0;
     quadros.forEach((q, t) => { for (let y = 0; y < 64; y++) for (let w = 0; w < 2; w++) { let v = q[y * 2 + w]; while (v) { const b = 31 - Math.clz32(v & -v); v &= v - 1; pts[i++] = w * 32 + b; pts[i++] = y; pts[i++] = t; } } });
@@ -63,9 +66,10 @@ function prepararPontos() {
 function pedirDesenho() { if (!rafD) rafD = requestAnimationFrame(() => { rafD = 0; desenhar(); }); }
 function desenhar() {
     if (!$('universo').classList.contains('ativa')) return;
-    const dpr = Math.min(2, devicePixelRatio || 1), W2 = Math.round(cena.clientWidth * dpr), H2 = Math.round(cena.clientHeight * dpr); if (!W2 || !H2) return;
+    const dpr = Math.min(NO_HUB ? 1.5 : 2, devicePixelRatio || 1), W2 = Math.round(cena.clientWidth * dpr), H2 = Math.round(cena.clientHeight * dpr); if (!W2 || !H2) return;
     if (cena.width !== W2 || cena.height !== H2) { cena.width = W2; cena.height = H2; }
-    const img = cx.createImageData(W2, H2), u = new Uint32Array(img.data.buffer); u.fill(0xff120e0d);
+    if (!tela || tela.width !== W2 || tela.height !== H2) tela = cx.createImageData(W2, H2);
+    const img = tela, u = new Uint32Array(img.data.buffer); u.fill(0xff120e0d);
     if (!pts) { cx.putImageData(img, 0, 0); return; }
     const nT = quadros.length, alt = 0.72, cY = Math.cos(yaw), sY = Math.sin(yaw), cP = Math.cos(pitch), sP = Math.sin(pitch), esca = Math.min(W2, H2) / 118, f = 230, tam = Math.max(1, Math.round(dpr * 1.2));
     const proj = (X, Y, Z) => { const rx = X * cY - Y * sY, ry = X * sY + Y * cY, up = Z * cP - ry * sP, dep = Z * sP + ry * cP, s = f / (f + dep); return [W2 / 2 + rx * s * esca, H2 / 2 - up * s * esca, dep]; };

@@ -45,6 +45,7 @@ const partes = {
     capacidades() {
         const j = (id, op = {}) => Q.julgar(id, roda(Q.pergunta5({ degrau: id, semente: 21, dados: DADOS5, ...op }))), v = j('ruido');
         t('P5 ruído: o de hoje só com fotos perfeitas, o que perdoa aguenta, controle limpo', !v.hoje && v.novo, v.resumo);
+        t('P5 leis: uma lei que só rende um lugar é trocada por outra (parava a escada em 13% dos sorteios, D-2026-12-22-06)', roda(Q.pergunta5({ degrau: 'leis', semente: 965643505, dados: DADOS5 })).every(g => g.n === 12));
         const l = j('leis'); t('P5 leis nunca vistas: os dois acertam leis sorteadas', l.hoje && l.parcial, l.resumo); const i = j('intruso'); t('P5 intruso: só o que perdoa', !i.hoje && i.novo, i.resumo); const r = j('restaurar'); t('P5 restaurar: só o que perdoa, com 1% de erro (com 5% fica na fronteira do critério)', !r.hoje && r.parcial, r.resumo);
         // dados reais: contas fixas, têm de repetir o resultado registrado
         const o = j('ordenar'), p = Object.fromEntries(o.partes.map(x => [x[0], x[2].toFixed(2)])); t('P5 dados reais: repete o resultado registrado', JSON.stringify(Object.values(p)) === '["0.65","0.76","1.00","0.92","0.19"]', JSON.stringify(p));
