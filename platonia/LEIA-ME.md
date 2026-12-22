@@ -8,7 +8,7 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 
 - **No celular ou PC:** `platonia/index.html` é um arquivo só, sem dependências. Abre direto do disco, e pelo GitHub Pages quando o ramo estiver no `main`.
 - **Montar de novo** depois de mexer em `fonte/`: `node platonia/construir.mjs`.
-- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca` ou `resto`.
+- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca`, `capacidades` ou `resto`.
 
 ## O que tem na página
 
@@ -16,7 +16,7 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 |---|---|
 | Universo | o bloco inteiro do espaço-tempo em 3D (arraste para girar). "Agora" só escolhe uma camada. O salto leva o universo 2^k gerações à frente sem calcular o meio. |
 | Nuncs | a colônia: metade pensa em sequência e metade em relações. Leis provadas, relógios inventados, filhos mutantes. "Ler o futuro" usa a lei descoberta para prever 2^30 passos e confere com o real. |
-| Perguntas | 1, 2 e 4, com o veredito contra o [pré-registro](PREREGISTRO.md). A 3 roda nos Pytronicos. |
+| Perguntas | 1, 2, 4 e 5 (até onde vai o jeito Nunc de pensar, com [dados reais](dados/LEIA-ME.md)), com o veredito contra o [pré-registro](PREREGISTRO.md). A 3 roda nos Pytronicos. |
 | Caça | Nuncs exploradores jogam sopas em leis vizinhas de Life e catalogam naves, piscas e parados, com nome canônico (apgcode), RLE e link "alguém já viu?" para o Catagolue. |
 | Vira-Tempo | o laço do Harry com 181.429 (histórias que se fecham), o rho de Pollard, SAT (só o que mudou × recontar tudo; aceita DIMACS colado) e coloração de mapas com três cores. |
 | Previsão | análogos × persistência × passado embaralhado: Lorenz, passeio aleatório, números colados, Binance, Open-Meteo. |

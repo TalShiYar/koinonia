@@ -35,7 +35,7 @@ function iniciarW() {
 // Modo leve: as tarefas pesadas e de uma vez só rodam num trabalhador descartável, encerrado ao terminar. Medido na D-2026-12-22-04:
 // quase nada fica guardado (menos de 1 MB depois de uma limpeza forçada), mas o lixo entre uma limpeza e outra chegava a ~70 MB,
 // e o celular pode matar a página antes de o navegador limpar. Encerrar o trabalhador devolve tudo de uma vez.
-const AVULSAS = new Set(['p1', 'p4', 'atlas', 'harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
+const AVULSAS = new Set(['p1', 'p4', 'p5', 'atlas', 'harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
 function pedirAvulso(tipo, args, prog) {
     const id = ++wid, w = new Worker(URL_W), fim = () => { w.terminate(); avulsos.delete(id); ATV.avulsos = avulsos.size; ATV.emCurso[tipo] = Math.max(0, (ATV.emCurso[tipo] || 1) - 1); };
     const p = new Promise((ok, no) => {
@@ -166,6 +166,22 @@ function mostrarP4(G) {
         + botaoCaixa('p4', 'Pergunta 4: sequência ou relações', `# Pergunta 4 · ${new Date().toLocaleString('pt-BR')}\n\n| relógio trocado | braço | acertos | conferências médias |\n|---|---|---|---|\n` + G.map(g => `| ${g.quebrado}% | ${NOME_BRACO[g.braco]} | ${g.certas}/${g.n} | ${(g.conferencias / g.n).toFixed(0)} |`).join('\n') + '\n');
 }
 $('p4Rodar').addEventListener('click', async () => { $('p4Res').textContent = 'rodando…'; const r = await pedir('p4', { repeticoes: 16, semente: (Math.random() * 2 ** 31) | 0 }, p => { $('p4Res').textContent = `rodando… ${p.feito} de ${p.de}`; }); mostrarP4(r); });
+// pergunta 5: uma escada; cada degrau roda sozinho e o quadro de cima guarda o veredito
+const res5 = {}; let ocupado5 = false;
+const selo5 = v => v == null ? '<span class="nota">não sabe ler</span>' : v === 'parte' ? '<b>em parte</b>' : veredito(v, 'consegue', 'não consegue');
+function mostrarP5() {
+    $('p5Escada').innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>Capacidade</th><th>Nunc de hoje</th><th>Que perdoa, ou a ideia refeita</th><th>O que falta</th><th>Rodar</th></tr></thead><tbody>${DEGRAUS.map((d, i) => { const j = res5[d.id]; return `<tr><td>${i + 1}. ${d.nome}</td><td>${j ? selo5(j.hoje) : '—'}</td><td>${j ? selo5(!j.novo && j.parcial ? 'parte' : j.novo) : '—'}</td><td>${d.falta}</td><td><button data-p5="${d.id}"${ocupado5 ? ' disabled' : ''}>${j ? 'De novo' : 'Rodar'}</button></td></tr>`; }).join('')}</tbody></table></div>`;
+    $('p5Todos').disabled = ocupado5; const feitos = DEGRAUS.filter(d => res5[d.id]);
+    $('p5Res').innerHTML = feitos.map(d => { const j = res5[d.id]; return `<h4>${d.nome}</h4><p>${esc(j.resumo)}</p>${j.partes ? `<p>${j.partes.map(([n, ok, v]) => veredito(ok, `${n}: ${fmt(v, 2)}`, `${n}: ${fmt(v, 2)}`)).join('<br>')}</p>` : ''}<details><summary>Ver os números</summary><div class="scroll"><table class="stack"><thead><tr>${j.cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${j.linhas.map(l => `<tr>${l.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`; }).join('')
+        + (feitos.length ? botaoCaixa('p5', 'Pergunta 5: até onde vai o jeito Nunc de pensar', `# Pergunta 5 · ${new Date().toLocaleString('pt-BR')}\n\n` + feitos.map(d => { const j = res5[d.id], t = v => v == null ? 'não sabe ler' : v ? 'consegue' : 'não consegue'; return `## ${d.nome}\n\nNunc de hoje: ${t(j.hoje)}. Que perdoa, ou a ideia refeita: ${!j.novo && j.parcial ? 'em parte' : t(j.novo)}.\n\n${j.resumo}\n\n| ${j.cab.join(' | ')} |\n|${j.cab.map(() => '---').join('|')}|\n${j.linhas.map(l => `| ${l.join(' | ')} |`).join('\n')}\n`; }).join('\n')) : '');
+}
+async function subir5(ids) {
+    if (ocupado5) return; ocupado5 = true; mostrarP5();
+    try { for (const id of ids) { const nome = DEGRAUS.find(d => d.id === id).nome; $('p5Info').textContent = nome + '…'; const r = await pedir('p5', { degrau: id, semente: (Math.random() * 2 ** 31) | 0 }, p => { $('p5Info').textContent = `${nome}: ${p.feito} de ${p.de}`; }); res5[id] = julgar(id, r); mostrarP5(); } $('p5Info').textContent = ''; }
+    catch (e) { $('p5Info').textContent = 'erro: ' + e.message; }
+    ocupado5 = false; mostrarP5();
+}
+$('p5Todos').addEventListener('click', () => subir5(DEGRAUS.map(d => d.id))); $('p5Escada').addEventListener('click', e => { const b = e.target.closest('[data-p5]'); if (b) subir5([b.dataset.p5]); }); mostrarP5();
 
 // ---------------------------------------------------------------- a caça
 let cacando = false, cacaVez = 0, sopasSessao = 0, cacaSem = (Math.random() * 2 ** 31) | 0, livro = LS.get('livro', []), ultExpl = [];

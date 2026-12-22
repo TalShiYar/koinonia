@@ -6,6 +6,8 @@ import * as C from '../fonte/caca.js';
 import * as AT from '../fonte/atlas.js';
 import * as V from '../fonte/viratempo.js';
 import * as P from '../fonte/previsao.js';
+import * as Q from '../fonte/capacidades.js';
+import { DADOS5 } from '../fonte/dados_reais.js';
 let ok = 0, n = 0; const t = (nome, c, x = '') => { n++; if (c) ok++; console.log((c ? 'ok    ' : 'FALHA ') + nome, x); };
 const roda = g => { let r; while (!(r = g.next()).done); return r.value; };
 const partes = {
@@ -39,6 +41,15 @@ const partes = {
         for (const [cod, s] of Object.entries(casos)) { const r = C.periodo(de(s), 8, 12); t('apgcode ' + cod, r && C.apgcode(r) === cod, r && C.apgcode(r)); }
         t('RLE do planador', C.rle(de('.o.\n..o\nooo'), 8, 12).trim().endsWith('bo$2bo$3o!'));
         const k = new C.Caca({ semente: 3 }); for (let i = 0; i < 60; i++) k.passo(); t('a caça acha objetos', k.descobertas().length > 5, k.descobertas().length);
+    },
+    capacidades() {
+        const j = (id, op = {}) => Q.julgar(id, roda(Q.pergunta5({ degrau: id, semente: 21, dados: DADOS5, ...op }))), v = j('ruido');
+        t('P5 ruído: o de hoje só com fotos perfeitas, o que perdoa aguenta, controle limpo', !v.hoje && v.novo, v.resumo);
+        const l = j('leis'); t('P5 leis nunca vistas: os dois acertam leis sorteadas', l.hoje && l.parcial, l.resumo); const i = j('intruso'); t('P5 intruso: só o que perdoa', !i.hoje && i.novo, i.resumo); const r = j('restaurar'); t('P5 restaurar: só o que perdoa, com 1% de erro (com 5% fica na fronteira do critério)', !r.hoje && r.parcial, r.resumo);
+        // dados reais: contas fixas, têm de repetir o resultado registrado
+        const o = j('ordenar'), p = Object.fromEntries(o.partes.map(x => [x[0], x[2].toFixed(2)])); t('P5 dados reais: repete o resultado registrado', JSON.stringify(Object.values(p)) === '["0.65","0.76","1.00","0.92","0.19"]', JSON.stringify(p));
+        const c = roda(Q.pergunta5({ degrau: 'causa', dados: DADOS5 })); t('P5 causa: repete o resultado registrado (reprova)', c.acerto.toFixed(3) === '0.566' && !Q.julgar('causa', c).novo, c.acerto.toFixed(3) + ', z ' + c.z.toFixed(2));
+        { const rn = A.sorteio(3), g = () => rn() + rn() + rn() - 1.5; let ok = 0; for (let q = 0; q < 12; q++) { const a = 1 + rn(), x = Array.from({ length: 150 }, () => 2 * g()), y = x.map(z => Math.sin(a * z) + z * z / 3 + 0.4 * g()); if (Q.seta(x, y).v > 0 && Q.seta(y, x).v < 0) ok++; } t('P5 causa: acha a seta em dados inventados', ok >= 10, ok + ' de 12'); }
     },
     resto() {
         const life = AT.medirLei('B3/S23', { maxMs: 1500 }), b2 = AT.medirLei('B2/S', { maxMs: 1500 });

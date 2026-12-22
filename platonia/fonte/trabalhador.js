@@ -44,6 +44,7 @@ const tarefas = {
     futuroDoNunc({ id, k }) { const n = W.colonia?.nuncs.find(x => x.id === id); if (!n || !n.lei) return null; const T = n.lei.ordem === 1 ? 2 ** k : Math.min(2 ** k, 4096), t = performance.now(), r = lerFuturo(n.lei, W.mundo, (Math.random() * 2 ** 31) | 0, T); return { ...r, ms: performance.now() - t, dele: Array.from(r.dele), real: Array.from(r.real), agora: Array.from(r.agora), nome: n.nome }; },
     *p1(a) { return yield* pergunta1(a); },
     *p4(a) { return yield* pergunta4(a); },
+    *p5(a) { return yield* pergunta5({ ...a, dados: DADOS5 }); },
     *atlas(a) { return yield* atlas(a.leis || LEIS_ATLAS, a); },
     *caca({ sopas = 20, semente }) { if (!W.caca) W.caca = new Caca({ semente: semente || 3 }); const novos = []; for (let i = 0; i < sopas; i++) { novos.push(...W.caca.passo()); if (i % 4 === 3) yield { sopas: W.caca.sopas }; } return { novos, sopas: W.caca.sopas, exploradoras: W.caca.expl.map(e => ({ regra: e.regra, pontos: e.pontos, sopas: e.sopas, explosoes: e.explosoes, achou: e.achou, pai: e.pai })), total: W.caca.livro.size }; },
     harry({ N, medo }) { const t = performance.now(), l = lacoDoHarry(N, { medo }), m1 = performance.now() - t, t2 = performance.now(), f = fatorar(N); return { ...l, ms: m1, rho: { ...f, ms: performance.now() - t2 } }; },

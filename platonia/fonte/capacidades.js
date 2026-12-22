@@ -134,7 +134,7 @@ function suspeitas(quem, v, fotos) {
     const R = manchas(v.lei, fotos.map(classes), fotos, v.ligs), chega = new Map(R.map(r => [r.j, r.z])), sai = new Map(R.map(r => [r.i, r.z]));
     for (let i = 0; i < fotos.length; i++) if (chega.has(i) && sai.has(i) && Math.min(chega.get(i), sai.get(i)) > 5) so.push(i); return so;
 }
-export function* degrauIntruso({ sacos = 24, semente = 53, ruidos = [0, 1, 5] } = {}) {
+export function* degrauIntruso({ sacos = 20, semente = 53, ruidos = [0, 1, 5] } = {}) {
     const rnd = sorteio(semente), G = []; for (const tipo of ['estranha', 'remendo']) for (const ruido of ruidos) for (const quem of NUNCS5) G.push({ tipo, ruido, quem, com: 0, achou: 0, sem: 0, alarme: 0 });
     for (let q = 0; q < sacos; q++) {
         const mundo = criarMundo('ordem', Math.floor(rnd() * 2 ** 32)), sX = Math.floor(rnd() * 2 ** 32), tem = q % 2 === 0;
@@ -218,7 +218,7 @@ export function distancias(X, modo = 'euclid') {
 /** Um conjunto { D, n, data } embaralhado antes de pensar; controle: as mesmas distâncias trocadas de lugar entre si. */
 export function ordenarDados({ D, n, data }, semente = 55, fila = enfileirar) {
     const r = sorteio(semente), p = embaralhar([...Array(n).keys()], r).fotos, E = new Float64Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) E[i * n + j] = D[p[i] * n + p[j]]; const d = p.map(i => data[i]), tau = tauAbs(fila(E, n), d);
-    let soma = 0; const K = 20; for (let k = 0; k < K; k++) { const v = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) v.push(E[i * n + j]); const w = embaralhar(v, r).fotos, C = new Float64Array(n * n); let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) C[i * n + j] = C[j * n + i] = w[q++]; soma += tauAbs(fila(C, n), d); }
+    let soma = 0; const K = 6; for (let k = 0; k < K; k++) { const v = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) v.push(E[i * n + j]); const w = embaralhar(v, r).fotos, C = new Float64Array(n * n); let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) C[i * n + j] = C[j * n + i] = w[q++]; soma += tauAbs(fila(C, n), d); }
     return { n, tau, controle: soma / K };
 }
 
@@ -267,6 +267,50 @@ export function* degrauCausa(dados, semente = 56) {
     const tam = new Map(); for (const r of R) tam.set(r.f, (tam.get(r.f) || 0) + 1); const conta = L => { let w = 0, w2 = 0, a = 0; for (const r of L) { const u = 1 / tam.get(r.f); w += u; w2 += u * u; a += u * (r.sabe ? +r.certo : 0.5); } const nef = w * w / w2; return { n: L.length, acerto: a / w, nef, z: (a / w - 0.5) / Math.sqrt(0.25 / nef) }; };
     const L = R.filter(r => r.sabe).sort((a, b) => b.conf - a.conf); return { ...conta(R), familias: tam.size, naoSei: R.filter(r => !r.sabe).length, certos: R.filter(r => r.certo).length, confiante: conta(L.slice(0, L.length >> 1)), controleCalado: calados / P.length };
 }
-export function* pergunta5(dados, op = {}) {
-    const r = {}; r.ruido = yield* degrauRuido(op.ruido); r.leis = yield* degrauLeis(op.leis); r.intruso = yield* degrauIntruso(op.intruso); r.restaurar = yield* degrauRestaurar(op.restaurar); r.ordenar = yield* degrauOrdenar(dados); r.causa = yield* degrauCausa(dados); return r;
+
+// ---------------------------------------------------------------- o julgamento: os critérios do PREREGISTRO.md, num lugar só
+export const DEGRAUS = [
+    { id: 'ruido', nome: 'Aguentar fotos com erro', falta: 'acima de ~10% de erro a ordem se desfaz' },
+    { id: 'leis', nome: 'Descobrir leis nunca vistas', falta: 'perceber que o mundo fala outra língua, em vez de forçar uma lei aproximada' },
+    { id: 'intruso', nome: 'Achar o intruso', falta: 'ver um remendo pequeno em fotos já sujas' },
+    { id: 'restaurar', nome: 'Restaurar um pedaço apagado', falta: 'usar também a foto de depois, não só a de antes' },
+    { id: 'ordenar', nome: 'Pôr em ordem dados reais sem data', falta: 'histórias que andam em paralelo, versões que quase nada têm em comum, e coisas que vão e voltam' },
+    { id: 'causa', nome: 'Dizer quem causa quem, em dados reais', falta: 'mexer numa coisa e ver a outra responder: só olhar não bastou' }
+];
+const p100 = (a, b) => Math.round(100 * a / Math.max(1, b)) + '%', dec = (x, d = 2) => x.toFixed(d).replace('.', ','), media = v => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
+/** → { cab, linhas, hoje: true|false|null, novo: true|false|null, resumo }. null = nem se aplica. */
+export function julgar(id, R) {
+    const acha = o => R.find(g => Object.keys(o).every(k => g[k] === o[k]));
+    if (id === 'ruido') {
+        const ate = quem => { let m = null; for (const g of R) if (g.tipo === 'ordem' && g.quem === quem) { if (g.certas >= 0.8 * g.n) m = g.ruido; else break; } return m; }, falsas = quem => R.filter(g => g.tipo === 'controle' && g.quem === quem).reduce((s, g) => s + g.provadas, 0), h = ate('hoje'), p = ate('perdoa'), d = x => String(x).replace('.', ',') + '%';
+        return { cab: ['Células erradas em cada foto', 'Hoje: lei certa', 'Hoje: ordem', 'Perdoa: lei certa', 'Perdoa: ordem'], linhas: [...new Set(R.filter(g => g.tipo === 'ordem').map(g => g.ruido))].map(q => { const a = acha({ tipo: 'ordem', ruido: q, quem: 'hoje' }), b = acha({ tipo: 'ordem', ruido: q, quem: 'perdoa' }); return [d(q), `${a.certas} de ${a.n}`, p100(a.ordem, a.n), `${b.certas} de ${b.n}`, p100(b.ordem, b.n)]; }),
+            hoje: h > 0 && !falsas('hoje'), novo: p >= 1 && !falsas('perdoa'), resumo: `O de hoje ${h > 0 ? `aguenta até ${d(h)}` : 'só funciona com fotos perfeitas'}; o que perdoa ${p == null ? 'não funciona' : `aguenta até ${d(p)}`}. Leis falsas provadas em fotos sem parentesco: ${falsas('hoje')} e ${falsas('perdoa')}.` };
+    }
+    if (id === 'leis') {
+        const f = (fam, quem) => acha({ familia: fam, quem }), mesmo = q => f('mesma', q).certas >= 0.9 * f('mesma', q).n, fora = q => { const g = f('outra', q); return g.provadas === 0 || g.ordem / g.provadas >= 0.8; }, x = f('outra', 'perdoa');
+        return { cab: ['Lei do lugar', 'Nunc', 'Diz que achou', 'Lei certa', 'Ordem'], linhas: R.map(g => [g.familia === 'mesma' ? 'sorteada, na língua dele' : 'de outra língua (4 vizinhas)', NOME5[g.quem], `${g.provadas} de ${g.n}`, g.familia === 'mesma' ? `${g.certas} de ${g.n}` : 'impossível', p100(g.ordem, g.n)]), hoje: mesmo('hoje') && fora('hoje'), novo: mesmo('perdoa') && fora('perdoa'), parcial: mesmo('perdoa'),
+            resumo: `Diante de uma língua que não conhece, o de hoje ${f('outra', 'hoje').provadas ? 'se engana às vezes' : 'diz "não sei"'}; o que perdoa inventa uma lei aproximada em ${x.provadas} de ${x.n}, errada, e mesmo assim acerta ${p100(x.ordem, x.n)} da ordem.` };
+    }
+    if (id === 'intruso') {
+        const bom = g => g.achou >= 0.8 * g.com && g.alarme <= 0.1 * g.sem, passa = (q, t, r) => bom(acha({ quem: q, tipo: t, ruido: r }));
+        return { cab: ['Intruso', 'Erro nas fotos', 'Hoje: achou', 'Perdoa: achou', 'Alarmes falsos (hoje, perdoa)'], linhas: R.filter(g => g.quem === 'hoje').map(a => { const b = acha({ quem: 'perdoa', tipo: a.tipo, ruido: a.ruido }); return [a.tipo === 'estranha' ? 'foto de outro lugar' : 'foto verdadeira com remendo', a.ruido + '%', `${a.achou} de ${a.com}`, `${b.achou} de ${b.com}`, `${a.alarme}, ${b.alarme} de ${a.sem}`]; }),
+            hoje: passa('hoje', 'estranha', 1), novo: passa('perdoa', 'estranha', 5) && passa('perdoa', 'remendo', 0), resumo: `Com fotos perfeitas, os dois acham. Com 5% de erro, só o que perdoa acha a foto estranha (${acha({ quem: 'perdoa', tipo: 'estranha', ruido: 5 }).achou} de ${acha({ quem: 'perdoa', tipo: 'estranha', ruido: 5 }).com}); o remendo pequeno se esconde na sujeira (${acha({ quem: 'perdoa', tipo: 'remendo', ruido: 5 }).achou} de ${acha({ quem: 'perdoa', tipo: 'remendo', ruido: 5 }).com}).` };
+    }
+    if (id === 'restaurar') {
+        const passa = (q, r) => { const g = acha({ quem: q, ruido: r }); return g.erros <= 0.5 * g.errosChute; }, c = q => { const g = acha({ quem: q, ruido: 5 }); return p100(g.celulas - g.erros, g.celulas); };
+        return { cab: ['Erro nas fotos', 'Hoje: células certas', 'Perdoa: células certas', 'Chute: células certas'], linhas: R.filter(g => g.quem === 'hoje').map(a => { const b = acha({ quem: 'perdoa', ruido: a.ruido }), f = (g, e) => p100(g.celulas - e, g.celulas); return [a.ruido + '%', f(a, a.erros), f(b, b.erros), f(a, a.errosChute)]; }), hoje: passa('hoje', 1), novo: passa('perdoa', 5), parcial: passa('perdoa', 1), resumo: `Com 5% de erro, o que perdoa refaz ${c('perdoa')} do pedaço; o de hoje não acha lei e fica no chute (${c('hoje')}).` };
+    }
+    if (id === 'ordenar') {
+        const gr = g => R.filter(r => r.grupo === g), m = (g, k) => media(gr(g).map(r => r[k])), ok = (t, c) => t >= 0.8 && c <= 0.2, t1 = m('texto', 'tau'), t2 = m('texto novo', 'tau2'), so = g => ok(m(g, 'tau'), m(g, 'controle')), txt = ok(t2, m('texto novo', 'controle2'));
+        return { cab: ['Dados', 'Itens', 'Ordem certa, 1ª tentativa', '2ª tentativa', 'Embaralhado (controle)'], linhas: R.map(r => [r.nome + (r.grupo === 'texto novo' ? ' (teste limpo)' : ''), r.n, dec(r.tau), r.tau2 == null ? '—' : dec(r.tau2), dec(Math.max(r.controle, r.controle2 || 0))]), hoje: null, novo: so('células') && so('economia') && txt && so('clima'),
+            partes: [['texto, 1ª tentativa', ok(t1, m('texto', 'controle')), t1], ['texto, 2ª tentativa em programas novos', txt, t2], ['células', so('células'), m('células', 'tau')], ['economia', so('economia'), m('economia', 'tau')], ['clima', so('clima'), m('clima', 'tau')]], parcial: so('células') || so('economia'),
+            resumo: 'Funciona onde algo se acumula (células mudando, economia crescendo). A temperatura do Pacífico vai e volta, e aí não há fila para achar. Nas versões de programas a primeira tentativa reprovou; o método foi refeito e testado em seis programas novos, e ficou perto do mínimo de 0,80 sem alcançar. A nota vai de 0 (acaso) a 1 (ordem perfeita), sem dizer qual ponta é o começo.' };
+    }
+    return { cab: ['Medida', 'Valor'], linhas: [['pares de causa conhecida', `${R.n}, em ${R.familias} famílias`], ['acerto (cada família vale um voto)', p100(R.acerto, 1)], ['cara ou coroa daria', '50%'], ['quão longe do acaso (z; precisa de 1,64)', dec(R.z)], ['respondeu "não sei"', `${R.naoSei} pares`], ['acerto na metade em que ele tinha mais certeza', p100(R.confiante.acerto, 1)], ['controle: pares desfeitos em que ele disse "não sei"', p100(R.controleCalado, 1)]],
+        hoje: null, novo: R.acerto >= 0.6 && R.z >= 1.645 && R.controleCalado >= 0.9, resumo: `Acertou ${p100(R.acerto, 1)}, perto demais de cara ou coroa para confiar. Em dados inventados que obedecem à suposição dele, passava de 90%; o mundo real parece não obedecer.` };
+}
+export const NOME5 = { hoje: 'de hoje', perdoa: 'que perdoa' };
+export function* pergunta5({ degrau, semente = 5, dados }) {
+    if (degrau === 'ordenar') return yield* degrauOrdenar(dados); if (degrau === 'causa') return yield* degrauCausa(dados);
+    return yield* { ruido: degrauRuido, leis: degrauLeis, intruso: degrauIntruso, restaurar: degrauRestaurar }[degrau]({ semente });
 }

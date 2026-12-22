@@ -69,6 +69,23 @@ Olhando as filas do texto **depois** do resultado: elas saíram em pedaços cert
 
 Ela não pode ser julgada nos 6 programas que motivaram o conserto. **Teste limpo, escrito antes de baixar:** 6 programas novos (os primeiros com ≥ 20 versões diferentes entre async, axios, handlebars, redux, marked, vue, preact, immutable). Passa se \|τ\| médio ≥ 0,8 e controle ≤ 0,2. Previsão: passa, entre 0,8 e 0,95; versões de manutenção lançadas em paralelo devem atrapalhar. A causa e efeito não ganha 2ª tentativa: trocar de método até um passar seria pescaria.
 
+### Resultado final da pergunta 5 (2026-12-22)
+
+**Degraus 1 a 4**, em sementes novas e com amostra maior que a da página:
+
+| degrau | Nunc de hoje | Nunc que perdoa | contra o critério |
+|---|---|---|---|
+| 1. ruído (40 lugares por nível) | lei certa em 40/40 com 0% de erro; 0/40 já em 0,1% | 40/40 até 1%, 39/40 em 5%, 35/40 em 10%, 0/40 em 20% | hoje: só 0%. perdoa: até 10%. Leis falsas no controle: 0 de 80 para cada um |
+| 2. leis nunca vistas (80 + 80) | 80/80; na outra língua, "não sei" em 80/80 | 80/80; na outra língua, lei falsa em 80/80, com 85% da ordem certa | os dois passam; o que perdoa passa raspando (com 12 lugares, como na página, foi de 71% a 88%) |
+| 3. intruso (40 sacos com e 40 sem) | 40/40 com 0% de erro, 0/40 a partir de 1% | foto estranha 40/40 em 0, 1 e 5%; remendo 40/40, 32/40 e 6/40. Alarmes: no máximo 1 de 40 | perdoa: foto estranha até 5%; remendo até 1%, no limite |
+| 4. restaurar (100 sacos) | 100% das células com 0% de erro; depois não tenta | 100%, 96% e 85% das células em 0, 1 e 5% (chute: 71%) | com 1% passa (13% dos erros do chute). **Com 5% reprova por pouco** (51%, o limite era 50%). A previsão de que passaria estava errada |
+
+A frase dita ao operador antes de construir, "quebra já em 1%", era otimista: o Nunc de hoje quebra em 0,1%, uma célula em cada mil.
+
+**Degrau 5, 2ª tentativa no teste limpo: reprovou por pouco.** \|τ\| médio 0,76 nos 6 programas novos (async 1,00; redux 0,83; axios 0,80; handlebars 0,78; preact 0,65; marked 0,52), com controle ≤ 0,11. Em 8 sorteios da ordem de entrada a média é 0,78. O `vue` ficou de fora por ter 19 versões diferentes. Nos 6 programas antigos ela sobe para 0,95, mas esse número não conta: foram eles que motivaram o conserto. Causas vistas depois: em axios e handlebars, linhas de versão mantidas em paralelo; no preact, o arquivo passou a vir espremido em 2 linhas, e a comparação é por linhas; no marked, versões reescritas com pouco em comum. Não haverá 3ª tentativa nesta rodada.
+
+**Veredito.** Células (1,00) e economia (0,92) passam. Texto, clima e causa e efeito não. As células são um teste fácil: só há dois estágios, 0 h e 6 h. O controle do degrau 5 foi medido com 20 embaralhamentos na 1ª rodada e usa 6 na página, para rodar mais rápido no celular.
+
 ## Previsão de dados reais
 
 - Comparação: análogos (procurar no passado trechos parecidos com o de agora e ver o que veio depois) contra **persistência** (amanhã = hoje) e contra o **passado embaralhado** (controle).
