@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-//  C.O.P.O. 2.2.0 (2026-12-23) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
+//  C.O.P.O. 2.3.0 (2026-12-23) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
 //
 //  Por que por fora: quando a página cai, ela morre junto com qualquer medidor que esteja dentro dela, e o navegador não conta
 //  à página quanto o processo pesa. O Termux é outro processo: vê o peso, vê a memória livre do celular e sobrevive à queda.
@@ -12,6 +12,8 @@
 //    node ~/copo.mjs mortes     só o laudo do Android sobre as quedas que já aconteceram
 //    node ~/copo.mjs vigia      deixa um vigia rodando DENTRO do Android (não no Termux): pode fechar o Termux, ele continua. Grava em Download
 //                               o peso da página e a memória livre a cada 5 s, quem o Android matou, e para sozinho em 3 h ou 4 quedas. Só lê
+//    node ~/copo.mjs porque     a página abortou sozinha (não foi o Android que matou)? Copia para Download o laudo do aborto que o Android
+//                               guardou. Rode ANTES de reiniciar o celular: o registro se perde no reinício. Só lê, menos de um minuto
 //    node ~/copo.mjs celular    o que mudou no CELULAR desde a última sessão longa (21/12 11:43): navegador interno, apps, memória, disco.
 //                               Só lê, leva menos de um minuto e não precisa do hub aberto
 //    node ~/copo.mjs resumo     a tabela das sessões já medidas
@@ -24,7 +26,7 @@
 // ============================================================================
 import { execFile, spawn } from 'node:child_process'; import http from 'node:http'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import crypto from 'node:crypto';
 
-const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.2.0';
+const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.3.0';
 const CADA = +(process.env.COPO_CADA || 20) * 1000, BASE_MIN = +(process.env.COPO_BASE || 4), PORTA = +(process.env.COPO_PORTA || 9222), ALVO = new RegExp(process.env.COPO_ALVO || 'pytronicos', 'i');
 const espera = ms => new Promise(r => setTimeout(r, ms)), n1 = x => x == null || !Number.isFinite(x) ? '—' : x.toFixed(1).replace('.', ','), n0 = x => x == null || !Number.isFinite(x) ? '—' : String(Math.round(x));
 const hora = q => new Date(q).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), dia = q => new Date(q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + hora(q);
@@ -479,21 +481,22 @@ echo $$ > "$B/copo_vigia.pid"
 quem() { ps -A -o RSS,NAME | sort -rn | head -14; }
 mem() { MA=0; SF=0; while read -r k v _; do case "$k" in MemAvailable:) MA=$v;; SwapFree:) SF=$v;; esac; done < /proc/meminfo; }
 acha() { P=""; ps -A -o RSS,PID,NAME | grep 'webview:sandboxed' | sort -rn | head -1 > "$B/copo_ps"; read -r r P _ < "$B/copo_ps"; }
+porque() { echo "== laudo do aborto"; logcat -d -b crash -v time | tail -160; echo "== avisos do navegador"; logcat -d -b main,system -v time -t 6000 | grep -iE 'chromium|cr_|Fatal signal|out of memory|TRAP_|aw_browser|render process|Last few GCs|Mark-Compact|crashpad|crash_dump|tombstoned|partition_alloc|mmap failed' | tail -60; }
 mortos() { logcat -d -b all -v time -t 6000 | grep -iE 'lowmemorykiller|lmkd|am_kill|am_low_memory' | tail -"$1"; }
-{ echo "COPO-VIGIA 1"; date '+%Y-%m-%d %H:%M:%S %z'; echo "adj $(cat /proc/self/oom_score_adj)"; echo "== ligado"; uptime; cat /proc/uptime; echo "== boot"; getprop ro.boot.bootreason; getprop ro.build.version.security_patch; echo "== navegador"; dumpsys webviewupdate; echo "== disco"; df -k /data; echo "== memoria"; cat /proc/meminfo; echo "== programas"; quem; echo "== lmk"; getprop | grep -iE 'lmk|low_ram'; } >> "$F" 2>&1
+{ echo "COPO-VIGIA 2"; date '+%Y-%m-%d %H:%M:%S %z'; echo "adj $(cat /proc/self/oom_score_adj)"; echo "== ligado"; uptime; cat /proc/uptime; echo "== boot"; getprop ro.boot.bootreason; getprop ro.build.version.security_patch; echo "== navegador"; dumpsys webviewupdate; echo "== disco"; df -k /data; echo "== memoria"; cat /proc/meminfo; echo "== programas"; quem; echo "== lmk"; getprop | grep -iE 'lmk|low_ram'; } >> "$F" 2>&1
 { echo "== pacotes"; dumpsys package packages | grep -E '^ *Package \[|versionName=|lastUpdateTime='; echo "== fim do cabecalho"; } >> "$F" 2>&1
-P=""; N=0; Q=0; MX=0; T0=$(date +%s)
+P=""; N=0; Q=0; MX=0; V=0; VP=0; TH=0; T0=$(date +%s)
 while [ ! -e "$B/copo_para" ]; do
   T=$(date +%s); [ $((T - T0)) -gt 10800 ] && break
   if [ -n "$P" ] && [ ! -d "/proc/$P" ]; then
     echo "X $T $P $MX" >> "$F"; if [ $MX -lt 150000 ]; then P=""; continue; fi   # página pequena de outro app: não é o hub
     Q=$((Q + 1)); sleep 2
-    { echo "== quem ficou"; quem; echo "== registro"; mortos 80; echo "== saidas"; dumpsys activity exit-info io.spck | head -120; echo "== fim da queda"; } >> "$F" 2>&1
+    { echo "== quem ficou"; quem; echo "== ultimo tamanho: virtual $V KB, pico virtual $VP KB, linhas $TH"; porque; echo "== registro"; mortos 80; echo "== saidas"; dumpsys activity exit-info io.spck | head -120; echo "== fim da queda"; } >> "$F" 2>&1
     P=""; cmd notification post -t 'C.O.P.O.' copo 'A pagina caiu. O arquivo copo_vigia esta na pasta Download.' > /dev/null 2>&1; [ $Q -ge 4 ] && break
   fi
   if [ -z "$P" ] || [ $((N % 6)) -eq 0 ]; then O="$P"; acha; [ -n "$P" ] && [ "$P" != "$O" ] && { MX=0; echo "A $T $P" >> "$F"; }; [ -z "$P" ] && P="$O"; fi   # segue sempre a maior página aberta
-  mem; R=0; W=0; [ -n "$P" ] && while read -r k v _; do case "$k" in VmRSS:) R=$v;; VmSwap:) W=$v;; esac; done 2>/dev/null < "/proc/$P/status"
-  Z=$((R + W)); [ $Z -gt $MX ] && MX=$Z; echo "S $T $MA $SF $R $W" >> "$F"
+  mem; R=0; W=0; [ -n "$P" ] && while read -r k v _; do case "$k" in VmRSS:) R=$v;; VmSwap:) W=$v;; VmSize:) V=$v;; VmPeak:) VP=$v;; Threads:) TH=$v;; esac; done 2>/dev/null < "/proc/$P/status"
+  Z=$((R + W)); [ $Z -gt $MX ] && MX=$Z; echo "S $T $MA $SF $R $W $V $TH" >> "$F"
   N=$((N + 1)); [ $((N % 6)) -eq 0 ] && { echo "T $T"; quem; } >> "$F" 2>&1
   [ $((N % 24)) -eq 0 ] && { echo "R $T"; mortos 25; } >> "$F" 2>&1
   sleep "$PASSO"
@@ -506,10 +509,32 @@ async function vigia() {
     fs.writeFileSync(aqui, VIGIA); const e = await roda('adb', ['-s', serie, 'push', aqui, B + '/copo_vigia.sh'], 30000); if (!e.ok) { console.log('Não consegui mandar o vigia: ' + e.erro.slice(0, 200)); return false; }
     // um vigia antigo sai antes (só se aquele número ainda for mesmo o vigia); depois o novo começa solto do Termux
     await sh(`p=$(cat ${B}/copo_vigia.pid 2>/dev/null); [ -n "$p" ] && grep -q copo_vigia /proc/$p/cmdline 2>/dev/null && kill $p; rm -f ${B}/copo_para; setsid nohup sh ${B}/copo_vigia.sh ${DL}/${nome} ${B} ${PASSO} >/dev/null 2>&1 </dev/null &`, 15000);
-    process.stdout.write('ligando o vigia'); let ok = false; for (let i = 0; i < 40 && !ok; i++) { await espera(2000); process.stdout.write('.'); if ((await roda('adb', ['-s', serie, 'pull', `${DL}/${nome}`, prova], 20000)).ok) { const x = fs.readFileSync(prova, 'utf8'); ok = (x.match(/^S \d+ [1-9]\d* \d+ \d+ \d+$/gm) || []).length >= 2; } }   // só digo que está ligado depois de ler duas medidas de verdade
+    process.stdout.write('ligando o vigia'); let ok = false; for (let i = 0; i < 40 && !ok; i++) { await espera(2000); process.stdout.write('.'); if ((await roda('adb', ['-s', serie, 'pull', `${DL}/${nome}`, prova], 20000)).ok) { const x = fs.readFileSync(prova, 'utf8'); ok = (x.match(/^S \d+ [1-9]\d* \d+ \d+ \d+ \d+ \d+$/gm) || []).length >= 2; } }   // só digo que está ligado depois de ler duas medidas de verdade
     if (!ok) { console.log('\nO vigia não começou a gravar. Mande uma foto desta tela' + (fs.existsSync(prova) ? ' e o arquivo ' + nome + ' da pasta Download.' : '.')); return false; }
     const x = fs.readFileSync(prova, 'utf8'), h = parseFloat((/^([\d.]+) [\d.]+$/m.exec(x) || [])[1]) / 3600, m = /^S \d+ (\d+) (\d+)/m.exec(x);
     console.log(`\n\nVIGIA LIGADO e gravando em Download/${nome}\nmemória livre agora: ${n0(m[1] / 1024)} MB · celular ligado há ${h > 0 ? n1(h) + ' h' : '?'}\n\nAgora: 1) toque em EXIT na notificação do Termux  2) deixe a Depuração por Wi-Fi LIGADA  3) abra o hub.\nQuando a página cair (ou depois de 30 min), mande esse arquivo.`); return true;
+}
+
+// ---------------------------------------------------------------- porque: quando a página ABORTA sozinha (sinal 5, 6 ou 11), o Android guarda o laudo do aborto até o celular ser reiniciado
+const PORQUE = String.raw`F="$1"
+{ echo "COPO-PORQUE 1"; date '+%Y-%m-%d %H:%M:%S %z'; cat /proc/uptime; getconf LONG_BIT 2>/dev/null; uname -m
+echo "== laudo do aborto"; logcat -d -b crash -v time | tail -400
+echo "== avisos do navegador"; logcat -d -b main,system -v time | grep -iE 'chromium|cr_|Fatal signal|out of memory|TRAP_|aw_browser|render process|Last few GCs|Mark-Compact|crashpad|crash_dump|tombstoned|partition_alloc|mmap failed' | tail -150
+echo "== mortes do registro"; logcat -d -b events -v time | grep -iE 'am_proc_died|am_crash|am_kill' | grep -iE 'webview|spck' | tail -30
+echo "== saidas"; dumpsys activity exit-info io.spck | head -260
+echo "== gaveta de laudos"; dumpsys dropbox | grep -iE 'native_crash|tombstone' | tail -20
+for g in data_app_native_crash SYSTEM_TOMBSTONE; do echo "== $g"; dumpsys dropbox --print $g | grep -vE '^    [0-9a-f]{8} ' | tail -300; done
+echo "== fim"; } > "$F" 2>&1
+`;
+async function lerPorque() {
+    const B = process.env.COPO_TMP || '/data/local/tmp', DL = process.env.COPO_DL || '/sdcard/Download', D = new Date(), z = n => String(n).padStart(2, '0'), nome = `copo_porque_${z(D.getMonth() + 1)}${z(D.getDate())}-${z(D.getHours())}${z(D.getMinutes())}.txt`, aqui = CASA + '/copo_porque.sh', prova = CASA + '/copo_porque_prova.txt';
+    if (via !== 'adb') { console.log('Preciso do adb. Rode:  source ~/conectar.sh'); return false; }
+    fs.writeFileSync(aqui, PORQUE); fs.rmSync(prova, { force: true }); const e = await roda('adb', ['-s', serie, 'push', aqui, B + '/copo_porque.sh'], 30000); if (!e.ok) { console.log('Não consegui mandar o leitor: ' + e.erro.slice(0, 200)); return false; }
+    console.log('lendo o laudo que o Android guardou…'); await sh(`sh ${B}/copo_porque.sh ${DL}/${nome}`, 90000);
+    if (!(await roda('adb', ['-s', serie, 'pull', `${DL}/${nome}`, prova], 30000)).ok) { console.log('O arquivo não apareceu na pasta Download. Mande uma foto desta tela.'); return false; }
+    const x = fs.readFileSync(prova, 'utf8'), l = x.split('\n').filter(q => /Fatal signal|Abort message|out of memory/i.test(q)).map(q => q.trim().slice(0, 220)), inteiro = /^== fim$/m.test(x), corta = x.split('== avisos do navegador')[0];
+    console.log(`\nGUARDEI ${nome} na pasta Download${inteiro ? '' : ' (INCOMPLETO)'}.`); console.log(/Fatal signal|\*\*\* \*\*\*/.test(corta) ? 'O laudo do aborto ESTÁ no arquivo:' : 'O Android não guardou laudo de aborto (o celular foi reiniciado depois da queda, ou ela não deixou laudo).'); for (const q of [...new Set(l)].slice(-6)) console.log('  ' + q);
+    console.log('\nMande esse arquivo na conversa.'); return inteiro;
 }
 
 // ---------------------------------------------------------------- começo
@@ -517,6 +542,7 @@ if (MODO === 'resumo') { resumo(); process.exit(0); }
 if (MODO === 'reler') { const a = process.argv[3] || fs.readdirSync(CASA).filter(x => /^copo_laudo_.*\.json$/.test(x)).map(x => CASA + '/' + x).sort((x, y) => fs.statSync(x).mtimeMs - fs.statSync(y).mtimeMs).pop(); if (!a) console.log('nenhum laudo guardado ainda'); else console.log(laudoTexto(JSON.parse(fs.readFileSync(a, 'utf8'))).L.join('\n')); process.exit(0); }
 if (!await ligar()) { console.log('O adb não está ligado. Rode antes:  source ~/conectar.sh\nSe ele não achar a porta sozinho:  source ~/conectar.sh PORTA   (a porta fica em Configurações → Opções do desenvolvedor → Depuração por Wi-Fi)'); process.exit(1); }
 if (MODO === 'vigia') process.exit(await vigia() ? 0 : 1);
+if (MODO === 'porque') process.exit(await lerPorque() ? 0 : 1);
 if (MODO === 'celular') { await celular(); process.exit(0); }
 diz(`C.O.P.O. ${VERSAO} · ${dia(Date.now())} · ligado pelo ${via}`); await mostrarMortes(); if (MODO === 'mortes') process.exit(0);
 if (via !== 'adb') { console.log('\nPara medir ao vivo é preciso o adb (o rish só serve para o laudo). Rode:  source ~/conectar.sh'); process.exit(1); }

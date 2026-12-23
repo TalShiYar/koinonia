@@ -186,3 +186,17 @@ Conferido também com páginas de teste que têm um culpado plantado, e com o hu
 - As novidades de 22/12: inocentes (0,45), culpadas (0,3), não separou (0,25).
 
 **O que uma sessão não dá:** ela é uma só. Diz com nome o que encheu naquela vez; se alguma acusação sair apertada, uma segunda sessão confirma.
+
+## 2026-12-23: a contagem de P-NUNC-1 estava errada (NUNC-R8)
+
+**O defeito, meu.** O módulo registrava qualquer criatura que passasse pelo sentido ou pelo movimento, mesmo fora do mundo vivo. No tique seguinte ela não estava entre as vivas e era contada como morta. Numa sessão de 59 min ele somou 3.088 mortes por fome; o C.E.N.S.O., na mesma sessão, contou 26. Na bancada, dois casos reproduzem o erro: alguém que ainda consulta criaturas já mortas, e uma simulação à parte com cópias. Um terceiro caso, cópias com o mesmo número da viva, sorteava de novo o braço da criatura.
+
+**O que é anulado.** O veredito "P-NUNC-1 NULA, travada em 2026-12-23 (z −0,55)" e toda a soma do R7, incluindo P-NUNC-2, porque as cópias também podiam votar e o braço podia mudar.
+
+**Por que isso não é escolher o resultado.** Anular um veredito nulo dá uma segunda chance à hipótese, então o motivo precisa vir de fora dela. Vem: a contagem não bate com outro contador independente, por mais de cem vezes. O erro não favorecia nenhum dos braços.
+
+**O que não muda.** Fórmulas, limites (z ≥ 2 com 40 mortes por braço; t ≥ 2 com 30 criaturas por braço) e a trava na primeira gravação em que o mínimo é atingido.
+
+**O que muda na regra.** Uma conferência nova: as mortes por fome contadas aqui não podem passar das mortes que o próprio hub contou na sessão. Se passarem, a sessão não é somada e nada trava.
+
+**Uma fraqueza conhecida.** Parte das criaturas descende de linhagens com teto de energia de 5.000 ou 10.000, contra 200 das comuns. A fome quase não as alcança, então as mortes virão sobretudo das comuns. O sorteio dos braços não depende da linhagem.
