@@ -157,7 +157,7 @@ export function acertoReal(lei, mundo, rnd, passos = 16) {
 export function lerFuturo(lei, mundo, semente, T) {
     const L = fazerLugar(mundo, sorteio(semente)); const agora = L[L.length - 1], ant = L[L.length - 2];
     const anda = (B, S) => {
-        if (lei.ordem === 1 && mundo.tipo === 'ordem') { const b = new Bloco({ B: B & ~1, S }); return b.paraLinhas(b.saltarToro(b.deLinhas(agora, 1, 5), T), 1); }
+        if (lei.ordem === 1 && mundo.tipo === 'ordem') return new Bloco({ B: B & ~1, S }, { maxNos: 1 << 19, maxMs: 10000 }).saltarMagro(agora, 1, 5, T);
         let p = ant, a = agora; for (let t = 0; t < T; t++) { const n = ouEx(umPasso(a, B, S), p); p = a; a = n; } return a;
     };
     const dele = anda(lei.tab & 511, (lei.tab >> 9) & 511), real = anda(mundo.regra.B, mundo.regra.S); let e = 0; for (let y = 0; y < LADO; y++) e += pop32(dele[y] ^ real[y]); return { T, erradas: e, total: LADO * 32, dele, real, agora };

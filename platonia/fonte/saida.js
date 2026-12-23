@@ -8,20 +8,23 @@ const downloadsP = (typeof window.claude?.use === 'function') ? window.claude.us
 const NOME_FEITO = { github: 'aberto no GitHub', copiado: 'copiado', partilhado: 'compartilhado', baixado: 'baixado', koinonia: 'no mural da Koinonia' };
 const caixa = {
     itens: LS.get('caixa', []),
-    add(it) { it.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); it.quando = new Date().toLocaleString('pt-BR'); it.feitos = []; this.itens.unshift(it); if (this.itens.length > 200) this.itens.length = 200; this.salvar(); this.mostrar(); },
+    add(it) { it.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); it.quando = new Date().toLocaleString('pt-BR'); it.feitos = []; this.itens.unshift(it); this.aparar(); this.salvar(); this.mostrar(); },
+    /** No teto de 200, sai primeiro o que já saiu do aparelho, depois o que pisca; naves e leis que ainda não saíram ficam (cortar por idade perdia naves). */
+    aparar() { const I = this.itens, nave = i => i.tipo === 'lei' || /^nave /.test(i.titulo); for (const pode of [i => i.mistura, i => i.feitos.length, i => i.tipo === 'objeto' && !nave(i), i => !nave(i)]) for (let k = I.length - 1; k > 0 && I.length > 200; k--) if (pode(I[k])) I.splice(k, 1); },
+    quantos: 40,
     salvar() { LS.set('caixa', this.itens); },
     feito(it, f) { if (!it.feitos.includes(f)) it.feitos.push(f); this.salvar(); this.mostrar(); },
     caminho(it) { return `descobertas/${hoje()}-${slug(it.titulo)}.md`; },
     url(it, comTexto = true) { const repo = $('repo').value.trim().replace(/^\/+|\/+$/g, ''), ramo = $('ramo').value.trim() || 'main', base = `https://github.com/${repo.split('/').map(encodeURIComponent).join('/')}/new/${encodeURIComponent(ramo)}?filename=${encodeURIComponent(this.caminho(it))}`; return comTexto ? base + '&value=' + encodeURIComponent(it.texto) : base; },
     mostrar() {
         const el = $('caixa'); if (!this.itens.length) { el.innerHTML = '<p class="nota">Vazia. Quando um Nunc provar uma lei nova, a caça achar uma nave ou você guardar um resultado, aparece aqui.</p>'; return; }
-        el.innerHTML = this.itens.slice(0, 40).map((it, i) => { const longo = this.url(it).length > 7500; return `<div class="cartao"><h3>${esc(it.titulo)}</h3><p class="nota">${esc(it.quando)}${it.feitos.length ? ' · ' + it.feitos.map(f => NOME_FEITO[f] || f).join(', ') : ' · ainda não saiu do aparelho'}</p>
+        el.innerHTML = this.itens.slice(0, this.quantos).map((it, i) => { const longo = this.url(it).length > 7500; return `<div class="cartao"><h3>${esc(it.titulo)}</h3><p class="nota">${esc(it.quando)}${it.feitos.length ? ' · ' + it.feitos.map(f => NOME_FEITO[f] || f).join(', ') : ' · ainda não saiu do aparelho'}${it.mistura ? ` · <b>mistura (${esc(it.mistura)}): não vale enviar</b>` : ''}</p>
           <details><summary>Ver o texto</summary><pre>${esc(it.texto)}</pre></details>
-          <div class="ctl">${longo ? `<button data-acao="githubLongo" data-i="${i}">Copiar e abrir o GitHub</button>` : `<a href="${esc(this.url(it))}" target="_blank" rel="noopener" data-acao="github" data-i="${i}">Publicar no GitHub</a>`}<button data-acao="partilhar" data-i="${i}">Compartilhar</button><button data-acao="copiar" data-i="${i}">Copiar</button><button data-acao="baixar" data-i="${i}">Baixar</button><button data-acao="koinonia" data-i="${i}">Mural da Koinonia</button><button data-acao="apagar" data-i="${i}">Apagar</button></div></div>`; }).join('');
+          <div class="ctl">${longo ? `<button data-acao="githubLongo" data-i="${i}">Copiar e abrir o GitHub</button>` : `<a href="${esc(this.url(it))}" target="_blank" rel="noopener" data-acao="github" data-i="${i}">Publicar no GitHub</a>`}<button data-acao="partilhar" data-i="${i}">Compartilhar</button><button data-acao="copiar" data-i="${i}">Copiar</button><button data-acao="baixar" data-i="${i}">Baixar</button><button data-acao="koinonia" data-i="${i}">Mural da Koinonia</button><button data-acao="apagar" data-i="${i}">Apagar</button></div></div>`; }).join('') + (this.itens.length > this.quantos ? `<div class="ctl"><button data-acao="mais">Mostrar mais (${this.itens.length - this.quantos})</button></div>` : '');
     }
 };
 $('caixa').addEventListener('click', async e => {
-    const b = e.target.closest('[data-acao]'); if (!b) return; const it = caixa.itens[+b.dataset.i]; if (!it) return; const a = b.dataset.acao;
+    const b = e.target.closest('[data-acao]'); if (!b) return; if (b.dataset.acao === 'mais') { caixa.quantos += 40; caixa.mostrar(); return; } const it = caixa.itens[+b.dataset.i]; if (!it) return; const a = b.dataset.acao;
     if (a === 'github') { caixa.feito(it, 'github'); estado('No GitHub, confira o texto e toque em "Commit changes" para publicar.', 6000); }
     else if (a === 'githubLongo') { await copiar(it.texto); const l = document.createElement('a'); l.href = caixa.url(it, false); l.target = '_blank'; l.rel = 'noopener'; document.body.append(l); l.click(); l.remove(); caixa.feito(it, 'github'); estado('O texto é longo demais para ir no endereço: foi copiado. Cole na página do GitHub.', 7000); }
     else if (a === 'partilhar') { try { await navigator.share({ title: it.titulo, text: it.texto }); caixa.feito(it, 'partilhado'); } catch (err) { if (err && err.name !== 'AbortError') estado('Este navegador ou esta moldura não abre o compartilhar. Use Copiar.'); } }
@@ -110,7 +113,8 @@ $('kMural').addEventListener('click', async () => {
 // ---------------------------------------------------------------- começo
 (async () => {
     try { iniciarW(); } catch (e) { estado('Este navegador não abriu o trabalhador: ' + e.message, 0); return; }
-    rota(); mostrarAvisos(); if (avisosOn) registrarSW(); caixa.mostrar(); mostrarLivro(); opcoesPrevisao();
+    rota(); mostrarAvisos(); if (avisosOn) registrarSW(); caixa.mostrar(); mostrarLivro(); textoLimpa(); opcoesPrevisao(); $('pvC').value = cicloDe();
     const at = LS.get('atlas', null); if (at) mostrarP2(at);
     const m = LS.get('mundo', null); await abrirMundo(m && TIPOS[m.tipo] ? m : { tipo: 'ordem', semente: (Math.random() * 2 ** 31) | 0 });
+    await limparColecao();
 })();

@@ -63,25 +63,34 @@ export function sopa(w, h, dens, rnd) { const r = new Uint32Array(w * h); for (l
 // ---------------------------------------------------------------- o Bloco
 /** O salto não coube no limite pedido. Não é defeito: é a resposta "neste mundo não dá para pular o meio". */
 export class Estouro extends Error { constructor(m) { super(m); this.name = 'Estouro'; } }
+/** O aparelho recusou a memória. É outra coisa: o mundo talvez se repita, mas o celular não tem espaço para conferir. */
+export class SemMemoria extends Error { constructor(m) { super(m); this.name = 'SemMemoria'; } }
+const pedirEspaco = (f, n) => { try { return f(); } catch (e) { if (e instanceof RangeError) throw new SemMemoria(`o aparelho não deu memória para ${n} pedaços`); throw e; } };
 
 export class Bloco {
     /** Teto de pedaços para todos os blocos deste programa (dentro do hub, a página baixa para 2^19: ~23 MB por bloco). */
     static teto = 1 << 21;
     constructor(regra, { maxNos = 1 << 21, maxMs = Infinity } = {}) {
         this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this.maxNos = Math.min(maxNos, Bloco.teto); this.maxMs = maxMs; this.calculados = 0; this._ate = Infinity;
-        const { B, S } = this.regra, T = this._t4 = new Uint8Array(65536);
-        for (let k = 0; k < 65536; k++) { let r = 0; for (let j = 0; j < 4; j++) { const x = 1 + (j & 1), y = 1 + (j >> 1); let c = 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) c += (k >> ((y + dy) * 4 + x + dx)) & 1; if (((((k >> (y * 4 + x)) & 1) ? S : B) >> c) & 1) r |= 1 << j; } T[k] = r; }
-        this.n = 0; this._cap = 0; this._cresce(1 << 14); this._tam = 1 << 15; this._tab = new Int32Array(this._tam).fill(-1);
+        this._t4 = new Uint8Array(65536); this._tabela();
+        this.n = 0; this._cap = 0; this._cresce(1 << 14); this._tam = 1 << 15; this._tab = pedirEspaco(() => new Int32Array(this._tam), this._tam).fill(-1);
         for (let i = 0; i < 2; i++) { this.lv[i] = 0; this.pop[i] = i; this.res[i] = -1; } this.n = 2; this._vazios = [0]; this._lento = new Map(); this._lentoJ = -1;
     }
-    _cresce(cap) { const g = (T, v) => { const a = new T(cap); if (v) a.set(v); return a; }; for (const c of ['nw', 'ne', 'sw', 'se', 'res', '_prox']) this[c] = g(Int32Array, this[c]); this.lv = g(Uint8Array, this.lv); this.pop = g(Float64Array, this.pop); this._cap = cap; }
+    /** O futuro do miolo de cada 4×4 possível, nesta lei. */
+    _tabela() {
+        const { B, S } = this.regra, T = this._t4;
+        for (let k = 0; k < 65536; k++) { let r = 0; for (let j = 0; j < 4; j++) { const x = 1 + (j & 1), y = 1 + (j >> 1); let c = 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) c += (k >> ((y + dy) * 4 + x + dx)) & 1; if (((((k >> (y * 4 + x)) & 1) ? S : B) >> c) & 1) r |= 1 << j; } T[k] = r; }
+    }
+    /** Esquece todos os pedaços e fica com a memória já pedida (e troca de lei, se vier outra). Os números de antes deixam de valer. */
+    limpar(regra) { if (regra) { this.regra = typeof regra === 'string' ? lerRegra(regra) : regra; this._tabela(); } this.n = 2; this._tab.fill(-1); this._vazios = [0]; this._lento.clear(); this._lentoJ = -1; this.calculados = 0; return this; }
+    _cresce(cap) { const g = (T, v) => { const a = pedirEspaco(() => new T(cap), cap); if (v) a.set(v); return a; }; for (const c of ['nw', 'ne', 'sw', 'se', 'res', '_prox']) this[c] = g(Int32Array, this[c]); this.lv = g(Uint8Array, this.lv); this.pop = g(Float64Array, this.pop); this._cap = cap; }
     _hash(a, b, c, d) { let h = Math.imul(a, 0x9E3779B1) ^ Math.imul(b, 0x85EBCA6B) ^ Math.imul(c, 0xC2B2AE35) ^ Math.imul(d, 0x27D4EB2F); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); return (h ^ (h >>> 13)) & (this._tam - 1); }
     /** Pedaço de espaço com 4 quadrantes. Dois pedaços iguais são O MESMO número: é daí que vem toda a economia. */
     no(a, b, c, d) {
         let h = this._hash(a, b, c, d); for (let i = this._tab[h]; i >= 0; i = this._prox[i]) if (this.nw[i] === a && this.ne[i] === b && this.sw[i] === c && this.se[i] === d) return i;
         if (this.n >= this._cap) { if (this._cap >= this.maxNos) throw new Estouro('memória: ' + this.n + ' pedaços diferentes'); this._cresce(Math.min(this.maxNos, this._cap * 2)); }
         const i = this.n++; this.nw[i] = a; this.ne[i] = b; this.sw[i] = c; this.se[i] = d; this.lv[i] = this.lv[a] + 1; this.pop[i] = this.pop[a] + this.pop[b] + this.pop[c] + this.pop[d]; this.res[i] = -1;
-        if (this.n > this._tam * 0.75) { this._tam *= 2; this._tab = new Int32Array(this._tam).fill(-1); for (let k = 2; k <= i; k++) { const g = this._hash(this.nw[k], this.ne[k], this.sw[k], this.se[k]); this._prox[k] = this._tab[g]; this._tab[g] = k; } }
+        if (this.n > this._tam * 0.75) { this._tab = pedirEspaco(() => new Int32Array(this._tam * 2), this.n).fill(-1); this._tam *= 2; for (let k = 2; k <= i; k++) { const g = this._hash(this.nw[k], this.ne[k], this.sw[k], this.se[k]); this._prox[k] = this._tab[g]; this._tab[g] = k; } }
         else { this._prox[i] = this._tab[h]; this._tab[h] = i; }
         return i;
     }
@@ -111,7 +120,7 @@ export class Bloco {
         const r = this.no(this.no(se[q[0]], sw[q[1]], ne[q[3]], nw[q[4]]), this.no(se[q[1]], sw[q[2]], ne[q[4]], nw[q[5]]), this.no(se[q[3]], sw[q[4]], ne[q[6]], nw[q[7]]), this.no(se[q[4]], sw[q[5]], ne[q[7]], nw[q[8]]));
         this._lento.set(n, r); return r;
     }
-    _marca() { this._ate = this.maxMs === Infinity ? Infinity : performance.now() + this.maxMs; }
+    _marca() { this._ate = Math.min(this.maxMs === Infinity ? Infinity : performance.now() + this.maxMs, this._prazo ?? Infinity); }
     // ---- mundo em toro (dá a volta nas bordas), lado 2^L
     deLinhas(lin, w, L) { const f = (l, x, y) => { if (l === 0) return (lin[y * w + (x >> 5)] >>> (x & 31)) & 1; const h = 1 << (l - 1); return this.no(f(l - 1, x, y), f(l - 1, x + h, y), f(l - 1, x, y + h), f(l - 1, x + h, y + h)); }; return f(L, 0, 0); }
     paraLinhas(n, w) { const L = this.lv[n], o = new Uint32Array(w << L); const f = (n, l, x, y) => { if (!this.pop[n]) return; if (l === 0) { o[y * w + (x >> 5)] |= 1 << (x & 31); return; } const h = 1 << (l - 1); f(this.nw[n], l - 1, x, y); f(this.ne[n], l - 1, x + h, y); f(this.sw[n], l - 1, x, y + h); f(this.se[n], l - 1, x + h, y + h); }; f(n, L, 0, 0); return o; }
@@ -120,6 +129,16 @@ export class Bloco {
         this._marca(); const L = this.lv[telha];
         for (let j = 0; T > 0; j++, T = Math.floor(T / 2)) { if (T % 2 === 0) continue; let p = telha; const alvo = Math.max(j + 2, L + 2); for (let l = L; l < alvo; l++) p = this.no(p, p, p, p); let r = this.avancar(p, j); while (this.lv[r] > L) r = this.nw[r]; telha = r; }
         return telha;
+    }
+    /**
+     * O mesmo salto com pouca memória, bit a bit igual: anda os primeiros passos um a um (é no começo que quase tudo é novidade)
+     * e salta o resto dobrando, esvaziando a memória entre as dobras. Medido em Life 64×64 a 2^40: 558 pedaços em vez de 49 296. Nas leis
+     * que demoram a assentar o ganho é menor (B2/S345: 18 mil em vez de 41 mil), e nas caóticas não há ganho.
+     */
+    saltarMagro(lin, w, L, T, andar = 8192) {
+        this._prazo = this.maxMs === Infinity ? Infinity : performance.now() + this.maxMs; const n0 = Math.min(T, andar); let a = andarToro(lin, w, 1 << L, this.regra, n0), R = T - n0;
+        try { for (let j = 0; R > 0; j++, R = Math.floor(R / 2)) { if (R % 2 === 0) continue; if (this.n > this.maxNos / 4) this.limpar(); a = this.paraLinhas(this.saltarToro(this.deLinhas(a, w, L), 2 ** j), w); } } finally { this._prazo = Infinity; }
+        return a;
     }
     // ---- mundo sem borda: células [[x, y], …] e um pedaço cujo centro é a origem
     deCelulas(cel) { let L = 3; for (const [x, y] of cel) while (Math.max(x + 1, -x, y + 1, -y) > 2 ** (L - 1)) L++; const f = (cs, l, x0, y0) => { if (!cs.length) return this.vazio(l); if (l === 0) return 1; const h = 2 ** (l - 1), q = [[], [], [], []]; for (const c of cs) q[(c[1] >= y0 + h ? 2 : 0) + (c[0] >= x0 + h ? 1 : 0)].push(c); return this.no(f(q[0], l - 1, x0, y0), f(q[1], l - 1, x0 + h, y0), f(q[2], l - 1, x0, y0 + h), f(q[3], l - 1, x0 + h, y0 + h)); }; const m = 2 ** (L - 1); return f(cel, L, -m, -m); }

@@ -1,5 +1,5 @@
 // Testes da Platônia, em Node 18+ (sem dependências). Partes independentes, para rodar em paralelo:
-//   node platonia/testes/testar.mjs lib | nuncs | caca | resto      (sem argumento: todas, uma depois da outra)
+//   node platonia/testes/testar.mjs lib | nuncs | caca | colecao | seta | capacidades | resto      (sem argumento: todas, uma depois da outra)
 import * as A from '../fonte/atemporal.js';
 import * as N from '../fonte/nuncs.js';
 import * as C from '../fonte/caca.js';
@@ -7,6 +7,7 @@ import * as AT from '../fonte/atlas.js';
 import * as V from '../fonte/viratempo.js';
 import * as P from '../fonte/previsao.js';
 import * as Q from '../fonte/capacidades.js';
+import * as S from '../fonte/seta.js';
 import { DADOS5 } from '../fonte/dados_reais.js';
 let ok = 0, n = 0; const t = (nome, c, x = '') => { n++; if (c) ok++; console.log((c ? 'ok    ' : 'FALHA ') + nome, x); };
 const roda = g => { let r; while (!(r = g.next()).done); return r.value; };
@@ -23,6 +24,12 @@ const partes = {
         { t('salto de conta: fib(90)', A.saltarAfim([[1, 1], [1, 0]], [1, 0], 90, null, 10n ** 30n)[1] === 2880067194370816120n); const f = x => (x * x + 1) % 10007; let x = 3; for (let i = 0; i < 100000; i++) x = f(x); t('salto de ciclo', A.saltarCiclo(f, 3, 100000).x === x); }
         { const P3 = A.gerarSAT(200, 800, A.sorteio(3)); for (const modo of ['muda', 'tudo']) { const r = roda(A.resolverSAT(P3, { rnd: A.sorteio(5), modo })); t('SAT ' + modo + ' acha e confere', r.ok && A.confereSAT(P3, r.a), r.passos + ' passos'); } }
         { const b = new A.Bloco('B3/S23'), r = b.paraCelulas(b.saltarPlano(b.deCelulas([[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]), 30)); t('planador a 2^30 no lugar certo', r.length === 5 && Math.min(...r.map(c => c[0])) === 2 ** 28); }
+        { let bom = true; const R = []; for (const [i, r] of ['B3/S23', 'B36/S23', 'B3678/S34678', 'B2/S345', 'B1357/S1357'].entries()) for (const T of [1, 777, 8192, 8193, 100001, 2 ** 40, 2 ** 40 + 12345]) { const lin = A.sopa(2, 64, .35, A.sorteio(20 + i)), b = new A.Bloco(r), c = new A.Bloco(r); if (String(b.paraLinhas(b.saltarToro(b.deLinhas(lin, 2, 6), T), 2)) !== String(c.saltarMagro(lin, 2, 6, T))) bom = false; if (T === 2 ** 40) R.push(c.n / b.n); } t('salto magro = salto direto (5 leis, 7 distâncias)', bom); t('salto magro a 2^40: menos de 2% dos pedaços em 4 das 5 leis, e menos da metade na que demora a assentar', R.filter(x => x < 0.02).length === 4 && Math.max(...R) < 0.5, R.map(x => (100 * x).toFixed(1) + '%').join(' ')); }
+        { const b = new A.Bloco('B3/S23'), um = (r, s) => { const lin = A.sopa(2, 64, .35, A.sorteio(s)); return [String(b.limpar(r).paraLinhas(b.saltarToro(b.deLinhas(lin, 2, 6), 5000), 2)), String(A.andarToro(lin, 2, 64, A.lerRegra(r), 5000))]; }; t('a mesma memória serve para várias leis (limpar)', ['B3/S23', 'B36/S125', 'B3678/S34678', 'B3/S23'].every((r, i) => { const [x, y] = um(r, i + 1); return x === y; })); }
+        { // o aparelho recusa memória: os blocos grandes falham como no celular ("Array buffer allocation failed")
+          const I = globalThis.Int32Array, com = (lim, f) => { globalThis.Int32Array = class extends I { constructor(n) { if (typeof n === 'number' && n > lim) throw new RangeError('Array buffer allocation failed'); super(n); } }; try { return f(); } catch (e) { return e; } finally { globalThis.Int32Array = I; } }, lin = A.sopa(2, 64, .35, A.sorteio(9)), certo = A.andarToro(lin, 2, 64, A.lerRegra('B3/S23'), 100000);
+          const d = com(1 << 15, () => { const b = new A.Bloco('B3/S23'); return b.paraLinhas(b.saltarToro(b.deLinhas(lin, 2, 6), 100000), 2); }), m = com(1 << 15, () => new A.Bloco('B3/S23').saltarMagro(lin, 2, 6, 100000));
+          t('sem memória: o salto direto avisa com SemMemoria, e não com o erro cru', d instanceof A.SemMemoria && !/allocation/.test(d.message), d.message); t('sem memória: com a mesma falta, o salto magro termina e dá certo', String(m) === String(certo)); }
     },
     nuncs() {
         { const r = A.sorteio(5); let bom = true; for (let q = 0; q < 3; q++) { const a = new Uint32Array(32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (r() < .4) a[y] |= 1 << x; const M = N.classes(a), g = (x, y) => (a[y & 31] >>> (x & 31)) & 1; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { let c = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (i || j) c += g(x + i, y + j); const k = c + 9 * g(x, y); for (let z = 0; z < 18; z++) if (((M[z * 32 + y] >>> x) & 1) !== (z === k ? 1 : 0)) bom = false; } } t('classes de vizinhança = contagem ingênua', bom); }
@@ -41,6 +48,31 @@ const partes = {
         for (const [cod, s] of Object.entries(casos)) { const r = C.periodo(de(s), 8, 12); t('apgcode ' + cod, r && C.apgcode(r) === cod, r && C.apgcode(r)); }
         t('RLE do planador', C.rle(de('.o.\n..o\nooo'), 8, 12).trim().endsWith('bo$2bo$3o!'));
         const k = new C.Caca({ semente: 3 }); for (let i = 0; i < 60; i++) k.passo(); t('a caça acha objetos', k.descobertas().length > 5, k.descobertas().length);
+        const ab = (s, B = 8, S = 12) => { const r = C.abrirPedaco(de(s.replaceAll('/', '\n')), B, S); return r && r.objetos.map(o => o.cod).join('+') + '|' + r.soltos; }, S0 = 1 + 4 + 8 + 256;
+        t('separar: dois blocos lado a lado são dois', ab('oo.oo/oo.oo') === 'xs4_33+xs4_33|0'); t('separar: dois planadores juntos são dois', ab('.o....o./..o....o/ooo..ooo') === 'xq4_153+xq4_153|0');
+        t('separar: o pulsar tem ilhas e é um só', ab('..ooo...ooo../............./o....o.o....o/o....o.o....o/o....o.o....o/..ooo...ooo../............./..ooo...ooo../o....o.o....o/o....o.o....o/o....o.o....o/............./..ooo...ooo..') === 'xp3_co9nas0san9oczgoldlo0oldlogz1047210127401|0');
+        t('separar: ponto solto não é achado (B6/S0238)', ab('oo./oo./.../..o', 64, S0) === 'xs4_33|1' && ab('o.o/.../o..', 64, S0) === '|3');
+        { const r = A.sorteio(8); let bom = true; for (const l of ['B3/S23', 'B36/S23', 'B6/S0238', 'B34/S34']) { const R = A.lerRegra(l); for (let i = 0; i < 15; i++) for (const a of C.jogarSopa(R.B, R.S, r).achados) { const v = C.periodo(C.lerRLE(C.rle(a.cel, R.B, R.S)), R.B, R.S); if (!v || C.apgcode(v) !== a.cod) bom = false; } } t('todo achado volta do RLE com o mesmo nome (60 sopas, 4 leis)', bom); }
+        { const a = new C.Caca({ semente: 5 }); for (let i = 0; i < 160; i++) a.passo(); const e = JSON.parse(JSON.stringify(a.exportar())), b = new C.Caca({ semente: 6, estado: e, conhecidos: [...a.livro.keys()] }); t('as exploradoras continuam das leis evoluídas', b.expl.map(x => x.regra).join() === a.expl.map(x => x.regra).join() && b.exportar().sopas === 160 && a.expl.some(x => x.pai)); let velhos = 0; for (let i = 0; i < 40; i++) velhos += b.passo().filter(d => a.livro.has(d.chave)).length; t('o que já está na coleção não volta como novidade', velhos === 0 && b.revistos.size > 0); t('estado estragado: recomeça das 10 leis', new C.Caca({ estado: { expl: [{ B: 'x' }] } }).expl[0].regra === 'B3/S23'); const z = JSON.parse(JSON.stringify(e)); z.expl[6].B = 0; t('uma lei em que nada nasce é trocada, e as outras nove ficam', new C.Caca({ estado: z }).expl.map((x, i) => x.regra === a.expl[i].regra).join() === a.expl.map((_, i) => i !== 6 || a.expl[6].regra === 'B35/S236').join() && !a.expl.some(x => /^B\//.test(x.regra))); }
+    },
+    colecao() {
+        // o critério gravado: em 1.000 sopas, nenhuma nave e nenhum que pisca some da coleção. A regra antiga (cortar por idade) roda ao lado
+        // (o teto de 60 está aí para a coleção encher de verdade: sem o pó, 1.000 sopas não enchem as 300 vagas)
+        for (const teto of [300, 60]) { const novo = [], velho = [], vistas = new Set(); let saiu = 0, k = new C.Caca({ semente: 3 });
+            for (let i = 0; i < 1000; i++) { if (i === 500) k = new C.Caca({ semente: 4, estado: k.exportar(), conhecidos: novo.map(d => d.chave) }); for (const d of k.passo()) { if (vistas.has(d.chave)) continue; if (d.tipo !== 'parado') vistas.add(d.chave); novo.unshift(d); velho.unshift(d); } saiu += C.aparar(novo, teto); if (velho.length > teto) velho.length = teto; }
+            const tem = L => { const s = new Set(L.map(d => d.chave)); return [...vistas].filter(c => s.has(c)).length; }; t(`1.000 sopas, teto de ${teto}: nenhuma nave e nenhum que pisca some`, tem(novo) === vistas.size && vistas.size > 20 && (teto === 300 || (saiu > 20 && tem(velho) < vistas.size)), `ficaram ${tem(novo)} de ${vistas.size}, saíram ${saiu} parados; a regra antiga guardaria ${tem(velho)}`); }
+        // uma coleção como a do celular: um planador, uma mistura, um pó, e uma nave que o corte antigo tirou mas cujo texto ficou na caixa de saída
+        const cel = s => { const c = []; s.split('/').forEach((l, y) => [...l].forEach((ch, x) => { if (ch === 'o') c.push([x, y]); })); return c; }, fi = (s, B, S, q) => { const c = cel(s), r = C.periodo(c, B, S), f = C.ficha({ ...r, tipo: C.tipo(r), cod: C.apgcode(r), cel: c }, B, S, q); delete f.ok; return f; }, S0 = 1 + 4 + 8 + 256;
+        const L = [fi('.o./..o/ooo', 8, 12, 30), fi('oo.oo/oo.oo', 8, 12, 20), fi('o.o/.../o..', 64, S0, 10)], antes = JSON.stringify(L), r = C.passarALimpo(L, [{ texto: 'x\n```\nx = 3, y = 3, rule = B36/S23\nbo$2bo$3o!\n```\n', q: 5 }]);
+        t('passar a limpo: marca as misturas, acha o que havia nelas e traz a nave de volta', r.misturas === 2 && r.separados === 1 && r.voltaram === 1 && r.livro.length === 5 && r.livro.some(d => d.tipo === 'nave' && d.regra === 'B36/S23') && r.livro.filter(d => d.mistura).length === 2, JSON.stringify([r.misturas, r.separados, r.voltaram]));
+        t('passar a limpo não apaga nem mexe na lista original', JSON.stringify(L) === antes && L.every(d => r.livro.some(x => x.chave === d.chave)));
+        const cheio = Array.from({ length: 400 }, (_, i) => ({ chave: i, tipo: i % 100 === 99 ? 'nave' : i % 10 === 5 ? 'pisca' : 'parado' })); C.aparar(cheio); t('no teto saem só parados, os mais velhos', cheio.length === 300 && cheio.filter(d => d.tipo === 'nave').length === 4 && cheio.filter(d => d.tipo === 'pisca').length === 40 && cheio[0].chave === 0);
+    },
+    seta() {
+        const vazia = new Uint32Array(32), xadrez = Uint32Array.from({ length: 32 }, (_, y) => y & 1 ? 0x55555555 : 0xaaaaaaaa); t('peso: foto vazia e xadrez são leves', S.pesoFoto(vazia) === 5 && S.pesoFoto(xadrez) === 5, S.pesoFoto(vazia) + ' e ' + S.pesoFoto(xadrez));
+        // 400 mundos, e não os 80 da página: com 80, o acaso reprova 1 rodada em 15 (com esta mesma semente deu 62, e a linha é 64)
+        const r = roda(S.pergunta6({ mundos: 400, semente: 2024 })), v = S.julgar6(r); t('P6: duas setas nos mundos com momento simples', v.vazio && v.arrumado, `${r.vazio.duas} e ${r.arrumado.duas} de 400`); t('P6: o controle não tem seta', v.controle, r.controle.duas + ' de 400'); t('P6: não é a quantidade de células acesas', v.quantidade, r.arrumado.duasAcesas + ' de 400');
+        t('P6: o Nunc monta a fila sozinho em ≥ 95% dos mundos', Object.values(r).every(x => x.filas >= 380 && x.tau > 0.99), Object.values(r).map(x => x.filas).join(' ')); t('P6: duas fotos soltas já dizem a direção no mundo arrumado; no controle, não', r.arrumado.soltas > 0.95 && Math.abs(r.controle.soltas - 0.5) < 0.05, `${r.arrumado.soltas.toFixed(2)} × ${r.controle.soltas.toFixed(2)}`);
     },
     capacidades() {
         const j = (id, op = {}) => Q.julgar(id, roda(Q.pergunta5({ degrau: id, semente: 21, dados: DADOS5, ...op }))), v = j('ruido');
@@ -55,10 +87,13 @@ const partes = {
     resto() {
         const life = AT.medirLei('B3/S23', { maxMs: 1500 }), b2 = AT.medirLei('B2/S', { maxMs: 1500 });
         t('atlas: Life pula', life.veredito === 'pula', 'alcance 2^' + Math.log2(life.alcance + 1).toFixed(0)); t('atlas: B2/S não pula', b2.veredito === 'não pula');
+        { const b = new A.Bloco('B3/S23', { maxNos: 1 << 19 }), v = AT.medirVarias('B36/S23', { maxMs: 2500, bloco: b }), pou = AT.medirVarias('B37/S23', { maxMs: 6000, partidas: 6, semente: 1, bloco: new A.Bloco('B3/S23', { maxNos: 1 << 18 }) }); t('atlas: 3 partidas, todas pulam', v.partidas === 3 && v.pulou === 3 && v.veredito === 'pula' && !v.perto, v.pulou + ' de ' + v.partidas); t('atlas: com teto baixo, a B37/S23 depende da partida e a página avisa', pou.perto && pou.pulou < pou.partidas, `${pou.veredito}, ${pou.pulou} de ${pou.partidas}`); }
         const h = V.lacoDoHarry(181429); t('Vira-Tempo: 181429 fecha em 397 × 457 e no aviso', h.fixos.includes('397 × 457') && h.fixos.includes(V.AVISO));
         t('rho de Pollard', V.fatorar('1000000016000000063').fatores.join('×') === '1000000007×1000000009');
         const G = V.gerarGrafo(120, 270, 3, A.sorteio(4)), r = roda(V.corridaSAT(V.grafoParaSAT(G), { semente: 2 })); t('três cores sem vizinho igual', r.muda.ok && V.confereCores(G, V.coresDe(G, r.muda.resposta)));
         const lz = roda(P.avaliar(P.lorenz(1200), { h: 1 })), ps = roda(P.avaliar(P.passeio(1200), { h: 1 }));
+        // uma série com o dia dentro: o rival do ciclo tem de ganhar. E a conta dele, refeita aqui à mão, só pode usar o que já aconteceu
+        { const rn = A.sorteio(6), x = Array.from({ length: 1000 }, (_, i) => 20 + 5 * Math.sin(2 * Math.PI * i / 24) + (rn() - .5)), a = roda(P.avaliar(x, { h: 6, ciclo: 24 })), sem = roda(P.avaliar(x, { h: 6 })), t0 = 700; let s = 0, n = 0; for (let q = t0 - 24; q >= 0; q -= 24) { s += x[q + 6] - x[q]; n++; } t('previsão: o ciclo do dia entra como rival e ganha quando é só ele', a.erros.ciclo < a.erros.direto && a.tCiclo < -2 && !('ciclo' in sem.erros), `${a.erros.ciclo.toFixed(2)} × ${a.erros.direto.toFixed(2)}`); t('previsão: hora sem medida não some (o dia fica no compasso)', P.semBuracos([null, 1, 2, null, null, 5, 6, null]).join() === '1,2,2,2,5,6'); t('previsão: a conta do ciclo confere e não olha o futuro', Math.abs(P.peloCiclo(x, t0, 6, 24) - (x[t0] + s / n)) < 1e-9 && P.peloCiclo(x.slice(0, t0 + 1), t0, 6, 24) === P.peloCiclo(x, t0, 6, 24)); }
         t('previsão: Lorenz tem padrão (habilidade > 0,5, t > 3)', lz.habilidade > 0.5 && lz.t > 3, lz.habilidade.toFixed(2)); t('previsão: passeio aleatório não tem (não ganha da persistência)', ps.habilidade < 0.05, ps.habilidade.toFixed(2) + ', t ' + ps.t.toFixed(1));   // no passeio, repetir o último valor é o melhor possível
     }
 };

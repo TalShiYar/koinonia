@@ -200,3 +200,37 @@ Conferido também com páginas de teste que têm um culpado plantado, e com o hu
 **O que muda na regra.** Uma conferência nova: as mortes por fome contadas aqui não podem passar das mortes que o próprio hub contou na sessão. Se passarem, a sessão não é somada e nada trava.
 
 **Uma fraqueza conhecida.** Parte das criaturas descende de linhagens com teto de energia de 5.000 ou 10.000, contra 200 das comuns. A fome quase não as alcança, então as mortes virão sobretudo das comuns. O sorteio dos braços não depende da linhagem.
+
+## Pergunta 6 — de onde vem a seta do tempo? (P-SETA-1, 2026-12-23)
+
+Escrito antes de a pergunta existir na página, mas depois de ensaios na bancada (480 mundos de cada tipo). Cada toque em "Rodar" sorteia mundos novos, e o critério vale para eles.
+
+**O problema.** Na pergunta 1, no mundo de mão dupla, o Nunc monta a fila certa e não sabe para que lado ela corre: a lei vale igual nos dois sentidos. A lei não tem seta. E as fotos, têm?
+
+**A ideia** é a de Barbour, Koslowski e Mercati (*Physical Review Letters*, 2014, [arXiv:1409.0917](https://arxiv.org/abs/1409.0917)): se em algum ponto o mundo esteve arrumado, ele se desarruma para os dois lados. Quem mora de um lado chama aquele ponto de passado, e quem mora do outro também. Um passado, dois futuros.
+
+**Como é o teste.** O Nunc recebe 30 fotos embaralhadas e sem data de um mundo de mão dupla com uma lei sorteada (não só as 16 da página). Ele acha a lei e monta a fila sozinho. Só então mede o **peso** de cada foto: quantos pedaços diferentes são precisos para montá-la, com os repetidos contados uma vez (a mesma conta da pergunta 2). O momento simples é o ponto mais leve da fila (média de 3 fotos). Há duas setas quando esse ponto fica a mais de 3 fotos das pontas e o peso cresce para os dois lados (correlação > 0,8 em cada um).
+
+| mundo | o que é | previsão | critério (40 mundos de cada) |
+|---|---|---|---|
+| quase vazio | num momento, só um remendo de 6×6 aceso | duas setas | ≥ 80% |
+| cheio e arrumado | num momento, o mesmo ladrilho de 8×8 repetido, com um remendo de 6×6 fora do padrão | duas setas | ≥ 80% |
+| controle | nunca foi simples: sopa em todas as fotos | nenhuma seta | ≤ 10% |
+
+**A conferência que pode derrubar a ideia.** Contar células acesas também cresce no mundo quase vazio. Se fosse só isso, a seta seria a da quantidade, e não a da arrumação. Por isso existe o mundo cheio e arrumado. Critério: ali, contar células acesas acha duas setas em ≤ 10%, enquanto o peso acha em ≥ 80%.
+
+**Se falhar:** a foto sozinha não guarda a direção, e essa é a resposta.
+
+**Quanto o critério erra.** No ensaio, o mundo quase vazio deu 85 a 90%. Os que faltam são, quase todos, leis em que o remendo não se espalha: ali o mundo não se desarruma para lado nenhum. Com 40 mundos, isso reprova por azar cerca de 1 rodada em 12.
+
+**O que a página mostra além do critério, sem peso de teste:** a conta com fotos soltas. Dadas duas fotos do mesmo lado do momento simples, sem lei e sem fila, a mais pesada é a mais distante dele? Acaso puro dá 50%.
+
+**Emenda, no mesmo dia, antes de ir para o celular: 80 mundos de cada, em vez de 40.** Na primeira rodada depois de escrever o critério, o mundo quase vazio deu 31 de 40 e reprovou por um. Em 30 rodadas de 40 mundos, passaram 27, como previsto acima. A linha dos 80% não muda. Com 80 mundos, passaram 56 de 60 rodadas: ainda reprova por azar cerca de 1 vez em 15, sempre no mundo quase vazio.
+
+**Na bancada, somando essas 60 rodadas (4.800 mundos de cada):** duas setas pelo peso em 85,0% dos quase vazios, 99,2% dos cheios e arrumados e nenhum dos 4.800 de controle. Contando células acesas, no mundo cheio e arrumado: 3 em 4.800.
+
+## 2026-12-23: consertos da Platônia (página do NUNC-R9)
+
+- **Pergunta 2, emenda.** Cada lei passa a ser medida em 3 partidas em vez de 1. "Pula" agora exige as três; se só algumas pularem, aparece "às vezes". Motivo: a B37/S23 passou do teto de dentro do hub em 1 de 12 sorteios, então uma partida só podia trocar a resposta. O critério por lei é o mesmo.
+- **Previsão, emenda.** Um rival novo: o ciclo do dia (o valor de agora mais a mudança média que costuma acontecer a esta hora). Medido antes, em 2025, no aeroporto de Congonhas: a 6 h, erro de 3,10 °C repetindo o último valor, 2,20 com os análogos e 1,51 com o ciclo do dia. O ganho dos análogos em temperatura é, em boa parte, o ciclo do dia. A página passa a dizer isso.
+- **Caça.** Critério: em 1.000 sopas novas, nenhuma nave e nenhum que pisca some da coleção; objetos lado a lado contam separados; pontos soltos não contam.

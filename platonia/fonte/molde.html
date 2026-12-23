@@ -24,11 +24,12 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;mar
 h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(26px,4.4vw,36px)}h3{font-size:20px;margin-top:1.2em}
 p{margin:.4em 0 .8em;max-width:68ch}
 a{color:var(--azul)}
-header{background:var(--noite);color:#ecebf2;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+header{background:var(--noite);color:#ecebf2;padding:14px max(4vw,16px) 0}
+#modoLeve{color:#a3a1b3;font-size:14px;flex-basis:100%}#modoLeve p{margin:6px 0;color:#cfcde0;max-width:70ch}
 header .t{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:clamp(28px,5vw,40px)}
 header .sub{color:#a3a1b3;font-size:14px}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--noite);padding:8px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
 nav a{flex:none;color:#cfcde0;text-decoration:none;padding:10px 12px;border-bottom:3px solid transparent;font-size:15px}
 nav a[aria-current=page]{color:#fff;border-color:var(--fogo)}
 .aba{display:none}.aba.ativa{display:block}
@@ -54,6 +55,7 @@ input[type=range]{width:min(100%,420px);min-height:44px;accent-color:var(--fogo)
 textarea{width:100%;min-height:110px}
 .nota{color:var(--mid);font-size:14px}
 .num{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,4vw,40px);line-height:1}
+.cartao h3,.cartao p,.cartao code{overflow-wrap:anywhere}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .cartao{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .cartao h3{margin:0 0 4px;font-size:19px}
@@ -79,6 +81,7 @@ code{overflow-wrap:anywhere}
 .duas{display:flex;gap:12px;flex-wrap:wrap}.duas figure{margin:0}.duas canvas{width:160px;height:160px;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
 figcaption{font-size:13px;color:var(--mid)}
 svg text{fill:var(--mid);font-size:12px}
+.fila6{display:flex;gap:6px;margin:6px 0 4px}.fila6 figure{margin:0;flex:1 1 0;min-width:0;text-align:center}.fila6 canvas{width:100%;max-width:72px;aspect-ratio:1;image-rendering:pixelated;background:#000;border-radius:3px}
 .obj{width:96px;height:96px;image-rendering:pixelated;background:#000;border-radius:4px;float:right;margin:0 0 6px 8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mid)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -88,11 +91,11 @@ svg text{fill:var(--mid);font-size:12px}
 <body>
 <header>
   <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span>
-    <p id="modoLeve" class="nota" hidden>Dentro dos Pytronicos: modo leve. A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair. Esta janela pesa uns 20 MB, e as tarefas pesadas (como subir a escada) chegam a uns 80 MB enquanto rodam. Com a simulação cheia isso pode derrubar a página: prefira rodá-las logo ao abrir o hub, com poucas criaturas.</p></div>
+    <details id="modoLeve" hidden><summary>Modo leve, dentro dos Pytronicos</summary><p>A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair. Esta janela pesa uns 20 MB, e as tarefas pesadas (como subir a escada) chegam a uns 80 MB enquanto rodam. Com a simulação cheia isso pode derrubar a página: prefira rodá-las logo ao abrir o hub, com poucas criaturas.</p></details></div>
+</header>
   <nav aria-label="Partes">
     <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#perguntas">Perguntas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
   </nav>
-</header>
 
 <main>
 <!-- ======================================================= UNIVERSO -->
@@ -146,16 +149,16 @@ svg text{fill:var(--mid);font-size:12px}
 <!-- ======================================================= PERGUNTAS -->
 <section id="perguntas" class="aba">
   <div class="band"><div class="wrap">
-    <h2>As cinco perguntas</h2>
+    <h2>As seis perguntas</h2>
     <p>Cada pergunta tem a previsão escrita antes (na página e em <a href="https://github.com/TalShiYar/koinonia/blob/main/platonia/PREREGISTRO.md">PREREGISTRO.md</a>) e um controle que tem de dar "nada".</p>
 
     <h3>1. Dá para perceber o tempo de dentro?</h3>
-    <div class="previsto">Previsto: no mundo com ordem, os Nuncs acham a lei, enfileiram as fotos na ordem certa (concordância τ = +1) e notam a seta (a lei não vale lida ao contrário). Na mão dupla, acham a ordem mas não a seta: o sentido da fila sai cara ou coroa (τ = +1 ou −1, perto de meio a meio). No controle, nenhuma lei é provada.</div>
+    <div class="previsto">Previsto: no mundo com ordem, os Nuncs acham a lei, enfileiram as fotos na ordem certa (concordância τ = +1) e notam a seta (a lei não vale lida ao contrário). Na mão dupla, acham a ordem mas não a seta: o sentido da fila sai cara ou coroa (τ = +1 ou −1, perto de meio a meio); a pergunta 6 vai atrás dela. No controle, nenhuma lei é provada.</div>
     <div class="ctl"><button id="p1Rodar" class="forte">Rodar com 12 lugares por mundo</button></div>
     <div id="p1Res"></div>
 
     <h3>2. Dá para pular o meio?</h3>
-    <div class="previsto">Previsto: em leis que assentam (Life, HighLife, Dia e Noite…), o salto chega a 2^40 gerações com poucos pedaços de espaço-tempo. Em leis caóticas (Seeds, B2/S), a memória estoura cedo: o mundo não se repete e pular custa o mesmo que andar.</div>
+    <div class="previsto">Previsto: em leis que assentam (Life, HighLife, Dia e Noite…), o salto chega a 2^40 gerações com poucos pedaços de espaço-tempo. Em leis caóticas (Seeds, B2/S), a memória estoura cedo: o mundo não se repete e pular custa o mesmo que andar. Cada lei é medida em 3 partidas, porque uma só pode enganar.</div>
     <div class="ctl"><button id="p2Rodar" class="forte">Medir as 16 leis neste aparelho</button></div>
     <div id="p2Res"></div>
 
@@ -174,6 +177,12 @@ svg text{fill:var(--mid);font-size:12px}
     <div id="p5Escada"></div>
     <div id="p5Res"></div>
     <details><summary>E o que está ainda mais longe?</summary><p>Dizer o que causa o quê no clima inteiro ou na economia inteira fica fora da escada, porque não há gabarito para conferir. Com muitas causas ao mesmo tempo, algumas escondidas, olhar não basta: é preciso mexer numa coisa e ver a outra responder. Dentro dos Pytronicos isso é possível, e é o que o teste do N.U.N.C. faz ao dar o sentido a metade das criaturas, por sorteio.</p></details>
+
+    <h3>6. De onde vem a seta do tempo?</h3>
+    <p>Na mão dupla, a lei vale igual para a frente e para trás, e o Nunc monta a fila sem saber para que lado ela corre. Será que as fotos guardam a direção que a lei não tem? A ideia vem de <a href="https://arxiv.org/abs/1409.0917">Barbour, Koslowski e Mercati (2014)</a>: se em algum ponto o mundo esteve arrumado, ele se desarruma para os dois lados. O Nunc recebe 30 fotos embaralhadas, monta a fila sozinho e só então pesa cada foto: quantos pedaços diferentes são precisos para montá-la.</p>
+    <div class="previsto">Previsto: nos mundos que passam por um momento simples, o peso cresce para os dois lados dele, duas setas saindo do mesmo ponto, em pelo menos 80% dos mundos. No controle, em no máximo 10%. E contar células acesas não basta: no mundo cheio e arrumado, acha duas setas em no máximo 10%.</div>
+    <div class="ctl"><button id="p6Rodar" class="forte">Rodar 80 mundos de cada</button></div>
+    <div id="p6Res"></div>
   </div></div>
 </section>
 
@@ -181,10 +190,11 @@ svg text{fill:var(--mid);font-size:12px}
 <section id="caca" class="aba">
   <div class="band"><div class="wrap">
     <h2>Caça ao que ninguém viu</h2>
-    <p>Dez Nuncs exploradores carregam, cada um, uma lei. Eles jogam sopas de células, esperam assentar, recortam o que sobrou e conferem, peça por peça, se ela volta a si mesma: parada, piscando ou andando (nave). Cada objeto ganha o nome canônico do <a href="https://catagolue.hatsya.com/">Catagolue</a>, o arquivo mundial desses objetos: o link mostra se alguém já o registrou. A cada 40 sopas, o explorador que menos acha dá lugar a um filho do melhor, com a lei levemente mudada.</p>
-    <p class="nota">Não há garantia de novidade. Há garantia de que o objeto existe: o RLE abre no Golly ou no LifeViewer e refaz o objeto.</p>
-    <div class="ctl"><button id="cacaRodar" class="forte">Começar a caça</button><span id="cacaInfo" class="nota"></span></div>
-    <div class="grade"><div><h3>Achados</h3><div id="cacaLista" class="cartoes"></div></div><div><h3>Exploradores</h3><div id="cacaExpl"></div></div></div>
+    <p>Dez Nuncs exploradores carregam, cada um, uma lei. Eles jogam sopas de células, esperam assentar, recortam o que sobrou e conferem, peça por peça, se ela volta a si mesma: parada, piscando ou andando (nave). Cada objeto ganha o nome canônico do <a href="https://catagolue.hatsya.com/">Catagolue</a>, o arquivo mundial desses objetos: o link mostra se alguém já o registrou. A cada 40 sopas, o explorador que menos acha dá lugar a um filho do melhor, com a lei levemente mudada. As leis evoluídas ficam guardadas: na próxima vez, a caça continua delas.</p>
+    <p class="nota">Não há garantia de novidade. Há garantia de que o objeto existe: o RLE abre no Golly ou no LifeViewer e refaz o objeto. Dois objetos vizinhos que não se influenciam contam como dois, e pontos soltos não contam. A coleção guarda até 300: quando enche, saem os parados mais velhos, nunca uma nave.</p>
+    <div class="ctl"><button id="cacaRodar" class="forte">Começar a caça</button><span id="cacaInfo" class="nota"></span><button id="cacaTirar" hidden>Tirar as misturas</button></div>
+    <p id="cacaAviso" class="ruim" role="status"></p><p id="cacaLimpa" class="nota"></p>
+    <div class="grade"><div><h3>Achados</h3><div id="cacaLista" class="cartoes"></div></div><div><h3>Exploradores</h3><div id="cacaExpl"></div><div class="ctl"><button id="cacaLeis">Recomeçar com as 10 leis de partida</button></div></div></div>
   </div></div>
 </section>
 
@@ -214,13 +224,13 @@ svg text{fill:var(--mid);font-size:12px}
 <section id="previsao" class="aba">
   <div class="band"><div class="wrap">
     <h2>Prever um sistema real</h2>
-    <p>O método dos análogos (Lorenz, 1969) é a ideia atemporal aplicada a dados: para saber o que vem depois de agora, ache no passado os trechos mais parecidos com o trecho atual e veja o que veio depois deles. Importa a relação "trecho → continuação", não a data. Ele é comparado no mesmo pedaço final da série, sempre só com o que se sabia até cada instante, contra três rivais: a persistência (amanhã igual a hoje), os análogos encadeados um passo de cada vez e os análogos num passado embaralhado (o controle).</p>
+    <p>O método dos análogos (Lorenz, 1969) é a ideia atemporal aplicada a dados: para saber o que vem depois de agora, ache no passado os trechos mais parecidos com o trecho atual e veja o que veio depois deles. Importa a relação "trecho → continuação", não a data. Ele é comparado no mesmo pedaço final da série, sempre só com o que se sabia até cada instante, contra os rivais: a persistência (amanhã igual a hoje), os análogos encadeados um passo de cada vez e os análogos num passado embaralhado (o controle). Se a série tem um ciclo, como o dia na temperatura, entra mais um rival: o valor de agora mais a mudança que costuma acontecer a esta hora.</p>
     <div class="ctl">
       <label for="pvFonte">Série</label>
       <select id="pvFonte"><option value="lorenz">Lorenz (sintética, caótica)</option><option value="passeio">passeio aleatório (sintética, sem padrão)</option><option value="colar">colar números ou CSV</option><option value="binance">preço na Binance</option><option value="openmeteo">temperatura (Open-Meteo)</option></select>
     </div>
     <div id="pvOpc"></div>
-    <div class="ctl"><label for="pvH">Prever a</label><input id="pvH" type="number" min="1" max="48" value="1"><span>passos</span><label for="pvM">trecho</label><input id="pvM" type="number" min="2" max="48" value="8"><label for="pvK">vizinhos</label><input id="pvK" type="number" min="1" max="40" value="8"><button id="pvRodar" class="forte">Prever</button></div>
+    <div class="ctl"><label for="pvH">Prever a</label><input id="pvH" type="number" min="1" max="48" value="1"><span>passos</span><label for="pvM">trecho</label><input id="pvM" type="number" min="2" max="48" value="8"><label for="pvK">vizinhos</label><input id="pvK" type="number" min="1" max="40" value="8"><label for="pvC">ciclo (0 = nenhum)</label><input id="pvC" type="number" min="0" max="400" value="0"><button id="pvRodar" class="forte">Prever</button></div>
     <div id="pvRes"></div>
     <div id="pvGrafCx" class="grafcx"><svg id="pvGraf" width="100%" height="250" role="img" aria-label="Série real e previsão dos análogos no trecho de teste"></svg><div id="pvDica" class="dica" role="status"></div></div><div id="pvTabela"></div>
   </div></div>
