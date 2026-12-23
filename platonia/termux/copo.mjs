@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-//  C.O.P.O. 2.0.0 (2026-12-22) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
+//  C.O.P.O. 2.1.0 (2026-12-23) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
 //
 //  Por que por fora: quando a página cai, ela morre junto com qualquer medidor que esteja dentro dela, e o navegador não conta
 //  à página quanto o processo pesa. O Termux é outro processo: vê o peso, vê a memória livre do celular e sobrevive à queda.
@@ -10,6 +10,8 @@
 //                               `laudo 60` muda o minuto em que ele para sozinho se a página não cair (o normal é 45)
 //    node ~/copo.mjs            só olha: mostra as últimas quedas segundo o Android e mede todas as sessões até Ctrl+C
 //    node ~/copo.mjs mortes     só o laudo do Android sobre as quedas que já aconteceram
+//    node ~/copo.mjs celular    o que mudou no CELULAR desde a última sessão longa (21/12 11:43): navegador interno, apps, memória, disco.
+//                               Só lê, leva menos de um minuto e não precisa do hub aberto
 //    node ~/copo.mjs resumo     a tabela das sessões já medidas
 //
 //  O modo comum só lê: 6 números a cada 20 s, e deixa em window.__copo o peso medido (o painel do N.U.N.C. mostra).
@@ -20,7 +22,7 @@
 // ============================================================================
 import { execFile, spawn } from 'node:child_process'; import http from 'node:http'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import crypto from 'node:crypto';
 
-const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.0.0';
+const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.1.0';
 const CADA = +(process.env.COPO_CADA || 20) * 1000, BASE_MIN = +(process.env.COPO_BASE || 4), PORTA = +(process.env.COPO_PORTA || 9222), ALVO = new RegExp(process.env.COPO_ALVO || 'pytronicos', 'i');
 const espera = ms => new Promise(r => setTimeout(r, ms)), n1 = x => x == null || !Number.isFinite(x) ? '—' : x.toFixed(1).replace('.', ','), n0 = x => x == null || !Number.isFinite(x) ? '—' : String(Math.round(x));
 const hora = q => new Date(q).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), dia = q => new Date(q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + hora(q);
@@ -422,10 +424,56 @@ async function entregar(D) {
     console.log(ok === 2 ? `\x07\nGuardei dois arquivos na pasta Download: ${base}.txt e ${base}.json\nMande os dois na conversa.` : `\x07\nO laudo está em ~/${base}.txt (não consegui copiar para a pasta Download). Mande fotos desta tela.`);
 }
 
+// ---------------------------------------------------------------- celular: o que mudou no aparelho, sem precisar do hub (só lê)
+const BOA = new Date(2026, 11, 21, 11, 43).getTime(), RUIM = new Date(2026, 11, 22, 1, 28).getTime();   // fim da última sessão longa (50 min) e começo da primeira curta (11 min), hora do aparelho
+const lerRss = t => { const m = /^([\d.]+)\s*([KMG])?B?$/i.exec(t || ''); if (!m) return null; const v = +m[1] * ({ K: 1 / 1024, M: 1, G: 1024 }[(m[2] || 'K').toUpperCase()]); return v > 0 ? v : null; };
+function lerPacotes(txt) {   // o 1º bloco de cada app é o que está em uso; os "Hidden system packages" vêm depois e são a versão de fábrica
+    const o = new Map(); let a = null;
+    for (const l of txt.split('\n')) {
+        let m = /^\s*Package \[([^\]]+)\]/.exec(l); if (m) { a = o.has(m[1]) ? null : { nome: m[1], versao: null, q: null }; if (a) o.set(m[1], a); continue; }
+        if (!a) continue; if ((m = /versionName=(\S+)/.exec(l)) && !a.versao) a.versao = m[1];
+        if ((m = /lastUpdateTime=(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)/.exec(l)) && !a.q) a.q = Date.parse(m[1].replace(' ', 'T'));
+    }
+    return [...o.values()];
+}
+function lerDisco(txt, app) {   // dumpsys diskstats: listas paralelas; o Android refaz a conta mais ou menos uma vez por dia
+    const l = n => { const m = new RegExp(n + ':\\s*(\\[.*\\])').exec(txt); try { return m ? JSON.parse(m[1]) : []; } catch (_) { return []; } }, N = l('Package Names'), i = N.indexOf(app);
+    return i < 0 ? null : { app: l('App Sizes')[i] / 1048576, dados: l('App Data Sizes')[i] / 1048576, cache: l('Cache Sizes')[i] / 1048576 };
+}
+async function celular() {
+    const C = { quando: Date.now(), cru: {} }, T = [], poe = t => { T.push(t); }, pega = async (k, c, ms = 30000) => { const r = await sh(c, ms); C.cru[k] = r.txt.slice(0, 400000) + (r.erro ? '\n[erro] ' + r.erro.slice(0, 300) : ''); return r.txt; };
+    console.log('\nolhando o celular… (menos de um minuto)');
+    const M = lerMortes(await pega('mortes', 'dumpsys activity exit-info')), wv = await pega('webview', 'dumpsys webviewupdate'), pk = await pega('pacotes', "dumpsys package packages | grep -E '^ *Package \\[|versionName=|lastUpdateTime='", 90000);
+    const mem = await pega('memoria', 'cat /proc/meminfo; echo "##"; ps -A -o PID,RSS,NAME'), up = await pega('ligado', 'cat /proc/uptime'), df = await pega('disco', 'df -k /data'), ds = await pega('apps', 'dumpsys diskstats', 60000);
+    const lg = await pega('registro', "logcat -d -b all -t 20000 | grep -iE 'lowmemorykiller|lmkd|am_kill|am_low_memory' | tail -120", 40000);
+    // 1. as quedas
+    const Q = M.filter(ehPagina).slice(-12), pesa = m => lerRss(m.rss) ?? lerRss(m.pss), app = Q.length ? Q[Q.length - 1].dono : (M.find(m => /spck/i.test(m.nome + m.dono)) || {}).dono;
+    poe('1. QUEDAS DA PÁGINA QUE O ANDROID GUARDOU'); if (!Q.length) poe(M.length ? `   nenhuma de página (guardou ${M.length} de outros programas)` : '   o Android não entregou a lista');
+    for (const m of Q) poe(`   ${dia(m.q)} · ${m.hoje.replace(/: em celular simples.*/, '')}${pesa(m) ? ` · pesava ${n0(pesa(m))} MB` : ' · peso não anotado'}`);
+    { const a = Q.filter(m => m.q <= BOA + 6e5 && pesa(m)).map(pesa), b = Q.filter(m => m.q >= RUIM && pesa(m)).map(pesa); if (a.length && b.length) poe(`   → antes de 21/12 11:43 ela morria com ${n0(media(a))} MB; depois, com ${n0(media(b))} MB`); }
+    { const u = Q[Q.length - 1], L = lg.split('\n').filter(l => l.trim()), d = u ? L.filter(l => new RegExp(`\\b${u.pid}\\b`).test(l)).slice(-2) : []; for (const l of d) poe('   registro: ' + l.trim().slice(0, 300)); C.mortesPorMemoria = L.filter(l => /lowmemorykiller.*\bkill/i.test(l)).length; if (C.mortesPorMemoria) poe(`   no registro recente, o Android matou ${C.mortesPorMemoria} programa(s) por falta de memória`); }
+    // 2 e 3. o navegador interno e os apps
+    const P = lerPacotes(pk), w = /Current WebView package[^:]*:\s*\(([^,\s]+),\s*([^)\s]+)\)/.exec(wv), pw = w && P.find(x => x.nome === w[1]), marca = q => q == null ? '' : q > BOA && q < RUIM ? '  ◀ BEM ENTRE a última boa e a primeira ruim' : q >= RUIM ? '  (depois da primeira ruim)' : '  (antes: não explica)';
+    poe('\n2. O NAVEGADOR INTERNO (é ele que roda o hub)'); poe(w ? `   ${w[1]} ${w[2]} · atualizado em ${pw?.q ? dia(pw.q) : 'data não lida'}${marca(pw?.q)}` : '   não consegui ler a versão');
+    const N = P.filter(x => x.q > BOA - 864e5 && x.nome !== w?.[1]).sort((a, b) => a.q - b.q); poe(`\n3. APPS ATUALIZADOS DESDE 20/12 11:43: ${P.length ? N.length : 'não consegui ler'}`); for (const x of N.slice(0, 14)) poe(`   ${dia(x.q)} · ${x.nome}${x.q > BOA && x.q < RUIM ? '  ◀' : ''}`); if (N.length > 14) poe(`   e mais ${N.length - 14} (no arquivo)`);
+    C.apps = P.filter(x => x.q > BOA - 7 * 864e5); C.webview = w ? { nome: w[1], versao: w[2], q: pw?.q ?? null } : null;
+    // 4 e 5. memória, tempo ligado e disco
+    const [a, b = ''] = mem.split('##'), l = lerLivre(a), st = +((/SwapTotal:\s+(\d+)/.exec(a) || [])[1] / 1024), h = parseFloat(up) / 3600, ps = lerPs(b);
+    poe('\n4. MEMÓRIA AGORA'); poe(`   livre ${n0(l.livre)} de ${n0(l.total)} MB · troca livre ${n0(l.swapLivre)} de ${n0(st)} MB`); if (h > 0) poe(`   ligado sem reiniciar há ${h >= 48 ? n1(h / 24) + ' dias' : n1(h) + ' h'}`);
+    if (ps.length) poe('   quem mais ocupa (MB): ' + ps.slice(0, 7).map(x => `${x.nome.split(':')[0].split('.').slice(-2).join('.').slice(0, 24)} ${n0(x.mb)}`).join(' · '));
+    const f = df.trim().split('\n').pop().trim().split(/\s+/), d = app && lerDisco(ds, app); poe('\n5. DISCO'); poe(+f[3] > 0 ? `   livres ${n1(+f[3] / 1048576)} GB (${f[4]} usado)` : '   não consegui ler o disco'); if (d) poe(`   ${app}: dados ${n0(d.dados)} MB · cache ${n0(d.cache)} MB (conta que o Android refaz uma vez por dia)`);
+    const X = [`C.O.P.O. ${VERSAO} · o celular · ${dia(C.quando)}`, '', ...T].join('\n'); console.log('\n' + X); try { fs.appendFileSync(DIARIO, X + '\n'); } catch (_) {}
+    delete C.cru.pacotes; delete C.cru.apps; C.cru.memoria = a; C.ps = ps.slice(0, 40).map(x => ({ n: x.nome, mb: r1(x.mb) }));
+    const z = n => String(n).padStart(2, '0'), D = new Date(C.quando), nome = `copo_celular_${z(D.getMonth() + 1)}${z(D.getDate())}-${z(D.getHours())}${z(D.getMinutes())}.txt`, arq = CASA + '/' + nome;
+    fs.writeFileSync(arq, X + '\n\n===== para o Claude =====\n' + JSON.stringify(C, null, 1) + '\n'); let ok = via === 'adb' && (await roda('adb', ['-s', serie, 'push', arq, '/sdcard/Download/' + nome], 60000)).ok; if (!ok) for (const y of ['/sdcard/Download/', CASA + '/storage/downloads/']) try { fs.copyFileSync(arq, y + nome); ok = true; break; } catch (_) {}
+    console.log(ok ? `\nGuardei ${nome} na pasta Download. Mande na conversa, ou fotos desta tela.` : `\nNão consegui copiar para a pasta Download (está em ~/${nome}). Mande fotos desta tela.`);
+}
+
 // ---------------------------------------------------------------- começo
 if (MODO === 'resumo') { resumo(); process.exit(0); }
 if (MODO === 'reler') { const a = process.argv[3] || fs.readdirSync(CASA).filter(x => /^copo_laudo_.*\.json$/.test(x)).map(x => CASA + '/' + x).sort((x, y) => fs.statSync(x).mtimeMs - fs.statSync(y).mtimeMs).pop(); if (!a) console.log('nenhum laudo guardado ainda'); else console.log(laudoTexto(JSON.parse(fs.readFileSync(a, 'utf8'))).L.join('\n')); process.exit(0); }
 if (!await ligar()) { console.log('O adb não está ligado. Rode antes:  source ~/conectar.sh\nSe ele não achar a porta sozinho:  source ~/conectar.sh PORTA   (a porta fica em Configurações → Opções do desenvolvedor → Depuração por Wi-Fi)'); process.exit(1); }
+if (MODO === 'celular') { await celular(); process.exit(0); }
 diz(`C.O.P.O. ${VERSAO} · ${dia(Date.now())} · ligado pelo ${via}`); await mostrarMortes(); if (MODO === 'mortes') process.exit(0);
 if (via !== 'adb') { console.log('\nPara medir ao vivo é preciso o adb (o rish só serve para o laudo). Rode:  source ~/conectar.sh'); process.exit(1); }
 if (MODO === 'laudo') {
