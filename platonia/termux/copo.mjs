@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-//  C.O.P.O. 2.3.0 (2026-12-23) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
+//  C.O.P.O. 2.3.1 (2026-12-23) — mede o hub POR FORA, do Termux do próprio celular. Um arquivo, sem instalar nada.
 //
 //  Por que por fora: quando a página cai, ela morre junto com qualquer medidor que esteja dentro dela, e o navegador não conta
 //  à página quanto o processo pesa. O Termux é outro processo: vê o peso, vê a memória livre do celular e sobrevive à queda.
@@ -12,6 +12,7 @@
 //    node ~/copo.mjs mortes     só o laudo do Android sobre as quedas que já aconteceram
 //    node ~/copo.mjs vigia      deixa um vigia rodando DENTRO do Android (não no Termux): pode fechar o Termux, ele continua. Grava em Download
 //                               o peso da página e a memória livre a cada 5 s, quem o Android matou, e para sozinho em 3 h ou 4 quedas. Só lê
+//                               Fechar o app não conta como queda (2.3.1)
 //    node ~/copo.mjs porque     a página abortou sozinha (não foi o Android que matou)? Copia para Download o laudo do aborto que o Android
 //                               guardou. Rode ANTES de reiniciar o celular: o registro se perde no reinício. Só lê, menos de um minuto
 //    node ~/copo.mjs celular    o que mudou no CELULAR desde a última sessão longa (21/12 11:43): navegador interno, apps, memória, disco.
@@ -26,7 +27,7 @@
 // ============================================================================
 import { execFile, spawn } from 'node:child_process'; import http from 'node:http'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import crypto from 'node:crypto';
 
-const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.3.0';
+const CASA = process.env.COPO_CASA || os.homedir(), DADOS = CASA + '/copo.jsonl', DIARIO = CASA + '/copo.log', MODO = process.argv[2] || 'medir', VERSAO = '2.3.1';
 const CADA = +(process.env.COPO_CADA || 20) * 1000, BASE_MIN = +(process.env.COPO_BASE || 4), PORTA = +(process.env.COPO_PORTA || 9222), ALVO = new RegExp(process.env.COPO_ALVO || 'pytronicos', 'i');
 const espera = ms => new Promise(r => setTimeout(r, ms)), n1 = x => x == null || !Number.isFinite(x) ? '—' : x.toFixed(1).replace('.', ','), n0 = x => x == null || !Number.isFinite(x) ? '—' : String(Math.round(x));
 const hora = q => new Date(q).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), dia = q => new Date(q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + hora(q);
@@ -475,7 +476,7 @@ async function celular() {
 
 // ---------------------------------------------------------------- vigia: mede de dentro do shell do Android. O Termux é um app como os outros: quando falta memória, o Android o mata junto
 const VIGIA = String.raw`#!/system/bin/sh
-# C.O.P.O. vigia. Só lê; grava em $1. Para sozinho: 3 h, 4 quedas, ou se existir $B/copo_para
+# C.O.P.O. vigia. Só lê; grava em $1. Para sozinho: 3 h, 4 quedas (fechar o app não conta), ou se existir $B/copo_para
 F="$1"; B="$2"; PASSO="$3"; [ -z "$PASSO" ] && PASSO=5
 echo $$ > "$B/copo_vigia.pid"
 quem() { ps -A -o RSS,NAME | sort -rn | head -14; }
@@ -483,14 +484,17 @@ mem() { MA=0; SF=0; while read -r k v _; do case "$k" in MemAvailable:) MA=$v;; 
 acha() { P=""; ps -A -o RSS,PID,NAME | grep 'webview:sandboxed' | sort -rn | head -1 > "$B/copo_ps"; read -r r P _ < "$B/copo_ps"; }
 porque() { echo "== laudo do aborto"; logcat -d -b crash -v time | tail -160; echo "== avisos do navegador"; logcat -d -b main,system -v time -t 6000 | grep -iE 'chromium|cr_|Fatal signal|out of memory|TRAP_|aw_browser|render process|Last few GCs|Mark-Compact|crashpad|crash_dump|tombstoned|partition_alloc|mmap failed' | tail -60; }
 mortos() { logcat -d -b all -v time -t 6000 | grep -iE 'lowmemorykiller|lmkd|am_kill|am_low_memory' | tail -"$1"; }
-{ echo "COPO-VIGIA 2"; date '+%Y-%m-%d %H:%M:%S %z'; echo "adj $(cat /proc/self/oom_score_adj)"; echo "== ligado"; uptime; cat /proc/uptime; echo "== boot"; getprop ro.boot.bootreason; getprop ro.build.version.security_patch; echo "== navegador"; dumpsys webviewupdate; echo "== disco"; df -k /data; echo "== memoria"; cat /proc/meminfo; echo "== programas"; quem; echo "== lmk"; getprop | grep -iE 'lmk|low_ram'; } >> "$F" 2>&1
+{ echo "COPO-VIGIA 3"; date '+%Y-%m-%d %H:%M:%S %z'; echo "adj $(cat /proc/self/oom_score_adj)"; echo "== ligado"; uptime; cat /proc/uptime; echo "== boot"; getprop ro.boot.bootreason; getprop ro.build.version.security_patch; echo "== navegador"; dumpsys webviewupdate; echo "== disco"; df -k /data; echo "== memoria"; cat /proc/meminfo; echo "== programas"; quem; echo "== lmk"; getprop | grep -iE 'lmk|low_ram'; } >> "$F" 2>&1
+# a página saiu porque alguém fechou o app? O Android anota o motivo: "remove task" (tirou da lista de recentes) ou "stop ..." (forçou parar)
+fechou() { logcat -d -b events -v time -t 4000 | grep -E "am_kill.*\[[0-9]+,$1,.*,(remove task|stop [^]]*)\]" | tail -1; }
 { echo "== pacotes"; dumpsys package packages | grep -E '^ *Package \[|versionName=|lastUpdateTime='; echo "== fim do cabecalho"; } >> "$F" 2>&1
-P=""; N=0; Q=0; MX=0; V=0; VP=0; TH=0; T0=$(date +%s)
+P=""; N=0; Q=0; K=0; MX=0; V=0; VP=0; TH=0; T0=$(date +%s)
 while [ ! -e "$B/copo_para" ]; do
   T=$(date +%s); [ $((T - T0)) -gt 10800 ] && break
   if [ -n "$P" ] && [ ! -d "/proc/$P" ]; then
     echo "X $T $P $MX" >> "$F"; if [ $MX -lt 150000 ]; then P=""; continue; fi   # página pequena de outro app: não é o hub
-    Q=$((Q + 1)); sleep 2
+    sleep 2; M=$(fechou "$P"); if [ -n "$M" ]; then K=$((K + 1)); echo "C $T $P $MX $M" >> "$F"; P=""; continue; fi   # foi fechada, não caiu
+    Q=$((Q + 1))
     { echo "== quem ficou"; quem; echo "== ultimo tamanho: virtual $V KB, pico virtual $VP KB, linhas $TH"; porque; echo "== registro"; mortos 80; echo "== saidas"; dumpsys activity exit-info io.spck | head -120; echo "== fim da queda"; } >> "$F" 2>&1
     P=""; cmd notification post -t 'C.O.P.O.' copo 'A pagina caiu. O arquivo copo_vigia esta na pasta Download.' > /dev/null 2>&1; [ $Q -ge 4 ] && break
   fi
@@ -501,7 +505,7 @@ while [ ! -e "$B/copo_para" ]; do
   [ $((N % 24)) -eq 0 ] && { echo "R $T"; mortos 25; } >> "$F" 2>&1
   sleep "$PASSO"
 done
-echo "FIM $(date +%s) quedas $Q" >> "$F"; rm -f "$B/copo_vigia.pid" "$B/copo_ps"
+echo "FIM $(date +%s) quedas $Q fechadas $K" >> "$F"; rm -f "$B/copo_vigia.pid" "$B/copo_ps"
 `;
 async function vigia() {
     const B = process.env.COPO_TMP || '/data/local/tmp', DL = process.env.COPO_DL || '/sdcard/Download', PASSO = process.env.COPO_PASSO || '5', aqui = CASA + '/copo_vigia.sh', prova = CASA + '/copo_vigia_prova.txt', D = new Date(), z = n => String(n).padStart(2, '0'), nome = `copo_vigia_${z(D.getMonth() + 1)}${z(D.getDate())}-${z(D.getHours())}${z(D.getMinutes())}.txt`;
