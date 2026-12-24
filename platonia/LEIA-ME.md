@@ -8,7 +8,7 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 
 - **No celular ou PC:** `platonia/index.html` é um arquivo só, sem dependências. Abre direto do disco, e pelo GitHub Pages quando o ramo estiver no `main`.
 - **Montar de novo** depois de mexer em `fonte/`: `node platonia/construir.mjs`.
-- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca`, `colecao`, `seta`, `capacidades` ou `resto`.
+- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca`, `colecao` ou `resto`. O N.U.N.C. tem os dele: `node platonia/testes/nunc.mjs`.
 
 ## O que tem na página
 
@@ -16,7 +16,7 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 |---|---|
 | Universo | o bloco inteiro do espaço-tempo em 3D (arraste para girar). "Agora" só escolhe uma camada. O salto leva o universo 2^k gerações à frente sem calcular o meio. |
 | Nuncs | a colônia: metade pensa em sequência e metade em relações. Leis provadas, relógios inventados, filhos mutantes. "Ler o futuro" usa a lei descoberta para prever 2^30 passos e confere com o real. |
-| Perguntas | 1, 2, 4, 5 (até onde vai o jeito Nunc de pensar, com [dados reais](dados/LEIA-ME.md)) e 6 (de onde vem a seta do tempo), com o veredito contra o [pré-registro](PREREGISTRO.md). A 3 roda nos Pytronicos. |
+| Respostas | o que cada uma das seis perguntas respondeu, em que virou, e a próxima pergunta. Os experimentos saíram da página em 23/12/2026; previsões, controles e números continuam no [pré-registro](PREREGISTRO.md), e o código está no git (commit 489517e). |
 | Caça | Nuncs exploradores jogam sopas em leis vizinhas de Life e catalogam naves, piscas e parados, com nome canônico (apgcode), RLE e link "alguém já viu?" para o Catagolue. |
 | Vira-Tempo | o laço do Harry com 181.429 (histórias que se fecham), o rho de Pollard, SAT (só o que mudou × recontar tudo; aceita DIMACS colado) e coloração de mapas com três cores. |
 | Previsão | análogos × persistência × passado embaralhado: Lorenz, passeio aleatório, números colados, Binance, Open-Meteo. |
@@ -57,10 +57,8 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
 - `index.html`: gerado; não edite, edite `fonte/` e rode `construir.mjs`.
 - `fonte/`:
   - `atemporal.js`: a biblioteca.
-  - `nuncs.js`: seres, perguntas 1 e 4, colônia.
+  - `nuncs.js`: os seres, a lei que cada um descobre e a colônia.
   - `caca.js`: caça, separação dos objetos, coleção e apgcode.
-  - `atlas.js`: pergunta 2.
-  - `seta.js`: pergunta 6, a seta do tempo.
   - `viratempo.js`: o laço do Harry, fatoração, SAT, cores.
   - `previsao.js`: previsão por análogos, contra a persistência, o ciclo do dia e o passado embaralhado.
   - `bancada.js`: a bancada da biblioteca.
@@ -69,7 +67,7 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
   - `molde.html`: o molde da página.
 - `sw.js`: guarda a página para abrir sem rede e leva o toque na notificação de volta à página.
 - `pytronicos/nunc.js`: o módulo N.U.N.C. dos Pytronicos. No Painel Avançado do Administrador ficam os botões "◷ Abrir N.U.N.C. (Platônia)" e "🌌 Abrir a Platônia" (a página abre por cima da simulação, sem rede). No console: `nunc.abrir()` e `nunc.platonia()`. O `construir.mjs` coloca uma cópia de `index.html` dentro dele (linha `PAGINA_PLATONIA`). Dentro do hub, a página entra em **modo leve** (a janela se chama `platonia-no-hub`): a caça e a colônia só rodam com a aba delas aberta, o HashLife tem teto de 2^19 pedaços e as tarefas pesadas de uma vez só rodam num trabalhador descartável. O painel tem uma **caixa-preta**: a cada 5 s o módulo anota onde a sessão estava, e se a página cair, a sessão seguinte mostra o último estado.
-  - **Teste da queda** (desde o R7): cada vez que o hub abre, o módulo desliga uma das duas novidades (o CAIXA-LOTE ou ele mesmo), e o painel compara quanto cada tipo de sessão viveu. Regras em `PREREGISTRO.md` (P-QUEM-1).
+  - **O experimento** (R10): metade das criaturas é empurrada para a direção que já deu mais energia naquele lugar; a outra metade leva a mesma dose para um lado sem relação com o lugar. O painel mostra a dose, as mortes por fome (sem as fugas para a A.R.C.A.) e quanto a página vive com tudo ligado (P-CAIXA-VIDA). Regras no `PREREGISTRO.md`.
 - `termux/copo.mjs`: o C.O.P.O. mede o hub por fora, do Termux do próprio celular: o peso do processo da página, a memória livre e o motivo que o Android deu para cada queda. Um arquivo, sem instalar nada; nada sai do aparelho. `node copo.mjs laudo` responde em UMA sessão quem matou a página, o que encheu, quem guarda e se as novidades têm culpa (P-LAUDO-1 no `PREREGISTRO.md`), e deixa o relatório na pasta Download; `node copo.mjs vigia` deixa um medidor rodando dentro do shell do Android, que continua com o Termux fechado e grava na pasta Download; `node copo.mjs porque` copia para a pasta Download o laudo que o Android guarda quando a página aborta sozinha (rode antes de reiniciar o celular); `node copo.mjs celular` só lê e diz o que mudou no aparelho (versão e data do navegador interno, apps atualizados, memória, disco) e quanto a página pesava em cada queda; `node copo.mjs mortes` mostra só as quedas passadas; `node copo.mjs` mede ao vivo; `node copo.mjs resumo` mostra a tabela.
 - `PREREGISTRO.md`: previsões e critérios.
-- `testes/testar.mjs`: os testes. `testes/nunc.mjs`: o N.U.N.C. só conta como morte a de uma criatura do mundo vivo.
+- `testes/testar.mjs`: os testes da página. `testes/nunc.mjs`: os do N.U.N.C. (só conta morte do mundo vivo, fuga não é fome, o placebo leva a mesma dose, a soma entre sessões, a P-CAIXA-VIDA).

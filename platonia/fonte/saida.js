@@ -114,7 +114,6 @@ $('kMural').addEventListener('click', async () => {
 (async () => {
     try { iniciarW(); } catch (e) { estado('Este navegador não abriu o trabalhador: ' + e.message, 0); return; }
     rota(); mostrarAvisos(); if (avisosOn) registrarSW(); caixa.mostrar(); mostrarLivro(); textoLimpa(); opcoesPrevisao(); $('pvC').value = cicloDe();
-    const at = LS.get('atlas', null); if (at) mostrarP2(at);
     const m = LS.get('mundo', null); await abrirMundo(m && TIPOS[m.tipo] ? m : { tipo: 'ordem', semente: (Math.random() * 2 ** 31) | 0 });
     await limparColecao();
 })();

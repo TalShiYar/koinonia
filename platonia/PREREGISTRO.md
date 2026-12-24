@@ -234,3 +234,60 @@ Escrito antes de a pergunta existir na página, mas depois de ensaios na bancada
 - **Pergunta 2, emenda.** Cada lei passa a ser medida em 3 partidas em vez de 1. "Pula" agora exige as três; se só algumas pularem, aparece "às vezes". Motivo: a B37/S23 passou do teto de dentro do hub em 1 de 12 sorteios, então uma partida só podia trocar a resposta. O critério por lei é o mesmo.
 - **Previsão, emenda.** Um rival novo: o ciclo do dia (o valor de agora mais a mudança média que costuma acontecer a esta hora). Medido antes, em 2025, no aeroporto de Congonhas: a 6 h, erro de 3,10 °C repetindo o último valor, 2,20 com os análogos e 1,51 com o ciclo do dia. O ganho dos análogos em temperatura é, em boa parte, o ciclo do dia. A página passa a dizer isso.
 - **Caça.** Critério: em 1.000 sopas novas, nenhuma nave e nenhum que pisca some da coleção; objetos lado a lado contam separados; pontos soltos não contam.
+
+## 2026-12-23, noite: as respostas ficam, os experimentos saem
+
+As seis perguntas têm resposta, e os experimentos delas saíram da página. No lugar ficou a aba **Respostas**. O código está no git, no commit 489517e (`fonte/atlas.js`, `fonte/seta.js`, `fonte/capacidades.js`, `fonte/dados_reais.js`, `dados/` e as partes das perguntas 1 e 4 em `fonte/nuncs.js`). Nada do que está escrito acima foi mudado.
+
+**Última rodada, com o código antigo, antes de tirar:**
+
+| pergunta | resultado | contra o critério |
+|---|---|---|
+| 1. tempo de dentro | com ordem: lei certa, seta e sentido certo em 60 de 60 lugares, \|τ\| 1,000. Mão dupla: lei certa em 60 de 60, seta em 0, sentido certo em 32 de 60. Controle: 0 leis em 60 | passa nos três |
+| 2. pular o meio | 11 leis pulam (3 de 3 partidas cada); 5 não pulam (0 de 3): B34/S34, B2/S, B25/S4, B234/S, B345/S5 | igual à primeira rodada |
+| 3. o tempo é desperdício? | pular as repetições pouparia de 0,2 a 0,6% do tique no hub (limite para valer: 2%) | não vale |
+| 4. pensar sem tempo | sequência certa em 80, 80, 70 e 19 de 80 sacos com o relógio quebrado em 0, 30, 60 e 100%; relações, 80 de 80 sempre | passa |
+| 5. até onde vai | 8 de 8 conferências repetem os números registrados: texto 0,65 e 0,76, células 1,00, economia 0,92, clima 0,19, causa 56,6% (z 1,09) | igual |
+| 6. seta do tempo | duas setas em 336 e 397 de 400 mundos com momento simples; 0 de 400 no controle; contar células acesas: 0 de 400 | passa |
+
+**Uma correção minha, na pergunta 4.** Na leitura de 23/12 eu disse que comparar qualquer par "custa 8 vezes mais" que confiar no relógio. Era uma rodada só, no celular (24 contra 188 conferências). Em 100 rodadas de 16 sacos, a mediana é **4,0 vezes** (90% delas entre 1,2 e 7,6; só 3 passam de 7,8). A página agora diz "em média 4 vezes".
+
+**Conserto na página.** Uma lei com caso nunca visto mostrava no título o nome de outra lei. Agora o título diz o que falta: `B3/S23 (nunca viu: acesa com 8)`.
+
+## 2026-12-23, noite: N.U.N.C. R10, a próxima pergunta
+
+**Ajuda ir na direção certa, ou só se mexer?** Escrito antes de qualquer sessão com o R10. Dois arquivos foram fechados com data e hash antes dos dados: o pré-registro (`cc9babbe1152dbc4`, antes do código) e um adendo (`d8f7b25d7c5b21af`, depois da bancada calibrada). Aqui vai o conteúdo dos dois.
+
+**O que estava errado, tudo meu:**
+
+1. A frase deste documento "as duas metades têm o mesmo custo e a mesma quantidade de empurrões" era **falsa**. No celular, o placebo levou 0,717 empurrão por criatura·tique e o grupo de verdade, 0,449: 1,60 vez mais.
+2. O placebo girado apontava sempre a pelo menos 90° da direção certa. Isso não é neutro: atrapalha.
+3. Quem fugia para a A.R.C.A. contava como morte por fome (3 de 16 no celular).
+
+**O placebo novo.** As duas metades decidem QUANDO empurrar pela mesma regra, com a memória verdadeira do lugar. COM vai para a direção que mais deu energia. SEM leva um desvio sorteado entre os últimos 64 desvios verdadeiros (de qualquer criatura) e fica com ele enquanto está no mesmo lugar.
+
+**Como ele foi escolhido.** A primeira bancada que usei não reproduzia o defeito: nela o R9 dava 1,04 a 1,08, e não 1,60. As criaturas dela mudavam de rumo o tempo todo, e o movimento custava 12 vezes o do hub. A segunda foi calibrada: 108 mundos, e ficaram os 4 em que o R9 dá os números do celular (0,42 a 0,49 contra 0,68 a 0,75 empurrões; 690 a 858 lugares, contra 890). Quarenta sementes em cada um:
+
+| desenho | dose SEM/COM: número · força | lugar sem informação: mortes por mil, COM × SEM | com pastos: COM × SEM |
+|---|---|---|---|
+| R9 | 1,62 · 1,18 | 0,165 × 0,130 (t 3,1: desvantagem falsa de COM) | 1,275 × 1,406 (t −4,5: quase tudo é o placebo atrapalhando) |
+| girado, com a mesma regra | 1,01 · 0,99 | 0,152 × 0,152 (na primeira bancada dava vantagem falsa, t −7,2) | 1,286 × 1,305 |
+| **copiado (R10)** | **1,04 · 1,07** | **0,156 × 0,149 (t 0,5)** | **1,288 × 1,297 (t −0,3)** |
+
+A bancada tem o módulo de verdade, a velocidade e o custo de movimento do hub. Não tem a rede das criaturas, os outros gastos, comida de verdade nem sociedade. Serve para comparar desenhos.
+
+**Regras:**
+
+| id | regra | aposta |
+|---|---|---|
+| P-NUNC-1 | sem mudança: mortes por fome por criatura·tique, COM menor, z ≥ 2, com ≥ 40 mortes em cada metade; trava na primeira gravação que atingir o mínimo | 0,04 de confirmar |
+| P-NUNC-2 | sem mudança: energia em 6 tiques, um voto por criatura, t ≥ 2, com ≥ 30 criaturas por metade | 0,04 de confirmar |
+| P-NUNC-DOSE | com ≥ 60.000 criatura·tiques por metade, SEM/COM entre 0,85 e 1,15 em número e em força. Errada fora de 0,80 a 1,25 | 0,85 |
+| P-NUNC-FUGA | fome + fuga daqui ≤ mortes do hub; fome daqui = fome da V.O.N.T.A.D.E., com 1 de tolerância | 0,90 |
+
+- **Por que 60.000.** Eu tinha escrito 2.000. Com tão pouco a razão é ruído: um placebo justo seria chamado de errado em mais da metade das leituras. Com 60.000 (umas 6 sessões, junto com a P-NUNC-1), na bancada: 94% na faixa e nenhuma condenação errada em 48. O defeito do R9 a mesma régua acusa com uma sessão em 98% das vezes.
+- **Por que a aposta caiu.** No mundo calibrado com pastos, ir na direção certa quase não ajuda: 0,7% menos mortes. Com o dobro ou o triplo da força, cerca de 3%. E o teste do celular só enxerga um corte de 43%.
+- **As contagens recomeçam.** A do R9 (COM 9 × SEM 7) fica guardada no aparelho e não entra na conta.
+- **O que fazer com o resultado, escrito antes.** Se as duas derem nula com a dose na faixa, a recomendação é tirar o empurrão do hub. Se uma confirmar, repetir com contagem nova antes de usar.
+
+**P-CAIXA-VIDA**, a página vive o bastante com a CAIXA-LOTE e o N.U.N.C. ligados? O teste da queda (P-QUEM-1) foi encerrado sem culpado e saiu do módulo; nada mais é desligado sozinho. O painel soma os minutos e as quedas desde o R10 e para na primeira linha cruzada. **Absolvida:** 44 min sem queda, 63 com uma, 82 com duas, 101 com três. **Suspeita forte:** 3 quedas em até 12 min, 4 em 31, 5 em 50, 6 em 69. Só vale com o celular reiniciado no dia, o que o painel não tem como saber. Fechar por conta própria não é queda. Aposta: absolvida (0,85).

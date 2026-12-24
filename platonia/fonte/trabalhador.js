@@ -45,11 +45,6 @@ const tarefas = {
     salto({ mundo, k, n = 96, magro }) { const m = criarMundo(mundo.tipo, mundo.semente), r = blocoDoUniverso(m, k, n, magro); return { quadros: r.quadros.map(q => q.buffer), ms: r.ms, pulou: r.pulou, pedacos: r.pedacos, magro: !!magro }; },
     batida({ orcamento = 6000, quebrado }) { if (!W.colonia) return null; if (quebrado != null) W.colonia.quebrado = quebrado; const t = performance.now(), ev = W.colonia.batida(orcamento); return { eventos: ev, nuncs: W.colonia.resumo(), ms: performance.now() - t, batida: W.colonia.batidas }; },
     futuroDoNunc({ id, k }) { const n = W.colonia?.nuncs.find(x => x.id === id); if (!n || !n.lei) return null; const T = n.lei.ordem === 1 ? 2 ** k : Math.min(2 ** k, 4096), t = performance.now(), r = lerFuturo(n.lei, W.mundo, (Math.random() * 2 ** 31) | 0, T); return { ...r, ms: performance.now() - t, dele: Array.from(r.dele), real: Array.from(r.real), agora: Array.from(r.agora), nome: n.nome }; },
-    *p1(a) { return yield* pergunta1(a); },
-    *p4(a) { return yield* pergunta4(a); },
-    *p6(a) { return yield* pergunta6(a); },
-    *p5(a) { return yield* pergunta5({ ...a, dados: DADOS5 }); },
-    *atlas(a) { return yield* atlas(a.leis || LEIS_ATLAS, a); },
     /** estado: as leis das exploradoras na última vez. conhecidos: o que já está na coleção (não vale como novidade). Só contam ao começar. */
     *caca({ sopas = 20, semente, estado, conhecidos }) { if (!W.caca) W.caca = new Caca({ semente: semente || 3, estado, conhecidos }); const C = W.caca, novos = []; for (let i = 0; i < sopas; i++) { novos.push(...C.passo()); if (i % 4 === 3) yield { sopas: C.sopas }; } const revistos = [...C.revistos]; C.revistos.clear(); return { novos, revistos, sopas: C.sopas, sopasAoTodo: C.sopas + C.sopasAntes, estado: C.exportar(), exploradoras: C.expl.map(e => ({ regra: e.regra, pontos: e.pontos, sopas: e.sopas, explosoes: e.explosoes, achou: e.achou, pai: e.pai })) }; },
     cacaNova() { W.caca = null; return true; },
