@@ -1,14 +1,11 @@
 // Testes da Platônia, em Node 18+ (sem dependências). Partes independentes, para rodar em paralelo:
-//   node platonia/testes/testar.mjs lib | nuncs | caca | colecao | seta | capacidades | resto      (sem argumento: todas, uma depois da outra)
+//   node platonia/testes/testar.mjs lib | nuncs | caca | colecao | resto      (sem argumento: todas, uma depois da outra)
 import * as A from '../fonte/atemporal.js';
 import * as N from '../fonte/nuncs.js';
 import * as C from '../fonte/caca.js';
-import * as AT from '../fonte/atlas.js';
 import * as V from '../fonte/viratempo.js';
 import * as P from '../fonte/previsao.js';
-import * as Q from '../fonte/capacidades.js';
-import * as S from '../fonte/seta.js';
-import { DADOS5 } from '../fonte/dados_reais.js';
+// Os testes das perguntas 1, 2, 4, 5 e 6 saíram junto com elas (2026-12-23). Estão no git, versão 489517e, com os experimentos.
 let ok = 0, n = 0; const t = (nome, c, x = '') => { n++; if (c) ok++; console.log((c ? 'ok    ' : 'FALHA ') + nome, x); };
 const roda = g => { let r; while (!(r = g.next()).done); return r.value; };
 const partes = {
@@ -33,13 +30,16 @@ const partes = {
     },
     nuncs() {
         { const r = A.sorteio(5); let bom = true; for (let q = 0; q < 3; q++) { const a = new Uint32Array(32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (r() < .4) a[y] |= 1 << x; const M = N.classes(a), g = (x, y) => (a[y & 31] >>> (x & 31)) & 1; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { let c = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (i || j) c += g(x + i, y + j); const k = c + 9 * g(x, y); for (let z = 0; z < 18; z++) if (((M[z * 32 + y] >>> x) & 1) !== (z === k ? 1 : 0)) bom = false; } } t('classes de vizinhança = contagem ingênua', bom); }
-        const R = roda(N.pergunta1({ lugares: 12, semente: 3 })), o = R.ordem, m = R.maodupla, c = R.controle, tau = r => r.taus.reduce((a, b) => a + Math.abs(b), 0) / Math.max(1, r.taus.length);
-        t('P1 com ordem: lei certa em ≥ 11 de 12', o.certas >= 11, o.certas); t('P1 com ordem: relógio com |τ| ≥ 0,95 e com seta', tau(o) >= 0.95 && o.comSeta >= 11, tau(o).toFixed(2));
-        t('P1 mão dupla: lei certa, relógio sem seta', m.certas >= 11 && m.comSeta === 0 && tau(m) >= 0.95, `${m.certas} certas, τ ${tau(m).toFixed(2)}`); t('P1 controle: nenhuma lei provada', c.provadas === 0, c.provadas);
-        const G = roda(N.pergunta4({ repeticoes: 16, semente: 4 })), g = (q, b) => G.find(x => x.quebrado === q && x.braco === b);
-        t('P4 relógio certo: sequência acerta igual e gasta menos', g(0, 'sequencia').certas >= g(0, 'relacoes').certas - 2 && g(0, 'sequencia').conferencias < g(0, 'relacoes').conferencias);
-        t('P4 relógio embaralhado: relações vence', g(100, 'relacoes').certas >= g(100, 'sequencia').certas + 8, `${g(100, 'relacoes').certas} × ${g(100, 'sequencia').certas}`);
-        for (const tipo of ['ordem', 'controle']) { const mu = N.criarMundo(tipo, 11), col = new N.Colonia(mu), ev = []; for (let i = 0; i < 40; i++) ev.push(...col.batida()); const pr = ev.filter(e => e.tipo === 'provada').length; t('colônia ' + tipo + (tipo === 'controle' ? ': não prova nada' : ': prova a lei'), tipo === 'controle' ? pr === 0 : pr > 0, pr);
+        // o que a colônia usa: achar a lei num saco embaralhado, conferir num lugar novo e montar a fila
+        for (const tipo of ['ordem', 'maodupla', 'controle']) { const rnd = A.sorteio(31), c = { provou: 0, certa: 0, seta: 0, tau: 1 };
+          for (let q = 0; q < 8; q++) { const m = N.criarMundo(tipo, Math.floor(rnd() * 2 ** 32)), s1 = N.embaralhar(N.fazerLugar(m, rnd), rnd), s2 = N.embaralhar(N.fazerLugar(m, rnd), rnd), l = roda(N.procurarLei(s1.fotos, { rnd })).lei; if (!l || !N.provar(l, s2.fotos).vale) continue;
+            const r = N.relogioDe(l, s1.fotos); c.provou++; if (((l.tab ^ (m.regra.B | m.regra.S << 9)) & l.conh) === 0) c.certa++; if (r.seta) c.seta++; c.tau = Math.min(c.tau, Math.abs(N.concordancia(r.filas, s1.de, r.anel).tau)); }
+          t('um Nunc sozinho, ' + { ordem: 'mundo com ordem: lei certa, fila certa e seta em 8 de 8', maodupla: 'mão dupla: lei certa e fila certa, sem seta, em 8 de 8', controle: 'fotos sem parentesco: nenhuma lei' }[tipo], tipo === 'controle' ? c.provou === 0 : c.certa === 8 && c.tau >= 0.95 && c.seta === (tipo === 'ordem' ? 8 : 0), JSON.stringify(c)); }
+        { // o nome da lei (F-LEI-NOME): incompleta diz o que falta, completa fica como sempre, e duas leis diferentes nunca têm o mesmo nome
+          const d = A.lerRegra('B3578/S24678'), tab = d.B | d.S << 9, toda = 2 ** 18 - 1, sem8 = toda & ~(1 << 17), inteira = N.leiEmRegra({ ordem: 1, tab, conh: toda }), falta = N.leiEmRegra({ ordem: 1, tab: tab & sem8, conh: sem8 });
+          t('nome da lei: completa, só o nome; incompleta, diz o que nunca viu', inteira === 'B3578/S24678' && falta === 'B3578/S2467 (nunca viu: acesa com 8)', inteira + ' × ' + falta);
+          const r = A.sorteio(12), nomes = new Map(); let bom = true; for (let i = 0; i < 20000; i++) { const conh = r() < 0.3 ? toda : toda & ~(1 << Math.floor(r() * 18)) & ~(r() < 0.5 ? 1 << Math.floor(r() * 18) : 0), tb = Math.floor(r() * 2 ** 18) & conh, nome = N.leiEmRegra({ ordem: 1, tab: tb, conh }), ch = tb + ':' + conh; if (nomes.has(nome) && nomes.get(nome) !== ch) bom = false; nomes.set(nome, ch); if ((conh !== toda) !== nome.includes('nunca viu')) bom = false; } t('nome da lei: 20.000 leis sorteadas, nenhum nome repetido', bom, nomes.size + ' nomes'); }
+        for (const tipo of ['ordem', 'maodupla', 'controle']) { const mu = N.criarMundo(tipo, 11), col = new N.Colonia(mu), ev = []; for (let i = 0; i < 40; i++) ev.push(...col.batida()); const pr = ev.filter(e => e.tipo === 'provada').length; t('colônia ' + tipo + (tipo === 'controle' ? ': não prova nada' : ': prova a lei'), tipo === 'controle' ? pr === 0 : pr > 0, pr);
           const l = col.nuncs.find(x => x.lei); if (l && tipo === 'ordem') for (const T of [1, 1000, 2 ** 20]) t('lê o futuro a ' + T, N.lerFuturo(l.lei, mu, 99, T).erradas === 0); }
     },
     caca() {
@@ -68,26 +68,7 @@ const partes = {
         t('passar a limpo não apaga nem mexe na lista original', JSON.stringify(L) === antes && L.every(d => r.livro.some(x => x.chave === d.chave)));
         const cheio = Array.from({ length: 400 }, (_, i) => ({ chave: i, tipo: i % 100 === 99 ? 'nave' : i % 10 === 5 ? 'pisca' : 'parado' })); C.aparar(cheio); t('no teto saem só parados, os mais velhos', cheio.length === 300 && cheio.filter(d => d.tipo === 'nave').length === 4 && cheio.filter(d => d.tipo === 'pisca').length === 40 && cheio[0].chave === 0);
     },
-    seta() {
-        const vazia = new Uint32Array(32), xadrez = Uint32Array.from({ length: 32 }, (_, y) => y & 1 ? 0x55555555 : 0xaaaaaaaa); t('peso: foto vazia e xadrez são leves', S.pesoFoto(vazia) === 5 && S.pesoFoto(xadrez) === 5, S.pesoFoto(vazia) + ' e ' + S.pesoFoto(xadrez));
-        // 400 mundos, e não os 80 da página: com 80, o acaso reprova 1 rodada em 15 (com esta mesma semente deu 62, e a linha é 64)
-        const r = roda(S.pergunta6({ mundos: 400, semente: 2024 })), v = S.julgar6(r); t('P6: duas setas nos mundos com momento simples', v.vazio && v.arrumado, `${r.vazio.duas} e ${r.arrumado.duas} de 400`); t('P6: o controle não tem seta', v.controle, r.controle.duas + ' de 400'); t('P6: não é a quantidade de células acesas', v.quantidade, r.arrumado.duasAcesas + ' de 400');
-        t('P6: o Nunc monta a fila sozinho em ≥ 95% dos mundos', Object.values(r).every(x => x.filas >= 380 && x.tau > 0.99), Object.values(r).map(x => x.filas).join(' ')); t('P6: duas fotos soltas já dizem a direção no mundo arrumado; no controle, não', r.arrumado.soltas > 0.95 && Math.abs(r.controle.soltas - 0.5) < 0.05, `${r.arrumado.soltas.toFixed(2)} × ${r.controle.soltas.toFixed(2)}`);
-    },
-    capacidades() {
-        const j = (id, op = {}) => Q.julgar(id, roda(Q.pergunta5({ degrau: id, semente: 21, dados: DADOS5, ...op }))), v = j('ruido');
-        t('P5 ruído: o de hoje só com fotos perfeitas, o que perdoa aguenta, controle limpo', !v.hoje && v.novo, v.resumo);
-        t('P5 leis: uma lei que só rende um lugar é trocada por outra (parava a escada em 13% dos sorteios, D-2026-12-22-06)', roda(Q.pergunta5({ degrau: 'leis', semente: 965643505, dados: DADOS5 })).every(g => g.n === 12));
-        const l = j('leis'); t('P5 leis nunca vistas: os dois acertam leis sorteadas', l.hoje && l.parcial, l.resumo); const i = j('intruso'); t('P5 intruso: só o que perdoa', !i.hoje && i.novo, i.resumo); const r = j('restaurar'); t('P5 restaurar: só o que perdoa, com 1% de erro (com 5% fica na fronteira do critério)', !r.hoje && r.parcial, r.resumo);
-        // dados reais: contas fixas, têm de repetir o resultado registrado
-        const o = j('ordenar'), p = Object.fromEntries(o.partes.map(x => [x[0], x[2].toFixed(2)])); t('P5 dados reais: repete o resultado registrado', JSON.stringify(Object.values(p)) === '["0.65","0.76","1.00","0.92","0.19"]', JSON.stringify(p));
-        const c = roda(Q.pergunta5({ degrau: 'causa', dados: DADOS5 })); t('P5 causa: repete o resultado registrado (reprova)', c.acerto.toFixed(3) === '0.566' && !Q.julgar('causa', c).novo, c.acerto.toFixed(3) + ', z ' + c.z.toFixed(2));
-        { const rn = A.sorteio(3), g = () => rn() + rn() + rn() - 1.5; let ok = 0; for (let q = 0; q < 12; q++) { const a = 1 + rn(), x = Array.from({ length: 150 }, () => 2 * g()), y = x.map(z => Math.sin(a * z) + z * z / 3 + 0.4 * g()); if (Q.seta(x, y).v > 0 && Q.seta(y, x).v < 0) ok++; } t('P5 causa: acha a seta em dados inventados', ok >= 10, ok + ' de 12'); }
-    },
     resto() {
-        const life = AT.medirLei('B3/S23', { maxMs: 1500 }), b2 = AT.medirLei('B2/S', { maxMs: 1500 });
-        t('atlas: Life pula', life.veredito === 'pula', 'alcance 2^' + Math.log2(life.alcance + 1).toFixed(0)); t('atlas: B2/S não pula', b2.veredito === 'não pula');
-        { const b = new A.Bloco('B3/S23', { maxNos: 1 << 19 }), v = AT.medirVarias('B36/S23', { maxMs: 2500, bloco: b }), pou = AT.medirVarias('B37/S23', { maxMs: 6000, partidas: 6, semente: 1, bloco: new A.Bloco('B3/S23', { maxNos: 1 << 18 }) }); t('atlas: 3 partidas, todas pulam', v.partidas === 3 && v.pulou === 3 && v.veredito === 'pula' && !v.perto, v.pulou + ' de ' + v.partidas); t('atlas: com teto baixo, a B37/S23 depende da partida e a página avisa', pou.perto && pou.pulou < pou.partidas, `${pou.veredito}, ${pou.pulou} de ${pou.partidas}`); }
         const h = V.lacoDoHarry(181429); t('Vira-Tempo: 181429 fecha em 397 × 457 e no aviso', h.fixos.includes('397 × 457') && h.fixos.includes(V.AVISO));
         t('rho de Pollard', V.fatorar('1000000016000000063').fatores.join('×') === '1000000007×1000000009');
         const G = V.gerarGrafo(120, 270, 3, A.sorteio(4)), r = roda(V.corridaSAT(V.grafoParaSAT(G), { semente: 2 })); t('três cores sem vizinho igual', r.muda.ok && V.confereCores(G, V.coresDe(G, r.muda.resposta)));

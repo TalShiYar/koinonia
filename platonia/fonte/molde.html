@@ -10,7 +10,7 @@
   d.textContent += '\n• ' + t; } catch (_) {} }
   window.addEventListener('error', function (e) { mostrar((e.message || 'erro') + (e.filename ? ' [' + String(e.filename).slice(-40) + ':' + e.lineno + ']' : '')); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; mostrar('promessa: ' + ((r && r.message) || String(r))); }); })();</script>
-<meta name="claude:search" content="Platônia é um laboratório num universo pequeno em que o tempo não corre: só existem fotos do mundo e as relações entre elas. Habitantes chamados Nuncs recebem fotos embaralhadas e sem data, descobrem a lei do lugar e inventam um relógio. A página tem a vista do espaço-tempo inteiro como um bloco de pontos que se gira com o dedo, experimentos sobre o tempo, uma caça a padrões de autômatos celulares, problemas difíceis e previsão de séries pelo método dos análogos.">
+<meta name="claude:search" content="Platônia é um laboratório num universo pequeno em que o tempo não corre: só existem fotos do mundo e as relações entre elas. Habitantes chamados Nuncs recebem fotos embaralhadas e sem data, descobrem a lei do lugar e inventam um relógio. A página tem a vista do espaço-tempo inteiro como um bloco de pontos que se gira com o dedo, o que já se respondeu sobre o tempo, uma caça a padrões de autômatos celulares, problemas difíceis e previsão de séries pelo método dos análogos.">
 <meta name="theme-color" content="#0d0e12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -76,12 +76,10 @@ th{font-weight:600}
 pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}
 code{overflow-wrap:anywhere}
 .grafcx{position:relative;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);touch-action:pan-y}.grafcx svg{display:block;overflow:visible}.grafcx text{fill:var(--mid);font-size:12px}.grafcx .eixo{stroke:var(--line)}.legenda{display:flex;gap:14px;font-size:13px;color:var(--mid);margin:8px 0 2px}.legenda i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}.dica{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--ink);display:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}.dica i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:5px}
-.previsto{border-left:4px solid var(--azul);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
 #estado{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#1d1e26;color:#ecebf2;padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:9;display:none}
 .duas{display:flex;gap:12px;flex-wrap:wrap}.duas figure{margin:0}.duas canvas{width:160px;height:160px;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
 figcaption{font-size:13px;color:var(--mid)}
 svg text{fill:var(--mid);font-size:12px}
-.fila6{display:flex;gap:6px;margin:6px 0 4px}.fila6 figure{margin:0;flex:1 1 0;min-width:0;text-align:center}.fila6 canvas{width:100%;max-width:72px;aspect-ratio:1;image-rendering:pixelated;background:#000;border-radius:3px}
 .obj{width:96px;height:96px;image-rendering:pixelated;background:#000;border-radius:4px;float:right;margin:0 0 6px 8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mid)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -91,10 +89,10 @@ svg text{fill:var(--mid);font-size:12px}
 <body>
 <header>
   <div class="t"><h1>Platônia</h1><span class="sub">um universo onde o tempo não corre: só existem fotos e as relações entre elas</span>
-    <details id="modoLeve" hidden><summary>Modo leve, dentro dos Pytronicos</summary><p>A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair. Esta janela pesa uns 20 MB, e as tarefas pesadas (como subir a escada) chegam a uns 80 MB enquanto rodam. Com a simulação cheia isso pode derrubar a página: prefira rodá-las logo ao abrir o hub, com poucas criaturas.</p></details></div>
+    <details id="modoLeve" hidden><summary>Modo leve, dentro dos Pytronicos</summary><p>A caça e a colônia só rodam com a aba delas aberta, os saltos usam menos memória e as tarefas pesadas rodam à parte e são encerradas ao terminar, para o hub não cair. Esta janela pesa uns 20 MB, e as tarefas pesadas (o salto e a bancada) pedem bem mais enquanto rodam. Com a simulação cheia isso pode derrubar a página: prefira rodá-las logo ao abrir o hub, com poucas criaturas.</p></details></div>
 </header>
   <nav aria-label="Partes">
-    <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#perguntas">Perguntas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
+    <a href="#universo">Universo</a><a href="#nuncs">Nuncs</a><a href="#respostas">Respostas</a><a href="#caca">Caça</a><a href="#viratempo">Vira-Tempo</a><a href="#previsao">Previsão</a><a href="#biblioteca">Biblioteca</a><a href="#saida">Caixa de saída</a>
   </nav>
 
 <main>
@@ -118,7 +116,7 @@ svg text{fill:var(--mid);font-size:12px}
       <div class="ctl"><label for="saltoK">Pular 2^</label><input id="saltoK" type="number" min="0" max="52" value="40"><button id="saltar">Pular o meio</button></div>
       <p class="nota" id="saltoInfo">Pula até 2^52 gerações sem calcular o meio (HashLife). Só funciona no mundo com ordem.</p>
       <div class="ctl"><button id="revelar">Revelar a lei escondida</button><span id="leiOculta" class="nota"></span></div>
-      <p class="nota">De dentro, ninguém nota a diferença entre ser calculado passo a passo e ser pulado: a foto que sai é a mesma, bit a bit. Por isso a pergunta "perceber o tempo de dentro" é feita aos Nuncs de outra forma: pedindo que achem a ordem num saco de fotos sem data.</p>
+      <p class="nota">De dentro, ninguém nota a diferença entre ser calculado passo a passo e ser pulado: a foto que sai é a mesma, bit a bit. Por isso, para saber se dá para perceber o tempo de dentro, os Nuncs recebem um saco de fotos sem data e têm de achar a ordem sozinhos.</p>
     </div>
   </div></div>
 </section>
@@ -146,43 +144,21 @@ svg text{fill:var(--mid);font-size:12px}
   </div></div>
 </section>
 
-<!-- ======================================================= PERGUNTAS -->
-<section id="perguntas" class="aba">
+<!-- ======================================================= RESPOSTAS -->
+<section id="respostas" class="aba">
   <div class="band"><div class="wrap">
-    <h2>As seis perguntas</h2>
-    <p>Cada pergunta tem a previsão escrita antes (na página e em <a href="https://github.com/TalShiYar/koinonia/blob/main/platonia/PREREGISTRO.md">PREREGISTRO.md</a>) e um controle que tem de dar "nada".</p>
-
-    <h3>1. Dá para perceber o tempo de dentro?</h3>
-    <div class="previsto">Previsto: no mundo com ordem, os Nuncs acham a lei, enfileiram as fotos na ordem certa (concordância τ = +1) e notam a seta (a lei não vale lida ao contrário). Na mão dupla, acham a ordem mas não a seta: o sentido da fila sai cara ou coroa (τ = +1 ou −1, perto de meio a meio); a pergunta 6 vai atrás dela. No controle, nenhuma lei é provada.</div>
-    <div class="ctl"><button id="p1Rodar" class="forte">Rodar com 12 lugares por mundo</button></div>
-    <div id="p1Res"></div>
-
-    <h3>2. Dá para pular o meio?</h3>
-    <div class="previsto">Previsto: em leis que assentam (Life, HighLife, Dia e Noite…), o salto chega a 2^40 gerações com poucos pedaços de espaço-tempo. Em leis caóticas (Seeds, B2/S), a memória estoura cedo: o mundo não se repete e pular custa o mesmo que andar. Cada lei é medida em 3 partidas, porque uma só pode enganar.</div>
-    <div class="ctl"><button id="p2Rodar" class="forte">Medir as 16 leis neste aparelho</button></div>
-    <div id="p2Res"></div>
-
-    <h3>3. O tempo é desperdício?</h3>
-    <p>Se o tempo só passasse onde algo muda, caberiam mais criaturas no celular? A resposta de verdade é medida dentro do Pytronicos, pelo módulo <code>nunc.js</code>, de três jeitos: conta quantas vezes cada criatura recalcula a mesma coisa no mesmo tique; prova que o resultado é idêntico antes de pular; e só então pula, em blocos alternados (pula, calcula, pula, calcula), medindo o tempo do tique em cada bloco. Aqui na Platônia, a <a href="#biblioteca">bancada da biblioteca</a> mede o mesmo truque em mundos de teste, inclusive onde ele perde.</p>
-
-    <h3>4. Pensar sem tempo ajuda?</h3>
-    <div class="previsto">Previsto: com o relógio certo, quem pensa em sequência acerta tanto quanto quem pensa em relações e gasta bem menos. Com o relógio todo embaralhado, sequência quase nunca acerta e relações continua acertando. 25% das fotos faltam em todos os casos.</div>
-    <div class="ctl"><button id="p4Rodar" class="forte">Rodar 16 repetições</button></div>
-    <div id="p4Res"></div>
-
-    <h3>5. Até onde vai esse jeito de pensar?</h3>
-    <p>Se os Nuncs põem fotos em ordem, o que mais conseguem? A escada vai do mais perto ao mais longe. Nos quatro primeiros degraus competem o Nunc <b>de hoje</b>, que larga a lei ao primeiro par que a contradiz, e um Nunc <b>que perdoa</b>, que aceita exceções e calcula sozinho quanto as fotos erram. Nos dois últimos os dados são reais. Os Nuncs de células nem sabem lê-los, então o que se testa é a ideia deles, refeita com outra máquina.</p>
-    <div class="previsto">Previsto: o de hoje quebra com qualquer erro nas fotos; o que perdoa aguenta até 10%. Nos dados reais, texto, células e economia ficam em ordem e o clima não. Causa e efeito é duvidoso. Os critérios dos dois últimos degraus foram gravados antes de rodar neles.</div>
-    <div class="ctl"><button id="p5Todos" class="forte">Subir a escada toda</button><span id="p5Info" class="nota"></span></div>
-    <div id="p5Escada"></div>
-    <div id="p5Res"></div>
-    <details><summary>E o que está ainda mais longe?</summary><p>Dizer o que causa o quê no clima inteiro ou na economia inteira fica fora da escada, porque não há gabarito para conferir. Com muitas causas ao mesmo tempo, algumas escondidas, olhar não basta: é preciso mexer numa coisa e ver a outra responder. Dentro dos Pytronicos isso é possível, e é o que o teste do N.U.N.C. faz ao dar o sentido a metade das criaturas, por sorteio.</p></details>
-
-    <h3>6. De onde vem a seta do tempo?</h3>
-    <p>Na mão dupla, a lei vale igual para a frente e para trás, e o Nunc monta a fila sem saber para que lado ela corre. Será que as fotos guardam a direção que a lei não tem? A ideia vem de <a href="https://arxiv.org/abs/1409.0917">Barbour, Koslowski e Mercati (2014)</a>: se em algum ponto o mundo esteve arrumado, ele se desarruma para os dois lados. O Nunc recebe 30 fotos embaralhadas, monta a fila sozinho e só então pesa cada foto: quantos pedaços diferentes são precisos para montá-la.</p>
-    <div class="previsto">Previsto: nos mundos que passam por um momento simples, o peso cresce para os dois lados dele, duas setas saindo do mesmo ponto, em pelo menos 80% dos mundos. No controle, em no máximo 10%. E contar células acesas não basta: no mundo cheio e arrumado, acha duas setas em no máximo 10%.</div>
-    <div class="ctl"><button id="p6Rodar" class="forte">Rodar 80 mundos de cada</button></div>
-    <div id="p6Res"></div>
+    <h2>O que já foi respondido</h2>
+    <p>As seis perguntas da Platônia têm resposta, e os experimentos delas saíram da página. A previsão escrita antes, o controle e os números de cada uma continuam em <a href="https://github.com/TalShiYar/koinonia/blob/main/platonia/PREREGISTRO.md">PREREGISTRO.md</a>.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Pergunta</th><th>Resposta</th><th>O que mostrou</th><th>Nas criaturas</th></tr></thead><tbody>
+      <tr><td>1. Dá para perceber o tempo de dentro?</td><td><b>Dá.</b></td><td>Com 32 fotos embaralhadas e sem data, os Nuncs acharam a lei e a ordem certa em 60 de 60 lugares. Em fotos sem parentesco, não inventaram lei nenhuma: 0 de 60.</td><td>Virou o sentido do N.U.N.C., ligado em metade delas e ainda em teste.</td></tr>
+      <tr><td>2. Dá para pular o meio?</td><td><b>Em 11 de 16 leis.</b></td><td>Onde o mundo assenta e se repete, o salto chega a 2^40 gerações. Onde só há caos, pular custa o mesmo que andar.</td><td>Ainda não.</td></tr>
+      <tr><td>3. O tempo é desperdício?</td><td><b>Quase não.</b></td><td>No seu hub, pular as contas repetidas pouparia de 0,2% a 0,6% do tique.</td><td>Evitou um atalho que não renderia.</td></tr>
+      <tr><td>4. Dá para pensar sem tempo?</td><td><b>Dá, e custa mais.</b></td><td>Comparar qualquer par de fotos custa em média 4 vezes mais que confiar no relógio. Com o relógio certo, os dois acertam. Com o relógio todo embaralhado, quem confia nele acerta 17%; quem compara, 99,8%.</td><td>Ainda não.</td></tr>
+      <tr><td>5. Até onde vai esse jeito de pensar?</td><td><b>Em parte.</b></td><td>Põe em ordem o que se acumula: células e economia, sim; textos, quase. O clima, que vai e volta, não. E não descobre o que causa o quê: 57% de acerto, perto de cara ou coroa.</td><td>Ainda não.</td></tr>
+      <tr><td>6. De onde vem a seta do tempo?</td><td><b>De um momento simples.</b></td><td>A lei vale para os dois lados. O mundo é que se desarruma a partir do momento arrumado, e isso apareceu em 85% a 99% dos mundos que têm um momento assim e em nenhum dos 4.800 que não têm.</td><td>Ainda não.</td></tr>
+    </tbody></table></div>
+    <h3>A próxima pergunta</h3>
+    <p><b>Ajuda ir na direção certa, ou só se mexer?</b> Ela nasceu do uso da resposta 1 e não dá para responder aqui: quem mede é o N.U.N.C., nas criaturas. Metade recebe um empurrão para a direção que já deu mais energia naquele lugar. A outra metade recebe a mesma dose de empurrões, para um lado que não tem relação com o lugar, e o painel ◷, dentro dos Pytronicos, confere se a dose saiu igual. A aposta escrita antes: empate.</p>
   </div></div>
 </section>
 

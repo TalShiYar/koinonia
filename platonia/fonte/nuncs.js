@@ -1,5 +1,6 @@
 // ============================================================================
-// nuncs.js — os habitantes de Platônia · v1.0 (2026-12-22)
+// nuncs.js — os habitantes de Platônia · v1.1 (2026-12-23: saem os ensaios das perguntas 1 e 4, já respondidas; o título de uma lei
+// incompleta diz o que ela nunca viu)
 //
 // Um Nunc recebe um SACO de instantes: fotos do mundo, embaralhadas e sem data. Ninguém conta a ele a lei do lugar, nem
 // que existe "antes". Ele procura pares de fotos que caibam numa lei só: "toda célula nesta situação fica assim na outra foto".
@@ -69,12 +70,14 @@ const cheias = a => { let s = 0; for (let y = 0; y < LADO; y++) s += pop32(a[y])
 
 // ---------------------------------------------------------------- a lei em palavras
 const lista = m => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(n => (m >> n) & 1);
+/** As situações que o Nunc nunca viu, em palavras. Vazio = a lei está completa. */
+function faltaVer(l) { const a = lista(~l.conh & 511), b = lista(~(l.conh >> 9) & 511), f = [a.length ? 'apagada com ' + a.join(', ') : '', b.length ? 'acesa com ' + b.join(', ') : ''].filter(Boolean).join(' e '); return f ? ` (nunca viu: ${f})` : ''; }
 export function leiEmTexto(l) {
-    const f = (s) => { const viva = s ? 9 : 0, t = lista(l.tab >> viva), n = lista(~(l.conh >> viva) & 511); return { t, n }; }, a = f(0), b = f(1), e = v => v.length ? v.join(', ') : 'nenhuma';
-    const base = `célula apagada acende com ${e(a.t)} vizinhas; acesa continua com ${e(b.t)}`, falta = [a.n.length ? 'apagada com ' + a.n.join(', ') : '', b.n.length ? 'acesa com ' + b.n.join(', ') : ''].filter(Boolean).join(' e ');
-    return (l.ordem === 2 ? 'a foto do meio decide o que muda entre as duas de fora: ' : '') + base + (falta ? ` (nunca viu: ${falta})` : '');
+    const e = v => v.length ? v.join(', ') : 'nenhuma';
+    return (l.ordem === 2 ? 'a foto do meio decide o que muda entre as duas de fora: ' : '') + `célula apagada acende com ${e(lista(l.tab))} vizinhas; acesa continua com ${e(lista(l.tab >> 9))}` + faltaVer(l);
 }
-export const leiEmRegra = l => nomeRegra(l.tab & 511, (l.tab >> 9) & 511);
+/** O nome curto. Uma lei incompleta ganhava o nome de OUTRA lei (B3578/S2467 no lugar de B3578/S24678): a situação nunca vista valia "apaga" em silêncio. */
+export const leiEmRegra = l => nomeRegra(l.tab & 511, (l.tab >> 9) & 511) + faltaVer(l);
 
 // ---------------------------------------------------------------- pensar
 /** Junta pares que cabem na mesma lei. A lei com mais pares é a hipótese do Nunc. */
@@ -111,8 +114,6 @@ export function* procurarLei(fotos, { braco = 'relacoes', ordemMax = 2, busca = 
     }
     return { lei: null, pares: [], conferencias: k };
 }
-export function pensarTudo(fotos, op) { const g = procurarLei(fotos, op); for (;;) { const r = g.next(); if (r.done) return r.value; } }
-
 /** Todas as ligações foto→foto que a lei afirma dentro de um saco. Para ordem 2: [antes, meio, depois], com antes < depois (vale nos dois sentidos). */
 export function ligacoes(lei, fotos) {
     const L = [], n = fotos.length;
@@ -145,13 +146,6 @@ export function relogioDe(lei, fotos) {
 /** Concordância com a ordem verdadeira, só entre fotos que o Nunc pôs na mesma fila: +1 igual, −1 ao contrário, 0 acaso. */
 export function concordancia(filas, de, anel = false) { let c = 0, d = 0; if (anel) { const f = filas[0], v = f.map(i => de[i]), z = v.indexOf(0), u = v[(z + 1) % v.length] === 1; filas = [u ? [...f.slice(z), ...f.slice(0, z)] : [...f.slice(z + 1), ...f.slice(0, z + 1)]]; }   // numa roda não há primeira foto: gira até a 0 ficar na ponta
     for (const f of filas) for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const s = de[f[j]] - de[f[i]]; if (s > 0) c++; else if (s < 0) d++; } return c + d ? { tau: (c - d) / (c + d), pares: c + d } : { tau: 0, pares: 0 }; }
-/** A lei é a verdadeira? Confere célula por célula em passos de um lugar novo. Situação nunca vista conta como erro. */
-export function acertoReal(lei, mundo, rnd, passos = 16) {
-    if (mundo.tipo === 'controle') return 0; const L = fazerLugar(mundo, rnd, passos + 2); let certas = 0, tot = 0;
-    for (let t = 1; t + 1 < L.length; t++) { const { pred, nao } = aplicar(lei, classes(L[t])), alvo = L[t + 1], ant = lei.ordem === 2 ? L[t - 1] : null; for (let y = 0; y < LADO; y++) { certas += 32 - pop32((pred[y] ^ alvo[y] ^ (ant ? ant[y] : 0)) | nao[y]); tot += 32; } }
-    return certas / tot;
-}
-
 // ---------------------------------------------------------------- o poder: ler o próprio futuro
 /** Com a lei que ele mesmo provou, o Nunc diz como o lugar dele estará em T passos; o universo confere com a lei verdadeira. */
 export function lerFuturo(lei, mundo, semente, T) {
@@ -161,37 +155,6 @@ export function lerFuturo(lei, mundo, semente, T) {
         let p = ant, a = agora; for (let t = 0; t < T; t++) { const n = ouEx(umPasso(a, B, S), p); p = a; a = n; } return a;
     };
     const dele = anda(lei.tab & 511, (lei.tab >> 9) & 511), real = anda(mundo.regra.B, mundo.regra.S); let e = 0; for (let y = 0; y < LADO; y++) e += pop32(dele[y] ^ real[y]); return { T, erradas: e, total: LADO * 32, dele, real, agora };
-}
-
-// ---------------------------------------------------------------- pergunta 1: perceber de dentro
-export function* pergunta1({ lugares = 12, semente = 1 } = {}) {
-    const rnd = sorteio(semente), R = {};
-    for (const tipo of ['ordem', 'maodupla', 'controle']) {
-        const r = R[tipo] = { tipo, n: 0, propostas: 0, provadas: 0, certas: 0, taus: [], filas: [], comSeta: 0, aneis: 0, conferencias: 0, casos: [] };
-        for (let q = 0; q < lugares; q++) {
-            const mundo = criarMundo(tipo, Math.floor(rnd() * 2 ** 32)), s1 = embaralhar(fazerLugar(mundo, rnd), rnd), s2 = embaralhar(fazerLugar(mundo, rnd), rnd);
-            const p = pensarTudo(s1.fotos, { rnd }); r.n++; r.conferencias += p.conferencias; const caso = { regra: mundo.regra.nome, lei: null };
-            if (p.lei) { r.propostas++; const pv = provar(p.lei, s2.fotos); caso.lei = leiEmTexto(p.lei); if (pv.vale) { r.provadas++; const ac = acertoReal(p.lei, mundo, rnd), rl = relogioDe(p.lei, s1.fotos), t = concordancia(rl.filas, s1.de, rl.anel); if (rl.anel) r.aneis++; caso.anel = rl.anel; if (ac >= 0.995) r.certas++; r.taus.push(t.tau); r.filas.push(rl.filas.length); if (rl.seta) r.comSeta++; caso.tau = t.tau; caso.seta = rl.seta; caso.acerto = ac; caso.maior = rl.maior; } }
-            r.casos.push(caso); yield { feito: r.n, tipo, R };
-        }
-    }
-    return R;
-}
-
-// ---------------------------------------------------------------- pergunta 4: pensar em sequência ou em relações
-export const RELOGIOS = [0, 30, 60, 100];
-export function* pergunta4({ repeticoes = 16, semente = 4, falta = 25 } = {}) {
-    const rnd = sorteio(semente), G = []; for (const quebrado of RELOGIOS) for (const braco of ['sequencia', 'relacoes']) G.push({ quebrado, braco, n: 0, certas: 0, conferencias: 0 });
-    for (let q = 0; q < repeticoes; q++) {
-        const mundo = criarMundo('ordem', Math.floor(rnd() * 2 ** 32)), L = fazerLugar(mundo, rnd), vivas = L.map((_, i) => i).filter(() => rnd() * 100 >= falta), base = vivas.map(i => L[i]), sX = Math.floor(rnd() * 2 ** 32);
-        for (const g of G) {
-            // o relógio: começa certo; uma fração das posições troca de lugar entre si
-            const r2 = sorteio(sX + g.quebrado), relogio = base.map((_, i) => i), sai = relogio.filter(() => r2() * 100 < g.quebrado), novo = embaralhar(sai, r2).fotos; sai.forEach((p, i) => { relogio[p] = novo[i]; });
-            const p = pensarTudo(base, { braco: g.braco, ordemMax: 1, relogio, rnd: r2, ceticismo: 2 }); g.n++; g.conferencias += p.conferencias; if (p.lei && acertoReal(p.lei, mundo, r2) >= 0.995) g.certas++;
-        }
-        yield { feito: q + 1, de: repeticoes, G };
-    }
-    return G;
 }
 
 // ---------------------------------------------------------------- a colônia viva
