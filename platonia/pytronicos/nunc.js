@@ -161,7 +161,8 @@
             if (!e || e.id == null) return [x, y];
             if (!noMundo(e)) { sombra(e); return [x, y]; }
             virarTique();
-            const r = registro(e), t = tick, cond = window.nuncOff ? 'off' : 'on', E = (e.energy || 0) / (e.maxEnergy || 200);
+            const E = (e.energy || 0) / (e.maxEnergy || 200); if (!(Math.abs(E) < 1e6)) return [x, y];   // energia ilegível (infinita, texto): nem empurra nem mede
+            const r = registro(e), t = tick, cond = window.nuncOff ? 'off' : 'on';
             // 1) o que aconteceu 6 tiques depois de passar onde passou (o anel guarda só 6: sem história além disso)
             const velho = r.anel.length ? r.anel[0] : null;
             const vale = conta(); r.movido = t;
