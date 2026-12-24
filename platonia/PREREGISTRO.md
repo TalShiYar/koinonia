@@ -285,6 +285,7 @@ A bancada tem o módulo de verdade, a velocidade e o custo de movimento do hub. 
 | P-NUNC-DOSE | com ≥ 60.000 criatura·tiques por metade, SEM/COM entre 0,85 e 1,15 em número e em força. Errada fora de 0,80 a 1,25 | 0,85 |
 | P-NUNC-FUGA | fome + fuga daqui ≤ mortes do hub; fome daqui = fome da V.O.N.T.A.D.E., com 1 de tolerância | 0,90 |
 
+- **Conta suspeita.** Se aparecer aqui mais fome do que mortes no hub, a sessão sai inteira da soma, com a parte já gravada e a trava que ela tiver feito. Até o R9 a parte já gravada ficava. Achei isso relendo o módulo, antes de qualquer sessão com o R10.
 - **Por que 60.000.** Eu tinha escrito 2.000. Com tão pouco a razão é ruído: um placebo justo seria chamado de errado em mais da metade das leituras. Com 60.000 (umas 6 sessões, junto com a P-NUNC-1), na bancada: 94% na faixa e nenhuma condenação errada em 48. O defeito do R9 a mesma régua acusa com uma sessão em 98% das vezes.
 - **Por que a aposta caiu.** No mundo calibrado com pastos, ir na direção certa quase não ajuda: 0,7% menos mortes. Com o dobro ou o triplo da força, cerca de 3%. E o teste do celular só enxerga um corte de 43%.
 - **As contagens recomeçam.** A do R9 (COM 9 × SEM 7) fica guardada no aparelho e não entra na conta.
