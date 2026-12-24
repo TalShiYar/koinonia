@@ -40,7 +40,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
     function leis(t) {
         const M = window.provenAssertionsOrdered, P = window.provenAssertions; if (!M || typeof M.forEach !== 'function') return; if ((window.frameCount | 0) < ultimoTick) ultimoTick = -1;                          // a simulação recomeçou
         const novas = []; for (const x of M) if (x[1].timestamp > ultimoTick) novas.push(x); novas.sort((a, b) => a[1].timestamp - b[1].timestamp);
-        for (const [ok, r] of novas.slice(0, 24)) {
+        for (const [ok, r] of novas.slice(-48).slice(0, 24)) {                                      // fila grande (save com milhares de leis): só as 48 mais novas, que é o que a cidade comporta
             ultimoTick = Math.max(ultimoTick, r.timestamp); const k = ok.split('|'), tr = P?.get?.([...k].sort().join('|')), h = tr?.globalHits || 0, x = tr?.globalMisses || 0, d = dominioDe(k), l = texto(k);
             if (r.result !== true || x >= Math.max(1, h)) { ref.set(l, { d, l }); if (ref.size > 80) ref.delete(ref.keys().next().value); continue; }
             const autora = window.world?.allEntities?.get?.(r.entityId); try { if (autora && window.navalha?.vazia?.(k, autora)) { conta.vazias++; continue; } } catch (_) {}
@@ -79,11 +79,12 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
     async function ler() {
         try {
             const r = await lerSlot(mundo, 'mapa', versao); if (r.vazio) { lido = null; versao = 0; recado = 'servidor pronto e vazio: confirme o selo para publicar o primeiro mapa'; }
-            else if (r.obj) { const a = LS.get('ancora'); if (a && !await ancoraConfere(r.obj, a, mundo.id, r.versao)) { recado = '⚠ a âncora não confere: este mapa não foi escrito por um aparelho seu. Nada foi importado.'; lido = null; confirmado = false; return false; } if (+(LS.get('v.' + mundo.id.slice(0, 6)) || 0) > r.versao) { recado = '⚠ o servidor devolveu um mapa mais velho do que o último que você viu. Nada foi importado.'; return false; } lido = r.obj; versao = r.versao; recado = `mapa ${versao} aberto`; }
+            else if (r.obj) { const a = LS.get('ancora'); if (a && !await ancoraConfere(r.obj, a, mundo.id, r.versao)) { recado = '⚠ a âncora não confere: este mapa não foi escrito por um aparelho seu. Nada foi importado.'; lido = null; confirmado = false; return false; } if (+(LS.get('v.' + mundo.id.slice(0, 6)) || 0) > r.versao) { recado = '⚠ o servidor devolveu um mapa mais velho do que o último que você viu. Nada foi importado. (Recriou o servidor do zero? Então é esperado: toque sair e entre de novo.)'; ui.velho = true; return false; } lido = r.obj; versao = r.versao; recado = `mapa ${versao} aberto`; }
             return true;
         } catch (e) { erro(e); recado = e.message === 'sem-dono' ? 'o servidor ainda não tem dono: faça a fundação (abaixo)' : e.message === 'relogio' ? 'o relógio deste aparelho está errado em mais de 10 min: acerte e tente de novo' : 'sem resposta do servidor: ' + e.message; return false; } finally { pinta(); }
     }
-    async function confirmar() { if (!mundo) return; confirmado = true; if (lido) col.importar(lido, Date.now()); if (mundo.lembrar) await guarda('put', { mundo, ate: Date.now() + 86400e3 }).catch(erro); await publicar(); clearInterval(timer); timer = setInterval(publicar, PUBLICA_MS + Math.random() * 30e3); }
+    // Relê antes de importar: na troca de senha, o que foi lido ao entrar ainda era um espelho (o servidor só depois conheceu o dono novo).
+    async function confirmar(acabouDeLer = false) { if (!mundo) return; if (!acabouDeLer) { versao = 0; lido = null; if (!await ler()) return; } confirmado = true; if (lido) col.importar(lido, Date.now()); if (mundo.lembrar) await guarda('put', { mundo, ate: Date.now() + 86400e3 }).catch(erro); await publicar(); clearInterval(timer); timer = setInterval(publicar, PUBLICA_MS + Math.random() * 30e3); }
     async function publicar() {
         if (!mundo || !confirmado || ocupado) return false; ocupado = true;
         try {
@@ -102,7 +103,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
         const a = await lerSlot(mundo, 'avisos'); visitas = a.obj?.visitas || []; const soma = visitas.reduce((s, v) => s + v.n, 0), antes = +(LS.get('visitas') || 0);
         if (soma > antes) { try { window.addGlobalLog?.('SIONA', `Alguém entrou no mundo-espelho (${soma - antes} vez(es)). Se foi você digitando errado, ignore.`); if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('S.I.O.N.A.', { body: 'Alguém entrou no mundo-espelho.', tag: 'siona' }); } catch (_) {} } LS.set('visitas', soma);
     }
-    async function sair() { clearInterval(timer); mundo = lido = null; confirmado = false; versao = vRastro = 0; visitas = []; vestido = ''; recado = 'saiu. Os nomes continuam vivos só nesta página.'; await guarda('delete').catch(() => {}); pinta(); }
+    async function sair() { clearInterval(timer); if (mundo && ui.velho) LS.set('v.' + mundo.id.slice(0, 6), null); ui.velho = false; mundo = lido = null; confirmado = false; versao = vRastro = 0; visitas = []; vestido = ''; recado = 'saiu. Os nomes continuam vivos só nesta página.'; await guarda('delete').catch(() => {}); pinta(); }
     async function decidir(h, sim) { const s = cons.decidir(h, sim, col, Date.now()); if (!s) return; try { if (window.world?.allEntities?.has?.(s.id)) T()?.registrar?.(s.id, 'externo', sim, 1); } catch (_) {} pinta(); if (sim) await publicar(); }
     async function procurarPC() { if (CELULAR) return; try { const r = await fetch('http://127.0.0.1:5380/saude', { signal: AbortSignal.timeout(1500) }); pc = (await r.json()).siona ? 'acordado' : 'ausente'; } catch (_) { pc = 'ausente'; } }
 
@@ -160,7 +161,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
         const a = document.getElementById('nuncPlatoniaBotao') || document.getElementById('devBacklogBadge'); if (!a && ++n < 60) return; clearInterval(iv); const b = el('button', 'display:block;width:100%;margin-bottom:10px;background:#171204;border:1px solid #d9a441;color:#ffd88a;padding:8px 12px;border-radius:4px;font:bold 13px monospace;cursor:pointer;', '♛ Abrir S.I.O.N.A. (nomes vivos)', abrirPainel); b.id = 'sionaBotao';
         if (a) a.parentNode.insertBefore(b, a.nextSibling); else { b.style.cssText += 'position:fixed;left:8px;bottom:8px;width:auto;z-index:99997;'; document.body.append(b); }
     }, 1000);
-    guarda('get').then(async g => { if (g && g.ate > Date.now() && !mundo) { mundo = g.mundo; mundo.lembrar = false; if (await ler()) await confirmar(); } else if (g) await guarda('delete'); }).catch(() => {});
+    guarda('get').then(async g => { if (g && g.ate > Date.now() && !mundo) { mundo = g.mundo; mundo.lembrar = false; if (await ler()) await confirmar(true); } else if (g) await guarda('delete'); }).catch(() => {});
     procurarPC(); if (!CELULAR) setInterval(procurarPC, 60e3);
     console.log(`%c♛ S.I.O.N.A. ${VERSAO} instalada: os nomes estão vivos (siona.abrir())`, 'color:#d9a441;font-weight:bold');
 })();
