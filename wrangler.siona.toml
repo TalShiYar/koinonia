@@ -1,0 +1,19 @@
+# S.I.O.N.A. — o DNS do Pytronicos (Worker + Durable Object SQLite, plano grátis)
+# Os dois segredos (SIONA_DONO e SIONA_SEMENTE) NÃO ficam aqui: vão no painel da Cloudflare, como "Secret".
+name = "siona"
+main = "siona/siona_worker.js"
+compatibility_date = "2026-11-11"
+# guarda no painel as variáveis criadas lá, em vez de apagá-las a cada publicação
+keep_vars = true
+
+[[durable_objects.bindings]]
+name = "SIONA"
+class_name = "Siona"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Siona"]
+
+# Sem registro de pedidos de propósito: o endereço do DNS do Chrome contém a sua porta, e o registro a guardaria.
+[observability]
+enabled = false
