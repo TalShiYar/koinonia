@@ -58,4 +58,5 @@ node siona/testes/espelho.mjs 200                 # o mundo-espelho engana?
 SIONA_BASE=http://127.0.0.1:8787 node siona/testes/tempo.mjs 300   # o relógio denuncia? (com wrangler dev ligado)
 node siona/testes/hub.cjs                         # o painel no navegador (precisa do Playwright)
 node siona/testes/hub_real.cjs Pytronicos_1.html  # não mexe no hub? usa a criatura e o gerador verdadeiros (ver o cabeçalho)
+node siona/testes/hub_pelado.cjs                  # aguenta um hub sem peças, criatura defeituosa e sonda que quebra?
 ```
