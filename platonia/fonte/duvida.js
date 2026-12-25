@@ -166,8 +166,8 @@ export function* examinar(x, { jeito: c, t0, desde = null }, { h = 1, ciclo = 0,
     const gama = ng ? Math.max(0, (my - (sxx ? Math.max(0, sxy / sxx) : 0) * mx) / ng) : null, tot = y2 / ny, q2 = med(4, 'e2'), naoVejo = gama == null ? null : Math.min(1, Math.min(q2, gama) / tot), jaSei = Math.max(0, 1 - q2 / tot);
     return { passado: { um: med(4, 'e'), meio: med(2, 'e'), quarto: med(1, 'e') }, partes: { jaSei, exemplos: naoVejo == null ? null : Math.max(0, 1 - jaSei - naoVejo), naoVejo }, pontos: ny, desde: ini, tamanho: n };
 }
-/** Quanto o erro deve cair se o passado ficar `vezes` maior, pela curva de quem ouviu um quarto, metade e tudo: E(N) = a + b/N^g. */
+/** Quanto o erro deve cair se o passado ficar `vezes` maior, pela curva de quem ouviu um quarto, metade e tudo. Se a curva já vem perdendo força, conta que vai perder mais; se parece ganhar força, desconfia e fica com a média. */
 export function ganhoDoPassado({ um, meio, quarto }, vezes = 2) {
-    const d1 = quarto - meio, d2 = meio - um; if (!(d2 > 0) || !(vezes > 1)) return 0; const r = d1 > 0 ? Math.max(0.25, Math.min(1, d2 / d1)) : 0.5, g = -Math.log2(r);
-    return Math.min(0.9, (g < 0.02 ? d2 * Math.log2(vezes) : d2 * r / (1 - r) * (1 - vezes ** -g)) / um);
+    const r1 = meio / quarto, r2 = um / meio; if (!(r2 < 1) || !(vezes > 1)) return 0;
+    return 1 - Math.min(1, r2 > r1 ? r2 * r2 / r1 : Math.sqrt(Math.min(1, r1) * r2)) ** Math.log2(vezes);
 }

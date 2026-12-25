@@ -345,3 +345,5 @@ Escrito em 2026-12-25, 20:38 UTC, com o motor pronto e **antes** de rodar a prov
 **O que já se sabe que ela não faz bem.** Quando a lei do mundo troca no meio, ela quase nunca prova que é preciso esquecer: medido antes, naquele mundo esquecer vale só de 2 a 5%, porque os exemplos parecidos já vêm da lei nova.
 
 A prova é `node platonia/testes/prova_duvida.mjs`.
+
+**Emenda, no mesmo dia: a P-DUV-7 falhou na primeira prova, no Lorenz.** A promessa era de 70% e o dobro do passado entregou 36% (distância média de 34 pontos; o critério era 10). No clima passou: distância de 6,0 pontos a 6 horas e de 2,5 a 1 hora. O erro era da conta: eu seguia a curva em linha reta, e onde o erro já é pequeno isso promete cair quase tudo. A conta nova usa a razão entre um tamanho de passado e o outro, e desconta quando a curva vem perdendo força. **P-DUV-7b**, escrita antes de rodar: o mesmo critério (≤ 10 pontos), em 20 trechos do Lorenz e 14 trechos de clima que ainda não foram usados (começos 2900 e 5750 de cada ano).
