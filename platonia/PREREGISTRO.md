@@ -317,3 +317,31 @@ No ritmo de 25/12 (58 mortes por fome em 66 minutos), são umas 5 horas de simul
 **O que fazer com o resultado.** Nula ou contrária: o empurrão sai do hub, sem terceira contagem. Confirmada: todas as criaturas passam a receber a direção certa, e a metade placebo acaba.
 
 **Conserto.** Ao fechar a Platônia, o módulo pedia 128 MB duas vezes para apressar a limpeza da memória. No celular isso parou a página por 3,0 a 4,7 segundos, quatro vezes numa sessão. Passa a vir desligado; `window.nuncSoproOn = true` religa, para teste, e `nunc.soprar()` pede uma vez.
+
+## 2026-12-25: a dúvida (`fonte/duvida.js`), o que falta para prever melhor?
+
+Escrito em 2026-12-25, 20:38 UTC, com o motor pronto e **antes** de rodar a prova. O que já tinha sido visto: mundos plantados com outras sementes, o Lorenz e um ano de clima real (Jena, 2009), que serviram para montar e ajustar o motor. Os anos de 2010 a 2016 e os preços ficaram guardados, sem abrir, para isto aqui.
+
+**A ideia.** Prever e medir o erro já existia. Faltava perguntar onde está o que falta. Cada coisa que pode faltar vira uma dúvida, e cada dúvida muda uma coisa no jeito de prever: quantos exemplos ouvir, o tamanho do trecho, a hora do ciclo, outra medida, esquecer o passado velho, o eco do último erro, quanto confiar em si. Uma ficha é repartida entre todas. A cada previsão, cada dúvida aposta que o jeito dela erra menos. Só vira certeza quem multiplica a ficha inteira por 20.
+
+**Por que apostar.** Testar vinte ideias na mesma série e ficar com a melhor quase sempre acha uma que só teve sorte. Na aposta, o dinheiro é um só: vinte ideias dividem a mesma ficha, e a chance de alguém chegar a 20 fichas por sorte é de no máximo 1 em 20, por mais que se olhe no meio do caminho (Shafer, 2021; Henzi e Ziegel, 2022; Choe e Ramdas, 2024).
+
+**As três voltas.** (1) O resultado de cada aposta decide o tamanho da seguinte. (2) Cada certeza muda o que ainda falta, e as dúvidas recomeçam a partir dela; se ela deixar de pagar, é desfeita. (3) O que cada tipo de dúvida prometeu e entregou numa série vira crédito e reparte a ficha na série seguinte.
+
+| | pergunta | critério |
+|---|---|---|
+| P-DUV-1 | acha o que falta? | em 40 mundos novos de cada tipo (hora do dia, medida, memória comprida), a falta plantada vira certeza em ≥ 80% |
+| P-DUV-2 | se engana? | em 400 mundos de pura sorte (200 a 1 passo, 200 a 6 passos), com medidas falsas à mão, aceita uma delas ou a hora do dia em ≤ 5% |
+| P-DUV-3 | cumpre o que promete? | somando as certezas (com ≥ 50 previsões depois), entrega ≥ 60% do que prometeu, nos mundos plantados e no clima |
+| P-DUV-4 | ajuda no mundo real? | clima de 2010 a 2016, 21 trechos de 60 dias, a 6 horas: nas últimas 900 previsões erra pelo menos 10% menos que o jeito fixo, em média, e menos em ≥ 17 dos 21 |
+| P-DUV-5 | passa do rival simples? | nos mesmos trechos, a 6 horas, erra menos que o ciclo do dia, em média |
+| P-DUV-6 | e no preço? | BTC e ETH, trechos de 1.000: melhora o jeito fixo (aprende a confiar menos em si), mas não passa de 1% além de repetir o último preço |
+| P-DUV-7 | a promessa "mais passado" vale? | promete × entrega ao dobrar o passado: distância média ≤ 10 pontos, no Lorenz e no clima |
+| P-DUV-8 | sabe quando duvidar? | a faixa de 80% cobre entre 75 e 85% das previsões do clima, e o terço mais duvidoso erra ≥ 1,3 vez o menos duvidoso |
+| P-DUV-9 | aprende de uma série para a outra? | com o crédito de 12 séries do mesmo tipo, descobre antes nos três mundos plantados, com medidas falsas em ≤ 5% |
+
+**Se falhar:** o que falhar fica escrito aqui do mesmo jeito, e a página diz o que a dúvida não sabe fazer.
+
+**O que já se sabe que ela não faz bem.** Quando a lei do mundo troca no meio, ela quase nunca prova que é preciso esquecer: medido antes, naquele mundo esquecer vale só de 2 a 5%, porque os exemplos parecidos já vêm da lei nova.
+
+A prova é `node platonia/testes/prova_duvida.mjs`.
