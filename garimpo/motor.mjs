@@ -15,7 +15,7 @@ export function medidas(a, t) { // tudo com dados até o fim do mês t
   let dy = 0; for (let k = 0; k < 12; k++) dy += a.d[t - k]; let v = []; for (let k = 0; k < 12; k++) v.push(a.v[t - k]); v.sort((x, y) => x - y);
   return { a, dy: dy / a.p[t], q36: a.j[t] / a.j[t - 36] - 1, m12: a.j[t - 1] / a.j[t - 12] - 1, vol: desvio(r), liq: v[5] };
 }
-export function universo(G, t, max) { let u = G.A.map(a => medidas(a, t)).filter(Boolean); if (max) u = u.filter(m => m.liq > 0).sort((x, y) => y.liq - x.liq).slice(0, max); return u; }
+export function universo(G, t, max) { let u = G.A.map(a => medidas(a, t)).filter(m => m && !(m.dy > G.tetoDy)); if (max) u = u.filter(m => m.liq > 0).sort((x, y) => y.liq - x.liq).slice(0, max); return u; }
 const posto = (u, f) => { const o = [...u].sort((x, y) => f(x) - f(y)), m = new Map(); o.forEach((x, i) => m.set(x, i / (o.length - 1 || 1))); return m; };
 export function escolhe(regra, u) { const n = Math.max(3, Math.round(u.length / 5)), topo = f => [...u].sort((x, y) => f(y) - f(x)).slice(0, n);
   if (regra === 'TUDO') return u; if (regra === 'BARATO') return topo(m => m.dy); if (regra === 'CAIDO') return topo(m => -m.q36); if (regra === 'SUBINDO') return topo(m => m.m12); if (regra === 'CHATO') return topo(m => -m.vol);

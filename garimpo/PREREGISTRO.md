@@ -44,3 +44,12 @@ Detalhes de C fixados antes de rodar: 12 ativos diários (BTC, ETH, SOL, BOVA11,
 **Também conto:** as janelas de 5 anos em que MISTURA ganhou de TUDO, e o mesmo teste só nos países sorteados e só nos da minha lista.
 **Se a vantagem do Brasil for real e igual lá fora** (0,40 de força por raiz de ano), espero t bem acima de 3. Se der perto de 0, o resultado do Brasil era sorte ou coisa só daqui.
 **Defeito.** Faltam empresas que morreram e minha lista é de quem é conhecido hoje. Isso ajuda CAIDO e as agitadas, e pode ajudar BARATO.
+
+**E deu FALHA** (t 0,7; vantagem 0,8% ao ano; 13 de 21 países). SUBINDO, que não era a pergunta, deu t 2,7 e 20 de 21.
+
+## F. Confirmação em empresas nunca vistas (escrito antes de baixar)
+
+Só códigos sorteados, sem lista de memória: Xangai (600000 a 603999), Shenzhen (000001 a 002999), Arábia Saudita (1010 a 8310, de 10 em 10, todos), Taiwan balcão (1101 a 9958, 600 códigos), Japão e Hong Kong com 400 códigos novos cada, nenhum repetido do teste E. Mesmas contas e limpeza do E.
+Duas perguntas, SUBINDO e MISTURA. Cada uma PASSA com t >= 2,24 na média das bolsas, positiva nas duas metades e em pelo menos 4 das 6; FALHA com t < 1 ou positiva em menos de 3; senão INDEFINIDA.
+Aviso: Japão e Hong Kong têm empresas novas, mas os mesmos anos do teste E, então valem menos que uma bolsa nova. As bolsas da China têm fama de não premiar o que sobe: o teste pode dar errado.
+**F-2, com as empresas mortas:** fator de alta recente (comprar o que subiu, vender o que caiu) da biblioteca de French em países desenvolvidos fora dos EUA e em emergentes, desde 1990. Só complementar: não tem custo e inclui a venda do que caiu.
