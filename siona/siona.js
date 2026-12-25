@@ -1,5 +1,5 @@
 // ============================================================================
-// S.I.O.N.A. · o módulo do hub · js/modules/OMEGA/siona.js (com siona_nucleo.js NA MESMA PASTA) · v1.0.0 [2026-12-24]
+// S.I.O.N.A. · o módulo do hub · js/modules/OMEGA/siona.js (com siona_nucleo.js NA MESMA PASTA) · v1.0.1 [2026-12-25]
 //
 // O que faz:
 //   • batiza as criaturas (a filha herda a última sílaba da mãe) e as leis provadas; as juízas da T.H.E.M.I.S. votam em qual lei responde por
@@ -11,6 +11,7 @@
 //   Nenhuma criatura vê a senha, muda um LUGAR ou alcança a internet normal. Não mexe em energia, reprodução nem recompensa.
 //
 // Custo: roda no laço do hub, no máximo uma tarefa curta a cada 2 s; a cara (sondaPura, 1 contexto) fica em 1 criatura × ≤ 2 leis a cada 10 s.
+// Não atrapalha o hub: a sonda roda com o caderno de "sentidos sem fonte" e a tipagem do E.R.G.O. guardados à parte, e a N.A.V.A.L.H.A. é só consultada (1.0.1).
 // Memória: ≤ 96 nomes de criatura + 48 leis + 80 leis refutadas. Sem entrar, os nomes vivem só na memória da página.
 // Instala window.siona sozinho. Botão no Painel Avançado do Administrador. Ablação: window.sionaOff = true (para de observar, votar e sugerir).
 // ============================================================================
@@ -18,11 +19,11 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
 
 (() => {
     if (typeof window === 'undefined' || window.siona) return;
-    const CASA = 'siona.caio-marciahelena.workers.dev', PUBLICA_MS = 600e3, CELULAR = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    const MODULO = '1.0.1', CASA = 'siona.caio-marciahelena.workers.dev', PUBLICA_MS = 600e3, CEGA_MS = 600e3, CELULAR = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     const LS = { get: k => { try { return localStorage.getItem('siona.' + k); } catch (_) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem('siona.' + k) : localStorage.setItem('siona.' + k, v); } catch (_) {} } };
     const col = new Colonia(), cons = new Conselho(), ouv = new Ouvido(128), idChave = new Map(), votos = new Map(), ref = new Map();
     let mundo = null, versao = 0, confirmado = false, lido = null, pc = CELULAR ? 'dormindo' : 'procurando', sinaisPC = [], vRastro = 0, visitas = [], recado = '', vestido = '', timer = null, ocupado = false, ultimoTick = -1, giro = 0, ultPasso = 0;
-    const conta = { passos: 0, msMax: 0, testes: 0, votos: 0, eleicoes: 0, leis: 0, vazias: 0, sugestoes: 0, publicou: 0, erros: 0, ultimoErro: '' };
+    const conta = { passos: 0, msSoma: 0, msMax: 0, testes: 0, cegas: 0, votos: 0, eleicoes: 0, leis: 0, vazias: 0, sugestoes: 0, publicou: 0, erros: 0, ultimoErro: '' };
     const erro = e => { conta.erros++; conta.ultimoErro = String((e && e.message) || e).slice(0, 140); };
     for (const [n, u] of [['relay', 'wss://koinonia.caio-marciahelena.workers.dev/pytronicos'], ['parazeta', 'https://parazeta-gateway.caio-marciahelena.workers.dev/'], ['platonia', 'https://talshiyar.github.io/koinonia/platonia/'], ['demo', 'https://talshiyar.github.io/koinonia/demo.html']]) col.lugar(n, u, true, Date.UTC(2026, 11, 24));
 
@@ -43,17 +44,23 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
         for (const [ok, r] of novas.slice(-48).slice(0, 24)) {                                      // fila grande (save com milhares de leis): só as 48 mais novas, que é o que a cidade comporta
             ultimoTick = Math.max(ultimoTick, r.timestamp); const k = ok.split('|'), tr = P?.get?.([...k].sort().join('|')), h = tr?.globalHits || 0, x = tr?.globalMisses || 0, d = dominioDe(k), l = texto(k);
             if (r.result !== true || x >= Math.max(1, h)) { ref.set(l, { d, l }); if (ref.size > 80) ref.delete(ref.keys().next().value); continue; }
-            const autora = window.world?.allEntities?.get?.(r.entityId); try { if (autora && window.navalha?.vazia?.(k, autora)) { conta.vazias++; continue; } } catch (_) {}
+            try { if (window.navalha?.vazia?.(k)) { conta.vazias++; continue; } } catch (_) {}   // sem passar a criatura: com ela, a navalha MEDIRIA a frase nova e mudaria as próprias contas
             ref.delete(l); const c = col.porChave.get(idChave.get(r.entityId)), antes = col.V.size; col.lei(l, d, c ? c.p : 'desconhecida', Math.max(1, h), t, k); if (col.V.size > antes) conta.leis++;
         }
     }
-    // Uma criatura por vez vai à cidade: chama a mãe, testa até 2 leis de um assunto na própria pele (sondaPura) e, se for juíza ali, deixa o voto.
+    // A sondaPura do hub não é pura quando falta um sentido no contexto dela: anota-o em __semFonte (com 3 anotações o gerador cala esse sentido) e
+    // revoga o tipo dele no E.R.G.O. Aqui os dois ficam guardados enquanto a sonda roda. Devolve true, false ou null (a sonda não alcança a lei).
+    function sondar(e, chaves) {
+        const S = window.__semFonte, g = window.ergoTypeProbe;
+        try { window.__semFonte = new Map(); window.ergoTypeProbe = undefined; const r = e.sondaPura(chaves, [{}])?.[0]; return r === null || r === undefined ? null : r !== 0; } finally { window.__semFonte = S || new Map(); window.ergoTypeProbe = g; }
+    }
+    // Uma criatura por vez vai à cidade: chama a mãe, testa até 2 leis de um assunto na própria pele (sondaPura) e, se for juíza ali, deixa o voto. Cada uma tem o seu rodízio de assuntos.
     function passear(t) {
         const V = vivas(); if (!V.length) return; const e = V[giro++ % V.length], c = col.porChave.get(chaveDe(e)); if (!c) return;
         const mae = c.n.split('.').slice(1).join('.'); if (mae) col.usar(mae + '.criatura', 0.3, t);
-        if (T() && !provada(e)) return; const ass = [...new Set([...col.V.values()].filter(v => v.chaves).map(v => v.d))]; if (!ass.length || typeof e.sondaPura !== 'function') return;
-        const d = ass[giro % ass.length], cand = [...col.V.values()].filter(v => v.d === d && v.chaves).sort((a, b) => b.c - a.c || a.nt - b.nt).slice(0, 2); let melhor = null;
-        for (const v of cand) { const r = e.sondaPura(v.chaves, [{}])?.[0]; if (r === null || r === undefined) continue; col.testou(v.n, r !== 0); conta.testes++; col.usar(v.n + '.verdade', 0.1, t); if (r !== 0 && (!melhor || v.ok / v.nt > melhor.ok / melhor.nt)) melhor = v; }
+        if (T() && !provada(e)) return; const livre = v => v.chaves && !(v.cega > t), ass = [...new Set([...col.V.values()].filter(livre).map(v => v.d))]; if (!ass.length || typeof e.sondaPura !== 'function') return;
+        const d = ass[(c.vez = (c.vez | 0) + 1) % ass.length], cand = [...col.V.values()].filter(v => v.d === d && livre(v)).sort((a, b) => b.c - a.c || a.nt - b.nt).slice(0, 2); let melhor = null;
+        for (const v of cand) { const r = sondar(e, v.chaves); if (r === null) { v.cega = t + CEGA_MS; conta.cegas++; continue; } col.testou(v.n, r); conta.testes++; col.usar(v.n + '.verdade', 0.1, t); if (r && (!melhor || v.ok / v.nt > melhor.ok / melhor.nt)) melhor = v; }
         if (melhor && nivel(e, d) >= 2) { const p = T().peso(e.id, d, true); if (p > 0) { if (!votos.has(d)) votos.set(d, new Map()); votos.get(d).set(c.p, { quem: c.p, lei: melhor.n, peso: p }); conta.votos++; } }
     }
     function eleger(t) { for (const d of new Set([...col.V.values()].map(v => v.d))) { col.eleger(d, [...(votos.get(d)?.values() || [])], t); conta.eleicoes++; } votos.clear(); col.esmaecer(t); }
@@ -64,7 +71,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
     const AGENDA = [[olhar, 10e3, 0], [leis, 20e3, 0], [passear, 10e3, 0], [sugerir, 30e3, 0], [eleger, 300e3, Date.now()]];
     function passo() {                                                                          // chamado a cada tique; quase sempre só compara dois números
         const t = Date.now(); if (t - ultPasso < 2000 || window.sionaOff === true) return; const a = AGENDA.find(x => t - x[2] >= x[1]); if (!a) return; ultPasso = a[2] = t;
-        const p = performance.now(); try { a[0](t); } catch (e) { erro(e); } conta.passos++; conta.msMax = Math.max(conta.msMax, performance.now() - p);
+        const p = performance.now(); try { a[0](t); } catch (e) { erro(e); } const ms = performance.now() - p; conta.passos++; conta.msSoma += ms; conta.msMax = Math.max(conta.msMax, ms);
     }
     try { new PerformanceObserver(L => { for (const x of L.getEntries()) try { const u = new URL(x.name); if (/^http/.test(u.protocol) && u.host !== location.host) ouv.chamou(u.hostname, performance.timeOrigin + x.startTime); } catch (_) {} }).observe({ type: 'resource', buffered: true }); } catch (_) {}
 
@@ -142,7 +149,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
         lista('Verdades', m.verdades, v => el('div', LI, `${v.c ? '♛ ' + v.d + '.verdade = ' : ''}${v.n}: ${v.l} · por ${v.a} · ${v.por}`));
         lista('Criaturas', m.criaturas, c => el('div', LI, `${c.viva ? '●' : '○'} ${c.n} · ${c.viva ? 'energia ' + c.e + '%' : 'lembrada'}${c.esp ? ' · sabe de ' + c.esp : ''} · ${c.por}`));
         const bl = m.bloqueios.filter(b => !b.x); lista('Bloqueios aprovados', bl, b => { const x = el('div', LI, `${b.h} · ${b.a}: ${b.por}`); if (confirmado || !mundo) x.append(el('button', BT + 'padding:2px 8px;margin-left:8px;', 'liberar', () => { col.bloquear(b.h, b.a, b.por, Date.now(), false); pinta(); if (confirmado) publicar(); })); return x; });
-        d.append(el('div', H3, 'Por dentro'), el('div', 'opacity:.75;line-height:1.5;overflow-wrap:anywhere;', `versão ${VERSAO} · computador: ${pc} · passos ${conta.passos} (o mais lento ${conta.msMax.toFixed(1)} ms) · leis batizadas ${conta.leis}, vazias recusadas ${conta.vazias} · testes ${conta.testes} · votos ${conta.votos} · sugestões ${conta.sugestoes} · publicações ${conta.publicou} · erros ${conta.erros}${conta.ultimoErro ? ' (' + conta.ultimoErro + ')' : ''}`));
+        d.append(el('div', H3, 'Por dentro'), el('div', 'opacity:.75;line-height:1.5;overflow-wrap:anywhere;', `versão ${MODULO} · computador: ${pc} · passos ${conta.passos} (média ${(conta.msSoma / Math.max(1, conta.passos)).toFixed(1)} ms, o mais lento ${conta.msMax.toFixed(1)} ms) · leis batizadas ${conta.leis}, vazias recusadas ${conta.vazias} · testes ${conta.testes}, fora do alcance ${conta.cegas} · votos ${conta.votos} · sugestões ${conta.sugestoes} · publicações ${conta.publicou} · erros ${conta.erros}${conta.ultimoErro ? ' (' + conta.ultimoErro + ')' : ''}`));
     }
     function porta(d) {
         const s = el('input', IN), c = el('input', IN), k = el('input'), l = el('label', 'display:block;margin:6px 0;'); s.type = 'password'; s.placeholder = 'senha'; s.autocomplete = 'off'; c.value = LS.get('casa') || CASA; c.placeholder = 'endereço do servidor'; k.type = 'checkbox'; l.append(k, ' lembrar neste aparelho por 24 h');
@@ -155,7 +162,7 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
     const achar = (n, m = null) => { if (!m) return col.achar(n); const c = new Colonia(); for (const k of ['lugares', 'bloqueios']) c[k] = new Map(m[k].map(x => [x.n ?? x.h, x])); c.C = new Map(m.criaturas.map(x => [x.n, x])); c.V = new Map(m.verdades.map(x => [x.n, x])); return c.achar(n); };
 
     // ------------------------------------------------------------------ instalação
-    window.siona = Object.freeze({ versao: VERSAO, abrir: abrirPainel, fechar, perguntar: n => { const x = achar(n); if (x) col.usar(n, 1, Date.now()); return x ? fatos(x) : null; }, publicar, leitura: () => ({ ...conta, computador: pc, dentro: !!mundo, confirmado, mapa: versao, criaturas: col.C.size, verdades: col.V.size, cadeiras: [...col.V.values()].filter(v => v.c).map(v => `${v.d}.verdade = ${v.n} (${v.por})`), sugestoes: [...cons.pend.values()].map(s => `${s.quem}: ${s.h}, ${s.por}`), refutadas: ref.size, eventos: col.eventos.slice(-12).map(e => e.txt) }) });
+    window.siona = Object.freeze({ versao: MODULO, nucleo: VERSAO, abrir: abrirPainel, fechar, perguntar: n => { const x = achar(n); if (x) col.usar(n, 1, Date.now()); return x ? fatos(x) : null; }, publicar, leitura: () => ({ ...conta, computador: pc, dentro: !!mundo, confirmado, mapa: versao, criaturas: col.C.size, verdades: col.V.size, cadeiras: [...col.V.values()].filter(v => v.c).map(v => `${v.d}.verdade = ${v.n} (${v.por})`), sugestoes: [...cons.pend.values()].map(s => `${s.quem}: ${s.h}, ${s.por}`), refutadas: ref.size, eventos: col.eventos.slice(-12).map(e => e.txt) }) });
     if (typeof window.registerSimulationLoop === 'function') window.registerSimulationLoop(passo); else setInterval(passo, 2000);
     let n = 0; const iv = setInterval(() => {
         const a = document.getElementById('nuncPlatoniaBotao') || document.getElementById('devBacklogBadge'); if (!a && ++n < 60) return; clearInterval(iv); const b = el('button', 'display:block;width:100%;margin-bottom:10px;background:#171204;border:1px solid #d9a441;color:#ffd88a;padding:8px 12px;border-radius:4px;font:bold 13px monospace;cursor:pointer;', '♛ Abrir S.I.O.N.A. (nomes vivos)', abrirPainel); b.id = 'sionaBotao';
@@ -163,5 +170,5 @@ import { VERSAO, ZONA, Colonia, Conselho, Ouvido, abrirMundo, falar, lerSlot, se
     }, 1000);
     guarda('get').then(async g => { if (g && g.ate > Date.now() && !mundo) { mundo = g.mundo; mundo.lembrar = false; if (await ler()) await confirmar(true); } else if (g) await guarda('delete'); }).catch(() => {});
     procurarPC(); if (!CELULAR) setInterval(procurarPC, 60e3);
-    console.log(`%c♛ S.I.O.N.A. ${VERSAO} instalada: os nomes estão vivos (siona.abrir())`, 'color:#d9a441;font-weight:bold');
+    console.log(`%c♛ S.I.O.N.A. ${MODULO} instalada: os nomes estão vivos (siona.abrir())`, 'color:#d9a441;font-weight:bold');
 })();

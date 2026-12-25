@@ -14,16 +14,17 @@
 | `PATCH_HUB.md` | a única linha que muda no hub | |
 | `testes/` | os testes | |
 
-## Publicar (uma vez)
+## O servidor
 
-1. Cloudflare → **Workers & Pages** → **Create application** → **GitHub** → repositório `koinonia`.
-2. Nome do projeto: `siona`. Build command: vazio. Deploy command:
-   ```
-   npx wrangler deploy -c wrangler.siona.toml
-   ```
-3. **Save and Deploy**. Depois, <https://siona.caio-marciahelena.workers.dev/saude> deve mostrar `{"erro":"sem-dono"}`.
-4. No hub: **♛ Abrir S.I.O.N.A.** → senha → **LINK START** → **Fundação, Chrome e âncora** → copie os dois valores.
-5. Cloudflare → `siona` → **Settings** → **Variables and Secrets** → **Add**, tipo **Secret**: `SIONA_DONO` e `SIONA_SEMENTE` → **Deploy**. Agora `/saude` mostra `ok`.
+No ar desde 25/12/2026: <https://siona.caio-marciahelena.workers.dev/saude> mostra `ok`. Quando algo em `siona/` ou o `wrangler.siona.toml` muda no `main`, a Cloudflare publica sozinha; outros ramos não publicam. Os dois segredos (`SIONA_DONO` e `SIONA_SEMENTE`) moram só lá e sobrevivem às publicações.
+
+Para montar de novo do zero, em outra conta:
+
+1. Cloudflare → **Workers & Pages** → **Create application** → **GitHub** → repositório `koinonia`, nome `siona`, Build command vazio, Deploy command `npx wrangler deploy -c wrangler.siona.toml`. Em **Settings** → **Build**, desligue as publicações de outros ramos.
+2. `/saude` deve mostrar `{"erro":"sem-dono"}`.
+3. No hub: **♛ Abrir S.I.O.N.A.** → senha → **LINK START** → **Fundação, Chrome e âncora** → copie os dois valores.
+4. Cloudflare → `siona` → **Settings** → **Variables and Secrets** → **Add**, tipo **Secret**: `SIONA_DONO` e `SIONA_SEMENTE` → **Deploy**. Agora `/saude` mostra `ok`.
+5. **É o meu selo: publicar** logo em seguida: enquanto o mundo está vazio, a senha certa responde "vazio" e as erradas mostram um espelho, e isso diferencia uma da outra.
 
 ## Computador
 
@@ -45,6 +46,10 @@ Endereços: `http://platonia.lugar.siona.internal/` (com `http://` e a barra no 
 
 `window.sionaOff = true` para as criaturas; tirar a linha do `PATCH_HUB.md` remove tudo.
 
+## O que o módulo não pode fazer no hub
+
+Ele lê as criaturas e as leis provadas, e testa leis com a `sondaPura`. Quando falta um sentido no contexto da sonda, o avaliador do hub o anota em `__semFonte`, e com 3 anotações o gerador para de usá-lo. Por isso a sonda roda com esse caderno (e com a tipagem do E.R.G.O.) guardado à parte, e a N.A.V.A.L.H.A. é consultada sem a criatura, para não medir. A única escrita na simulação é o crédito em `externo` na T.H.E.M.I.S. quando o operador aprova ou recusa uma sugestão. `testes/hub_real.cjs` confere isso.
+
 ## Testes
 
 ```
@@ -52,4 +57,6 @@ node siona/testes/testar.mjs                      # regras, servidor, DNS, compu
 node siona/testes/espelho.mjs 200                 # o mundo-espelho engana?
 SIONA_BASE=http://127.0.0.1:8787 node siona/testes/tempo.mjs 300   # o relógio denuncia? (com wrangler dev ligado)
 node siona/testes/hub.cjs                         # o painel no navegador (precisa do Playwright)
+node siona/testes/hub_real.cjs Pytronicos_1.html  # não mexe no hub? usa a criatura e o gerador verdadeiros (ver o cabeçalho)
+node siona/testes/hub_pelado.cjs                  # aguenta um hub sem peças, criatura defeituosa e sonda que quebra?
 ```
