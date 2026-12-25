@@ -67,6 +67,8 @@ textarea{width:100%;min-height:110px}
 .barras{display:grid;gap:6px;margin:10px 0}
 .barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,6.5em);gap:8px;align-items:center;font-size:14px}
 .barra .trilho{background:var(--line);border-radius:4px;height:16px;overflow:hidden;display:flex}
+.partes{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden;margin:6px 0}.partes .a,.partesLeg .a{background:var(--s1)}.partes .b,.partesLeg .b{background:var(--s2)}.partes .c,.partesLeg .c{background:color-mix(in srgb,var(--mid) 35%,transparent)}.partesLeg{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);flex-wrap:wrap}.legenda.partesLeg i{width:10px;height:10px;border-radius:2px}
+.pede{margin:10px 0}.pede button{text-align:left}.pede p{margin:4px 0 0}#pvRes{scroll-margin-top:64px}#pvRes h3{margin:22px 0 4px}#pvRes .cartao p{margin:0 0 4px}
 .barra .cheio{background:var(--azul);height:100%}.barra .cheio.f{background:var(--fogo)}
 .ok{color:var(--ok);font-weight:600}.ruim{color:var(--ruim);font-weight:600}
 .scroll{overflow-x:auto}
@@ -206,7 +208,9 @@ svg text{fill:var(--mid);font-size:12px}
       <select id="pvFonte"><option value="lorenz">Lorenz (sintética, caótica)</option><option value="passeio">passeio aleatório (sintética, sem padrão)</option><option value="colar">colar números ou CSV</option><option value="binance">preço na Binance</option><option value="openmeteo">temperatura (Open-Meteo)</option></select>
     </div>
     <div id="pvOpc"></div>
-    <div class="ctl"><label for="pvH">Prever a</label><input id="pvH" type="number" min="1" max="48" value="1"><span>passos</span><label for="pvM">trecho</label><input id="pvM" type="number" min="2" max="48" value="8"><label for="pvK">vizinhos</label><input id="pvK" type="number" min="1" max="40" value="8"><label for="pvC">ciclo (0 = nenhum)</label><input id="pvC" type="number" min="0" max="400" value="0"><button id="pvRodar" class="forte">Prever</button></div>
+    <div class="ctl"><label for="pvH">Prever a</label><input id="pvH" type="number" min="1" max="48" value="1"><span>passos</span><label for="pvM">trecho</label><input id="pvM" type="number" min="2" max="48" value="8"><label for="pvK">vizinhos</label><input id="pvK" type="number" min="1" max="40" value="8"><label for="pvC">ciclo (0 = nenhum)</label><input id="pvC" type="number" min="0" max="400" value="0"></div>
+    <div class="ctl"><button id="pvRodar" class="forte">Prever</button><button id="dvRodar" class="forte">Duvidar</button></div>
+    <details><summary>O que é duvidar</summary><p>A dúvida percorre a mesma série prevendo antes de ver, e a cada passo aposta no que pode estar faltando: ouvir mais exemplos, comparar trechos maiores, saber a hora, ter outra medida, confiar menos em si. Uma ficha só é repartida entre todas as dúvidas. Vira certeza quem multiplica a ficha inteira por 20; por pura sorte, isso acontece no máximo 1 vez em 20.</p><p>No fim ela diz o que faltava, do que é feito o erro que sobrou e o que ela pede para errar menos. Se você der, ela confere se valeu o que prometeu. O que aprende numa série muda a aposta na seguinte. As provas e os limites estão no pré-registro (P-DUV).</p></details>
     <div id="pvRes"></div>
     <div id="pvGrafCx" class="grafcx"><svg id="pvGraf" width="100%" height="250" role="img" aria-label="Série real e previsão dos análogos no trecho de teste"></svg><div id="pvDica" class="dica" role="status"></div></div><div id="pvTabela"></div>
   </div></div>

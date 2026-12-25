@@ -8,7 +8,7 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 
 - **No celular ou PC:** `platonia/index.html` é um arquivo só, sem dependências. Abre direto do disco, e pelo GitHub Pages quando o ramo estiver no `main`.
 - **Montar de novo** depois de mexer em `fonte/`: `node platonia/construir.mjs`.
-- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca`, `colecao` ou `resto`. O N.U.N.C. tem os dele: `node platonia/testes/nunc.mjs`.
+- **Testes:** `node platonia/testes/testar.mjs`, ou só uma parte: `lib`, `nuncs`, `caca`, `colecao`, `resto` ou `duvida`. O N.U.N.C. tem os dele: `node platonia/testes/nunc.mjs`.
 
 ## O que tem na página
 
@@ -19,9 +19,20 @@ A ideia vem de *HPMOR*. No cap. 28, Harry faz a Transfiguração parcial pensand
 | Respostas | o que cada uma das seis perguntas respondeu, em que virou, e a próxima pergunta. Os experimentos saíram da página em 23/12/2026; previsões, controles e números continuam no [pré-registro](PREREGISTRO.md), e o código está no git (commit 489517e). |
 | Caça | Nuncs exploradores jogam sopas em leis vizinhas de Life e catalogam naves, piscas e parados, com nome canônico (apgcode), RLE e link "alguém já viu?" para o Catagolue. |
 | Vira-Tempo | o laço do Harry com 181.429 (histórias que se fecham), o rho de Pollard, SAT (só o que mudou × recontar tudo; aceita DIMACS colado) e coloração de mapas com três cores. |
-| Previsão | análogos × persistência × passado embaralhado: Lorenz, passeio aleatório, números colados, Binance, Open-Meteo. |
+| Previsão | análogos × persistência × passado embaralhado: Lorenz, passeio aleatório, números colados, Binance, Open-Meteo. O botão **Duvidar** procura o que falta para errar menos (abaixo). |
 | Biblioteca | a bancada do `atemporal.js`, que mede cada truque contra o jeito ingênuo neste aparelho. |
 | Saída | caixa de saída, avisos, museu (`descobertas/` no GitHub) e futuros compartilhados pela Koinonia. |
+
+## A dúvida (aba Previsão)
+
+A previsão percorre a série prevendo antes de ver. A cada passo, a **dúvida** aposta no que pode estar faltando: ouvir mais ou menos exemplos, comparar trechos maiores, saber a hora do ciclo, ter outra medida, somar o eco do último erro, esquecer o passado velho, confiar menos em si.
+
+- **A ficha é uma só**, repartida entre todas as dúvidas. Vira **certeza** quem multiplica a ficha inteira por 20. Por pura sorte isso acontece no máximo 1 vez em 20 (Shafer 2021, *Testing by betting*; Henzi e Ziegel 2022). A previsão muda na hora, e as apostas recomeçam a partir dela. Certeza que para de pagar é desfeita.
+- **O que sobrou de erro** é separado em três: o que ela já sabe, o que é falta de exemplo e o que não está em nada do que ela vê.
+- **O que ela pede:** mais passado (com uma promessa de quanto vai melhorar) ou outras medidas. Nada é buscado sem o seu toque. Se você der, ela confere se veio o que prometeu.
+- **O que ela aprende:** o que cada tipo de dúvida prometeu e entregou numa série vira crédito e reparte a ficha na série seguinte. Nas séries ao vivo, o palpite fica guardado com data e é conferido quando você volta.
+
+O que ela já mostrou, com critérios escritos antes: a 6 horas, em 21 trechos de clima de 2010 a 2016, 15,5% menos erro que o jeito fixo; em 400 mundos de pura sorte, nenhum engano. **No preço ela não ganha de repetir o último valor**, e diz isso na tela. As dez perguntas, com a que falhou, estão no [pré-registro](PREREGISTRO.md) (P-DUV).
 
 ## Regra de saída
 
@@ -60,7 +71,8 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
   - `nuncs.js`: os seres, a lei que cada um descobre e a colônia.
   - `caca.js`: caça, separação dos objetos, coleção e apgcode.
   - `viratempo.js`: o laço do Harry, fatoração, SAT, cores.
-  - `previsao.js`: previsão por análogos, contra a persistência, o ciclo do dia e o passado embaralhado.
+  - `previsao.js`: previsão por análogos, contra a persistência, o ciclo do dia e o passado embaralhado; e o que cada fonte pode dar quando a dúvida pede.
+  - `duvida.js`: o motor da dúvida (as apostas, as certezas, o exame do que sobrou, a promessa de mais passado, o crédito). `tela_duvida.js`: a tela dela.
   - `bancada.js`: a bancada da biblioteca.
   - `trabalhador.js`: o Worker.
   - `pagina.js` e `saida.js`: a tela.
@@ -70,4 +82,4 @@ A bancada mostra também onde o truque **perde**. Com acontecimentos frequentes,
   - **O experimento** (R10; no R11 a contagem da P-NUNC-4 começa do zero, com 140 mortes por metade): metade das criaturas é empurrada para a direção que já deu mais energia naquele lugar; a outra metade leva a mesma dose para um lado sem relação com o lugar. O painel mostra a dose, as mortes por fome (sem as fugas para a A.R.C.A.) e quanto a página vive com tudo ligado (P-CAIXA-VIDA). Regras no `PREREGISTRO.md`.
 - `termux/copo.mjs`: o C.O.P.O. mede o hub por fora, do Termux do próprio celular: o peso do processo da página, a memória livre e o motivo que o Android deu para cada queda. Um arquivo, sem instalar nada; nada sai do aparelho. `node copo.mjs laudo` responde em UMA sessão quem matou a página, o que encheu, quem guarda e se as novidades têm culpa (P-LAUDO-1 no `PREREGISTRO.md`), e deixa o relatório na pasta Download; `node copo.mjs vigia` deixa um medidor rodando dentro do shell do Android, que continua com o Termux fechado e grava na pasta Download; `node copo.mjs porque` copia para a pasta Download o laudo que o Android guarda quando a página aborta sozinha (rode antes de reiniciar o celular); `node copo.mjs celular` só lê e diz o que mudou no aparelho (versão e data do navegador interno, apps atualizados, memória, disco) e quanto a página pesava em cada queda; `node copo.mjs mortes` mostra só as quedas passadas; `node copo.mjs` mede ao vivo; `node copo.mjs resumo` mostra a tabela.
 - `PREREGISTRO.md`: previsões e critérios.
-- `testes/testar.mjs`: os testes da página. `testes/nunc.mjs`: os do N.U.N.C. (só conta morte do mundo vivo, fuga não é fome, o placebo leva a mesma dose, a soma entre sessões, a P-NUNC-4, a P-CAIXA-VIDA).
+- `testes/testar.mjs`: os testes da página. `testes/prova_duvida.mjs`: a prova da dúvida (mundos com a falta plantada em `testes/mundos.mjs`). `testes/nunc.mjs`: os do N.U.N.C. (só conta morte do mundo vivo, fuga não é fome, o placebo leva a mesma dose, a soma entre sessões, a P-NUNC-4, a P-CAIXA-VIDA).

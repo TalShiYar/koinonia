@@ -53,6 +53,11 @@ const tarefas = {
     *sat({ n, m, dimacs, semente = 1 }) { const P = dimacs ? lerDIMACS(dimacs) : gerarSAT(n, m, sorteio(semente)); const r = yield* corridaSAT(P, { semente }); for (const k in r) delete r[k].resposta; return { n: P.n, m: P.cl.length, ...r }; },
     *cores({ n, m, k = 3, semente = 1 }) { const G = gerarGrafo(n, m, k, sorteio(semente)), P = grafoParaSAT(G), r = yield* corridaSAT(P, { semente }), c = r.muda.ok ? coresDe(G, r.muda.resposta) : null; for (const x in r) delete r[x].resposta; return { G, cores: c, confere: c ? confereCores(G, c) : false, ...r }; },
     *prever({ serie, h, m, k, ciclo }) { return yield* avaliar(serie, { h, m, k, ciclo }); },
+    /** A dúvida: percorre a série apostando no que falta e examina o que sobrou. velho: o jeito de antes de o passado crescer, para conferir a promessa nas mesmas previsões. */
+    *duvidar({ serie, cols, h, m, k, ciclo, credito, velho }) {
+        const op = { h, ciclo, cols }, passo = function* (g, fase) { let r; while (!(r = g.next()).done) yield { ...r.value, fase }; return r.value; }, r = yield* passo(duvidar(serie, { ...op, m, k, credito }), 'apostando'), exame = yield* passo(examinar(serie, r, op), 'examinando');
+        return { ...r, exame, velhoAgora: velho ? (yield* passo(examinar(serie, { jeito: velho.jeito, t0: velho.t0, desde: velho.desde + serie.length - velho.tamanho }, op), 'conferindo')).passado.um : null };
+    },
     *bancada() { return yield* bancada(); },
     futuro(a) { const t = performance.now(), r = futuro(a); return { ...r, ms: performance.now() - t }; },
     conferir({ resposta, s }) { const t = performance.now(), r = conferirFuturo(resposta, s); return { ...r, ms: performance.now() - t }; },
