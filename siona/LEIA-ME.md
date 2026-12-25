@@ -46,6 +46,14 @@ Endereços: `http://platonia.lugar.siona.internal/` (com `http://` e a barra no 
 
 `window.sionaOff = true` para as criaturas; tirar a linha do `PATCH_HUB.md` remove tudo.
 
+## O que mudou na 1.0.2 (só o `siona.js` do hub; o servidor é o mesmo)
+
+- **Sugestão de bloqueio só com o computador ligado.** Até a 1.0.1 o módulo escutava os pedidos da própria página e apontava as fontes do hub (NOAA, Wikipédia, NASA) como relógio suspeito. Agora todo endereço que a página chama entra na lista "da casa" e nunca é sugerido; um bloqueio antigo de um deles aparece com ⚠ e o botão **liberar**.
+- **Lei que vale em qualquer mundo não ganha nome nem cadeira.** Cada lei é testada também em 16 mundos misturados (cada sentido vem de uma criatura e de um momento diferentes). Verdadeira em 80% ou mais deles, sai: `E > 0` sai, `T × T = A × A × A` fica.
+- **Cadeira só para lei testada 4 vezes ou mais e certa em 60% ou mais.** Sem nenhuma assim no assunto, a cadeira fica vazia.
+- **Segredo não fica na tela.** Os valores aparecem como `••••••••••`; **copiar** funciona sem mostrar, e **mostrar** dura 20 segundos. Com o mundo já fundado, o painel não oferece mais sortear outra semente.
+- **Por dentro** mostra os erros, quantas vezes publicou e em quanto tempo o selo apareceu.
+
 ## O que o módulo não pode fazer no hub
 
 Ele lê as criaturas e as leis provadas, e testa leis com a `sondaPura`. Quando falta um sentido no contexto da sonda, o avaliador do hub o anota em `__semFonte`, e com 3 anotações o gerador para de usá-lo. Por isso a sonda roda com esse caderno (e com a tipagem do E.R.G.O.) guardado à parte, e a N.A.V.A.L.H.A. é consultada sem a criatura, para não medir. A única escrita na simulação é o crédito em `externo` na T.H.E.M.I.S. quando o operador aprova ou recusa uma sugestão. `testes/hub_real.cjs` confere isso.
