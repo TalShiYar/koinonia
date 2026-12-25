@@ -12,3 +12,13 @@ Pela régua do `PREREGISTRO.md`, **nenhuma regra valeu**.
 **Refazer.** `node testar.mjs` prova o motor. Os outros recebem a pasta dos dados: `reits.mjs`, `b3lista.mjs`, `brasil.mjs`, `eua.mjs`, `balanco.mjs`, `series.mjs`, `construir.mjs`.
 
 **Janelas curtas (descritivo, `janelas.mjs`).** Brasil, 5 anos: MISTURA perdeu em 0% das janelas, ganhou do CDI em 87% e dobrou em 69%; CAIDO perdeu em 52%. As janelas se sobrepõem: em 18 anos só cabem uns 3 períodos de 5 anos independentes. Multiplicar por 5 em 5 anos: 3,8% dos casos; no quinto mais agitado, 6,6%, mas 34% deles perderam metade ou mais (e faltam as empresas que sumiram).
+
+## Fora do Brasil (testes E e F)
+
+- **E: FALHA.** 21 países, MISTURA +0,8% ao ano, t 0,7, positiva em 13 de 21. Nos 4 países sorteados: +4,4%, t 2,8; nos 17 da lista de memória: +0,1%, t 0,1.
+- **F: MISTURA PASSA por pouco** (+3,3%, t 2,3, 5 de 6; pedia 2,24). **SUBINDO FALHA** (-1,0%, t -0,7, 3 de 6), embora tivesse ido bem no E (t 2,7, 20 de 21).
+- **Tentativas de derrubar o F** (`derruba.mjs`): custo de 1% t 1,5; sem ativos de cotação quebrada t 1,5; começando 1 ou 2 meses depois t 1,8 e 1,7; sem ações paradas t 0,9; só acima de 1 na moeda local t 2,7. O "passa" é frágil.
+- **O que resiste:** nos 27 testes a MISTURA teve queda máxima menor em 24 e retorno por balanço maior em 23. Rendeu mais em 18.
+- **PENEIRA:** queda menor em 23 de 27, mas rendeu mais só em 11. Protege; não rende mais.
+- **F-2, com os mortos, sem custo:** fator de alta recente desde 2007: desenvolvidos fora dos EUA 6,7% (t 2,6), emergentes 9,8% (t 3,8), Japão 0,0%. Inclui vender o que caiu, que a carteira daqui não faz.
+- **Conclusão:** vantagem de retorno da MISTURA fora do Brasil não provada; os 6,7 pontos de vantagem no Brasil são, provavelmente, em boa parte sorte. Vale como regra de cair menos.
