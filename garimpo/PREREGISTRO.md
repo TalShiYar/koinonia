@@ -31,3 +31,16 @@ Detalhes de C fixados antes de rodar: 12 ativos diários (BTC, ETH, SOL, BOVA11,
 **D. EUA com os mortos.** Biblioteca de Kenneth French (todas as ações listadas, inclusive as que saíram). Quinta parte (ou dois décimos) de cada regra contra o mercado inteiro, sem custo: BARATO = dividendo/preço e valor contábil/preço; CAIDO = pior retorno de 60 a 13 meses; SUBINDO = 12 a 2 meses; CHATO = menor variância em 60 dias; LOTERIA = maior variância (o que a PENEIRA joga fora). Pesos por tamanho. Mesma régua da G-1 (t >= 2,9 e as duas metades), e olho à parte de 2000 para cá. "Rende igual com menos balanço" se vê pela razão retorno/balanço acima da renda fixa.
 
 **G-5. Carteiras de mentira (congeladas em 25/12/2026, `carteiras/2026-12-25.json`).** Refeitas a cada 3 meses pela mesma regra, contra TUDO. Se a MISTURA tiver mesmo a vantagem do teste (t 1,7 em 17,8 anos), seriam precisos uns 25 anos para t = 2: meses de carteira de mentira NÃO provam que ela ganha. Servem para achar erro de conta, custo esquecido e dado impossível de obter na hora. Espera-se que CAIDO perca de TUDO no Brasil.
+
+## E. A MISTURA fora do Brasil (escrito antes de baixar qualquer preço destes países)
+
+**Países.** 17 por lista minha de empresas conhecidas (`paises.json`), mais 4 por sorteio de códigos numéricos, para não depender da minha memória: Japão (1301 a 9997), Hong Kong (1 a 3999), Taiwan (1101 a 9958) e Malásia (1015 a 9997 de 4 dígitos), 400 códigos cada, semente 2026. O Brasil fica de fora.
+**Regra.** Idêntica à do Brasil: mesma MISTURA, 3 meses, quinta parte, até 100 mais negociadas, custo 0,30%, sinal desde 12/2006. Mínimo de 25 ativos na data; país que não chega lá por 60 meses sai da conta e é dito.
+**Limpeza, igual para todos.** Retorno mensal acima de +150% ou abaixo de -80% vira 0 (cotação quebrada). Dividendo acima de 40% ao ano tira o ativo naquela data.
+**Prova.** Diferença mensal MISTURA menos TUDO em cada país; média simples dos países vivos no mês.
+- PASSA: t >= 2 na média, positiva nas duas metades, e vantagem positiva em pelo menos 2/3 dos países.
+- FALHA: t < 1, ou vantagem positiva em menos da metade dos países.
+- Entre as duas: INDEFINIDA.
+**Também conto:** as janelas de 5 anos em que MISTURA ganhou de TUDO, e o mesmo teste só nos países sorteados e só nos da minha lista.
+**Se a vantagem do Brasil for real e igual lá fora** (0,40 de força por raiz de ano), espero t bem acima de 3. Se der perto de 0, o resultado do Brasil era sorte ou coisa só daqui.
+**Defeito.** Faltam empresas que morreram e minha lista é de quem é conhecido hoje. Isso ajuda CAIDO e as agitadas, e pode ajudar BARATO.
