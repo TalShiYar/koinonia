@@ -347,3 +347,22 @@ Escrito em 2026-12-25, 20:38 UTC, com o motor pronto e **antes** de rodar a prov
 A prova é `node platonia/testes/prova_duvida.mjs`.
 
 **Emenda, no mesmo dia: a P-DUV-7 falhou na primeira prova, no Lorenz.** A promessa era de 70% e o dobro do passado entregou 36% (distância média de 34 pontos; o critério era 10). No clima passou: distância de 6,0 pontos a 6 horas e de 2,5 a 1 hora. O erro era da conta: eu seguia a curva em linha reta, e onde o erro já é pequeno isso promete cair quase tudo. A conta nova usa a razão entre um tamanho de passado e o outro, e desconta quando a curva vem perdendo força. **P-DUV-7b**, escrita antes de rodar: o mesmo critério (≤ 10 pontos), em 20 trechos do Lorenz e 14 trechos de clima que ainda não foram usados (começos 2900 e 5750 de cada ano).
+
+### Resultado da prova da dúvida (25/12/2026)
+
+| | critério | resultado | |
+|---|---|---|---|
+| P-DUV-1 | acha em ≥ 80% | hora do dia 40 de 40, medida 40 de 40, memória 39 de 40 | passa |
+| P-DUV-2 | se engana em ≤ 5% | 0 de 200 a 1 passo e 0 de 200 a 6 passos | passa |
+| P-DUV-3 | entrega ≥ 60% do que promete | mundos plantados: 97%, 87% e 131%; clima: 97% a 6 horas e 70% a 1 hora | passa |
+| P-DUV-4 | a 6 horas, ≥ 10% menos erro que o jeito fixo, em ≥ 17 de 21 | 15,5% menos, em 21 de 21 (a 1 hora: 4,1% menos, em 17 de 21) | passa |
+| P-DUV-5 | a 6 horas, erra menos que o ciclo do dia, em média | 3,9% menos em média, mas em só 11 dos 21 trechos | passa por pouco |
+| P-DUV-6 | no preço, melhora o jeito fixo e não passa de 1% além de repetir o último preço | 4,6 a 7,3% menos erro que o jeito fixo, e 1,2 a 1,6% **mais** erro que repetir o último preço, em 38 trechos | passa |
+| P-DUV-7 | promessa do passado a ≤ 10 pontos do que entrega | clima 6,0 e 2,5; Lorenz 33,8 | **falha** no Lorenz |
+| P-DUV-7b | a conta nova, em dados novos | Lorenz 9,1 (promete 37%, entrega 34%); clima 5,8 e 2,7 | passa |
+| P-DUV-8 | faixa de 80% cobre 75 a 85%; o terço mais duvidoso erra ≥ 1,3 vez | cobre 80,0% (de 77,9 a 82,0); 1,66 vez | passa |
+| P-DUV-9 | com crédito, descobre antes | 43, 51 e 76 previsões antes (t de 3,0 a 5,8), nenhuma medida falsa em 90 séries | passa |
+
+**O que ela disse sobre cada mundo.** No clima, o que faltava a 6 horas era quase sempre a hora do dia (18 dos 21 trechos); nenhuma das cinco medidas de fora (pressão, umidade, secura do ar, vento, ponto de orvalho) pagou a própria ficha, e mais passado não ajuda (é outra estação do ano). No Lorenz, faltavam exemplos: o dobro do passado tira um terço do erro. No preço, a única coisa que faltava era confiar menos em si, e de 70 a 90% do que acontece não está em nada do que ela vê.
+
+**Nos 14 trechos de clima da prova 7b**, também novos para as outras perguntas: a 6 horas, 23,7% menos erro que o jeito fixo (14 de 14) e 11,2% menos que o ciclo do dia (13 de 14).

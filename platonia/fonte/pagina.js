@@ -37,7 +37,7 @@ function iniciarW() {
 // Modo leve: as tarefas pesadas e de uma vez só rodam num trabalhador descartável, encerrado ao terminar. Medido na D-2026-12-22-04:
 // quase nada fica guardado (menos de 1 MB depois de uma limpeza forçada), mas o lixo entre uma limpeza e outra chegava a ~70 MB,
 // e o celular pode matar a página antes de o navegador limpar. Encerrar o trabalhador devolve tudo de uma vez.
-const AVULSAS = new Set(['harry', 'sat', 'cores', 'prever', 'bancada']), avulsos = new Map();
+const AVULSAS = new Set(['harry', 'sat', 'cores', 'prever', 'duvidar', 'bancada']), avulsos = new Map();
 // Ao fechar a janela dentro do hub: solta o que é grande na hora, sem esperar o navegador limpar.
 function soltarTudo() { guardarCaca(true); for (const w of avulsos.values()) w.terminate(); avulsos.clear(); if (W) W.terminate(); W = null; if (rafD) cancelAnimationFrame(rafD); quadros = []; pts = null; tela = null; document.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; }); document.body.replaceChildren(); }
 if (NO_HUB) window.platoniaSoltar = soltarTudo;
@@ -258,28 +258,31 @@ $('pvFonte').addEventListener('change', () => { opcoesPrevisao(); $('pvC').value
 async function serieEscolhida() {
     const f = $('pvFonte').value; if (f === 'lorenz') return lorenz(1200); if (f === 'passeio') return passeio(1200, (Math.random() * 1e6) | 0); if (f === 'colar') return lerNumeros($('pvColar').value);
     const F = f === 'binance' ? fontes.binance($('pvPar').value.trim().toUpperCase(), $('pvInt').value) : fontes.openMeteo($('pvLat').value, $('pvLon').value);
-    let ult = null; for (const u of [F.url, F.reserva].filter(Boolean)) { try { const r = await fetch(u); if (!r.ok) throw new Error('resposta ' + r.status); return F.ler(await r.json()); } catch (e) { ult = e; } } throw new Error('não deu para buscar os dados (' + ult.message + '); ' + MOLDURA);
+    return F.ler(await buscarJSON([F.url, F.reserva].filter(Boolean)));
 }
-function grafico(serie) {
-    // duas séries, um eixo: o real (azul) e o que os análogos previram (laranja); régua que acompanha o dedo; tabela para quem não enxerga cor
+/** O primeiro endereço que responder. Só é chamado depois de um toque. */
+async function buscarJSON(urls) { let ult = null; for (const u of urls) { try { const r = await fetch(u); if (!r.ok) throw new Error('resposta ' + r.status); return await r.json(); } catch (e) { ult = e; } } throw new Error('não deu para buscar os dados (' + ult.message + '); ' + MOLDURA); }
+function grafico(serie, quem = 'análogos') {
+    // duas séries, um eixo: o real (azul) e o que foi previsto (laranja); régua que acompanha o dedo; tabela para quem não enxerga cor
     const svg = $('pvGraf'), dica = $('pvDica'), w = svg.clientWidth || 600, h = 250, esq = 46, dir = 74, cima = 10, baixo = 26, ult = serie.slice(-120);
     if (!ult.length) { svg.innerHTML = ''; return; }
     const vs = ult.flatMap(s => [s[1], s[2]]), lo = Math.min(...vs), hi = Math.max(...vs), X = i => esq + (w - esq - dir) * i / Math.max(1, ult.length - 1), Y = v => cima + (h - cima - baixo) * (1 - (v - lo) / ((hi - lo) || 1));
     const linha = (k, cor) => `<polyline fill="none" stroke="var(${cor})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${ult.map((s, i) => X(i).toFixed(1) + ',' + Y(s[k]).toFixed(1)).join(' ')}"/>`;
     const yr = Y(ult[ult.length - 1][1]), ya = Y(ult[ult.length - 1][2]), sep = Math.abs(yr - ya) < 14 ? (14 - Math.abs(yr - ya)) / 2 * (yr <= ya ? -1 : 1) : 0;
     const marcas = [lo, (lo + hi) / 2, hi].map(v => `<line class="eixo" x1="${esq}" x2="${w - dir}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke-width="1"/><text x="${esq - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v, Math.abs(hi - lo) < 10 ? 2 : 0)}</text>`).join('');
-    svg.innerHTML = `${marcas}<text x="${esq}" y="${h - 6}">${ult.length} pontos do teste →</text>${linha(1, '--s1')}${linha(2, '--s2')}<text x="${w - dir + 6}" y="${(yr + 4 + sep).toFixed(1)}">real</text><text x="${w - dir + 6}" y="${(ya + 4 - sep).toFixed(1)}">análogos</text><line id="pvRegua" class="eixo" y1="${cima}" y2="${h - baixo}" stroke-width="1" style="display:none;stroke:var(--mid)"/><circle id="pvP1" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2" style="display:none"/><circle id="pvP2" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2" style="display:none"/><rect x="${esq}" y="0" width="${w - esq - dir}" height="${h}" fill="transparent" id="pvAlvo"/>`;
-    const legenda = '<div class="legenda"><span><i style="background:var(--s1)"></i>real</span><span><i style="background:var(--s2)"></i>previsto pelos análogos</span></div>';
+    svg.innerHTML = `${marcas}<text x="${esq}" y="${h - 6}">${ult.length} pontos do teste →</text>${linha(1, '--s1')}${linha(2, '--s2')}<text x="${w - dir + 6}" y="${(yr + 4 + sep).toFixed(1)}">real</text><text x="${w - dir + 6}" y="${(ya + 4 - sep).toFixed(1)}">${quem}</text><line id="pvRegua" class="eixo" y1="${cima}" y2="${h - baixo}" stroke-width="1" style="display:none;stroke:var(--mid)"/><circle id="pvP1" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2" style="display:none"/><circle id="pvP2" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2" style="display:none"/><rect x="${esq}" y="0" width="${w - esq - dir}" height="${h}" fill="transparent" id="pvAlvo"/>`;
+    const legenda = '<div class="legenda"><span><i style="background:var(--s1)"></i>real</span><span><i style="background:var(--s2)"></i>previsto ' + (quem === 'análogos' ? 'pelos análogos' : 'por quem duvida') + '</span></div>';
     $('pvGrafCx').querySelector('.legenda')?.remove(); $('pvGrafCx').insertAdjacentHTML('afterbegin', legenda);
     const alvo = $('pvAlvo'), mostra = ev => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(ult.length - 1, Math.round((ev.clientX - r.left - esq) / ((w - esq - dir) / Math.max(1, ult.length - 1))))), s = ult[i], x = X(i);
         const rg = $('pvRegua'); rg.setAttribute('x1', x); rg.setAttribute('x2', x); rg.style.display = ''; for (const [id, k] of [['pvP1', 1], ['pvP2', 2]]) { const c = $(id); c.setAttribute('cx', x); c.setAttribute('cy', Y(s[k])); c.style.display = ''; }
-        dica.replaceChildren(); const lin = (t) => { const d = document.createElement('div'); d.textContent = t; return d; }; dica.append(lin('ponto ' + s[0])); const a = lin('real ' + fmt(s[1], 3)), b = lin('análogos ' + fmt(s[2], 3)), c = lin('persistência ' + fmt(s[3], 3)); const cc = s[4] == null ? null : lin('ciclo ' + fmt(s[4], 3)); a.prepend(Object.assign(document.createElement('i'), { style: 'background:var(--s1)' })); b.prepend(Object.assign(document.createElement('i'), { style: 'background:var(--s2)' })); dica.append(a, b, c, ...(cc ? [cc] : []));
+        dica.replaceChildren(); const lin = (t) => { const d = document.createElement('div'); d.textContent = t; return d; }; dica.append(lin('ponto ' + s[0])); const a = lin('real ' + fmt(s[1], 3)), b = lin(quem + ' ' + fmt(s[2], 3)), c = lin('persistência ' + fmt(s[3], 3)); const cc = s[4] == null ? null : lin('ciclo ' + fmt(s[4], 3)); a.prepend(Object.assign(document.createElement('i'), { style: 'background:var(--s1)' })); b.prepend(Object.assign(document.createElement('i'), { style: 'background:var(--s2)' })); dica.append(a, b, c, ...(cc ? [cc] : []));
         dica.style.display = 'block'; const dw = dica.offsetWidth; dica.style.left = Math.max(0, Math.min(w - dw, x + 12 + dw > w ? x - dw - 12 : x + 12)) + 'px'; dica.style.top = (svg.offsetTop + 8) + 'px'; };
     const some = () => { dica.style.display = 'none'; for (const id of ['pvRegua', 'pvP1', 'pvP2']) $(id).style.display = 'none'; };
     alvo.addEventListener('pointermove', mostra); alvo.addEventListener('pointerdown', mostra); alvo.addEventListener('pointerleave', some);
-    $('pvTabela').innerHTML = `<details><summary>Ver como tabela</summary><div class="scroll"><table><thead><tr><th>Ponto</th><th>Real</th><th>Análogos</th><th>Persistência</th>${ult[0][4] == null ? '' : '<th>Ciclo</th>'}</tr></thead><tbody>${ult.map(s => `<tr><td>${s[0]}</td><td>${fmt(s[1], 3)}</td><td>${fmt(s[2], 3)}</td><td>${fmt(s[3], 3)}</td>${s[4] == null ? '' : `<td>${fmt(s[4], 3)}</td>`}</tr>`).join('')}</tbody></table></div></details>`;
+    $('pvTabela').innerHTML = `<details><summary>Ver como tabela</summary><div class="scroll"><table><thead><tr><th>Ponto</th><th>Real</th><th>${quem === 'análogos' ? 'Análogos' : 'Dúvida'}</th><th>Persistência</th>${ult[0][4] == null ? '' : '<th>Ciclo</th>'}</tr></thead><tbody>${ult.map(s => `<tr><td>${s[0]}</td><td>${fmt(s[1], 3)}</td><td>${fmt(s[2], 3)}</td><td>${fmt(s[3], 3)}</td>${s[4] == null ? '' : `<td>${fmt(s[4], 3)}</td>`}</tr>`).join('')}</tbody></table></div></details>`;
 }
 $('pvRodar').addEventListener('click', async () => {
+    if (DV && DV.ocupada) { estado('A dúvida ainda está rodando. Espere ou toque em Parar.'); return; }
     $('pvRes').textContent = 'preparando…'; let x; try { x = await serieEscolhida(); } catch (e) { $('pvRes').textContent = e.message; return; }
     if (x.length < 120) { $('pvRes').textContent = `Só ${x.length} números: são precisos pelo menos 120.`; return; } if (x.length > 3000) x = x.slice(-3000);
     const h = Math.max(1, +$('pvH').value | 0), m = Math.max(2, +$('pvM').value | 0), k = Math.max(1, +$('pvK').value | 0), ciclo = Math.max(0, +$('pvC').value | 0);
