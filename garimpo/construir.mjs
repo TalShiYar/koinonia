@@ -1,0 +1,2 @@
+import fs from 'node:fs'; const S = process.argv[2]; if (S) { const enx = f => Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(`${S}/${f}_saida.json`))).filter(([k]) => k !== 'macacos')); fs.writeFileSync('placar.json', JSON.stringify({ brasil: enx('brasil'), reits: enx('reits') })); }
+const l = f => JSON.parse(fs.readFileSync(f)); fs.writeFileSync('index.html', fs.readFileSync('molde.html', 'utf8').replace('/*DADOS*/0', () => JSON.stringify({ s: l('series.json'), p: l('placar.json'), c: l('carteiras/2026-12-25.json') }).replace(/</g, '\\u003c')));
