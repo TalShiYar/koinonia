@@ -292,3 +292,28 @@ A bancada tem o módulo de verdade, a velocidade e o custo de movimento do hub. 
 - **O que fazer com o resultado, escrito antes.** Se as duas derem nula com a dose na faixa, a recomendação é tirar o empurrão do hub. Se uma confirmar, repetir com contagem nova antes de usar.
 
 **P-CAIXA-VIDA**, a página vive o bastante com a CAIXA-LOTE e o N.U.N.C. ligados? O teste da queda (P-QUEM-1) foi encerrado sem culpado e saiu do módulo; nada mais é desligado sozinho. O painel soma os minutos e as quedas desde o R10 e para na primeira linha cruzada. **Absolvida:** 44 min sem queda, 63 com uma, 82 com duas, 101 com três. **Suspeita forte:** 3 quedas em até 12 min, 4 em 31, 5 em 50, 6 em 69. Só vale com o celular reiniciado no dia, o que o painel não tem como saber. Fechar por conta própria não é queda. Aposta: absolvida (0,85).
+
+## 2026-12-25: a mesma pergunta, com uma régua que enxerga (NUNC-R11, D-2026-12-25-05)
+
+Escrito antes de qualquer sessão com o R11.
+
+**O que já se viu.** A P-NUNC-1 e a P-NUNC-2 travaram NULAS em 24/12, com a dose na faixa (z 0,97 e t −0,13). Depois da trava a conta continuou andando: em 25/12, às 15:06, COM tinha 83 mortes por fome em 141.284 criatura·tiques e SEM 90 em 109.675, z 2,16. Isso não vale como prova: é a mesma contagem, olhada várias vezes. A P-NUNC-1 fica NULA.
+
+**Desvio declarado.** Em 23/12 ficou escrito: "se as duas derem nula com a dose na faixa, a recomendação é tirar o empurrão do hub". Não estou seguindo essa linha agora, uma vez só. O motivo é a régua: com 40 mortes por metade, a P-NUNC-1 só enxergava um corte de 43% nas mortes, e o celular aponta uns 28%.
+
+| id | regra | aposta |
+|---|---|---|
+| P-NUNC-4 | a conta da P-NUNC-1 (mortes por fome por criatura·tique, COM menor, z ≥ 2 confirma, z ≤ −2 é contrária, no meio é nula), contada do zero a partir da primeira carga do R11, com ≥ 140 mortes em cada metade. Olhada uma vez: trava na primeira gravação que atingir o mínimo | 0,25 de confirmar |
+
+**Quanto a regra erra** (20.000 simulações por linha, parando quando as duas metades chegam ao mínimo):
+
+| mínimo por metade | sem efeito: confirma por engano | corte de 20% | corte de 27% | corte de 43% |
+|---|---|---|---|---|
+| 40 (P-NUNC-1) | 1,7% | 18% | 32% | 75% |
+| **140 (P-NUNC-4)** | **2,1%** | **48%** | **78%** | **99,8%** |
+
+No ritmo de 25/12 (58 mortes por fome em 66 minutos), são umas 5 horas de simulação.
+
+**O que fazer com o resultado.** Nula ou contrária: o empurrão sai do hub, sem terceira contagem. Confirmada: todas as criaturas passam a receber a direção certa, e a metade placebo acaba.
+
+**Conserto.** Ao fechar a Platônia, o módulo pedia 128 MB duas vezes para apressar a limpeza da memória. No celular isso parou a página por 3,0 a 4,7 segundos, quatro vezes numa sessão. Passa a vir desligado; `window.nuncSoproOn = true` religa, para teste, e `nunc.soprar()` pede uma vez.
