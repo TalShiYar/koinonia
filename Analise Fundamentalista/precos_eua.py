@@ -65,8 +65,8 @@ def rendimentos(d, cache):
     return P, pd.concat(saida, ignore_index=True)
 
 
-def confere(R, P):  # amostra de empresas que ainda existem, 12 meses de 30/09 a 30/09, contra o Yahoo (preço ajustado só por desdobramento)
-    vivos = R[(R.de == P[-2]) & (R.fundos >= 20)]; random.seed(7); am = random.sample(sorted(vivos.ticker), 140); dif = []; R = R.set_index(['cik', 'de']).sort_index(); cik = vivos.set_index('ticker').cik
+def confere(R, P, E):  # amostra de empresas com balanço que ainda existem, 12 meses de 30/09 a 30/09, contra o Yahoo (preço ajustado só por desdobramento)
+    vivos = R[(R.de == P[-2]) & (R.fundos >= 20) & R.cik.isin(E)]; random.seed(7); am = random.sample(sorted(vivos.ticker), 140); dif = []; R = R.set_index(['cik', 'de']).sort_index(); cik = vivos.set_index('ticker').cik
 
     def um(t):
         try:
@@ -109,7 +109,7 @@ def main():
         json.dump(O, f, separators=(',', ':'))
     print('precos.json', os.path.getsize(p) // 1024, 'KB,', len(S), 'empresas com balanço e preço')
     if a.confere:
-        confere(R, P)
+        confere(R, P, E)
 
 
 if __name__ == '__main__':

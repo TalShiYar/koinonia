@@ -120,3 +120,11 @@ REIT é o primo americano do FII. O estudo dizia que a base americana não os id
 - **REIT-1.** As mesmas criaturas, sem treino novo, na prova com trimestres, corrigidas só nos REITs. Passa se ganhar do ingênuo com t ≥ 2 e 7 de 10 anos em cada pergunta. Ao lado, o contador.
 - **REIT-2.** Pergunta nova, a que interessa a quem vive de renda: **o próximo balanço vai mostrar pelo menos 10 % menos dividendos pagos?** Criaturas novas, mesma receita, aprendem com todas as empresas que pagam dividendos e são corrigidas só nos REITs. Rival: a regra do contador de renda, "quem paga mais do que a operação gera, corta" (dividendos ÷ dinheiro da operação). Passa se ganhar dela com t ≥ 2 e 7 de 10 anos.
 - **REIT-3.** Embaralhado entre 45 e 55 na pergunta nova.
+
+### Lacre da renda (escrito depois da prova REIT-2 e antes de lacrar)
+
+A prova deu 82,1 nos REITs (pior ano 73,5) e 80,2 em todas as que pagam dividendos (pior ano 77,8). O lacre vai em `eua/palpites-renda/`, com quem fecha o próximo ano em 20/12/2026 ou depois. **Passa** com pelo menos 70 nos REITs e 75 em todas (o pior ano, arredondado para baixo de 5 em 5) e pelo menos 100 REITs com resposta. **Cai** se uma das duas ficar em 50 ou menos. Correção junto com a do lacre americano: 31/05/2027 e, a que vale, 31/10/2027.
+
+### Acrescentado ao teste com dinheiro DEPOIS de ver o resultado (só para conferir; não muda a régua)
+
+O SPY saiu com −47 % e +98 % em dois anos seguidos: um fundo declarou a quantidade errada em 30/09/2021. O SPY passou a vir do Yahoo. E entrou uma quinta tentativa de derrubar: apagar cotações que saltam e voltam no trimestre seguinte.
