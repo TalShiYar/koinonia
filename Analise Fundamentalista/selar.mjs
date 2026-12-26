@@ -1,0 +1,9 @@
+// node selar.mjs [referencia.json] : faz a prova, grava resultado.json e LACRA os palpites em palpites/<data>.json + .sha256. Nunca escreve por cima de um lacre.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import * as M from './motor.mjs';
+const aqui = f => new URL(f, import.meta.url), sha = b => crypto.createHash('sha256').update(b).digest('hex'), bruto = fs.readFileSync(aqui('./dados/balancos.json')), D = JSON.parse(bruto), A = M.acervo(D); let e = M.inicio(D); while (e.passo < M.PASSOS.length) e = M.passo(A, e);
+const R = M.placar(e), ref = process.argv[2] && JSON.parse(fs.readFileSync(process.argv[2])), velho = fs.existsSync(aqui('./resultado.json')) ? JSON.parse(fs.readFileSync(aqui('./resultado.json'))) : null;
+for (const q of ['A', 'B']) R[q].profissional = ref ? 100 * M.media(ref[q].anos.map(a => a.profissional)) : velho?.[q].profissional;
+fs.writeFileSync(aqui('./resultado.json'), JSON.stringify({ dados: e.dados, versao: M.VERSAO, ...R, anos: Object.fromEntries(['A', 'B'].map(q => [q, e.anos[q].map(l => ({ ano: l.ano, n: l.n, sim: l.sim, criaturas: M.media(l.casas), ingenuo: l.ingenuo, contador: l.contador }))])) }, (k, v) => typeof v === 'number' ? Math.round(v * 1e3) / 1e3 : v, 1));
+const alvo = `./palpites/${D.coletado}.json`; if (fs.existsSync(aqui(alvo))) { console.log(alvo, 'já está lacrado; não mexo.'); process.exit(0); }
+const txt = JSON.stringify(M.lacra(A, e, { dados_sha256: sha(bruto), motor_sha256: sha(fs.readFileSync(aqui('./motor.mjs'))) }), null, 0).replace(/\{"cnpj"/g, '\n{"cnpj"') + '\n'; fs.writeFileSync(aqui(alvo), txt); fs.writeFileSync(aqui(alvo.replace('.json', '.sha256')), `${sha(txt)}  ${D.coletado}.json\n`);
+const l = JSON.parse(txt); console.log(alvo, l.palpites.length, 'empresas;', l.palpites.filter(p => p.B !== null).length, 'com palpite de prejuízo; lições', l.licoes, 'sha256', sha(txt));
