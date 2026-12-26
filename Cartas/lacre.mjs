@@ -5,8 +5,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { nota } from '../Analise Fundamentalista/motor.mjs';
 const [, , modo, pasta] = process.argv, sha = b => crypto.createHash('sha256').update(b).digest('hex'), aqui = f => new URL(f, import.meta.url), le = f => JSON.parse(fs.readFileSync(path.join(pasta, f))), RAIZ = { ingles: '', japones: 'jp/' };
 export function corrige(l, precos) { // precos(mercado, data) → [[coleção, produto, acabamento, mercado, menor]]
-    const out = {}; for (const m of ['ingles', 'japones']) { const P = d => new Map(precos(m, d).map(([, id, sub, a, b]) => [id + '|' + sub, [a, b]])), a = P(l.foto), b = P(l.corrige_em), v = []; for (const [k, s] of l.palpites[m]) { const x = a.get(k), y = b.get(k); if (x && y) v.push([s, Math.min(y[0], y[1] || y[0]) / Math.max(x[0], x[1] || 0) - 1, x[1] ? x[1] / x[0] : 0]); }
-        const meio = v.map(x => x[1]).sort((p, q) => p - q)[v.length >> 1], g = v.map(x => +(x[1] > meio)); out[m] = { palpites: l.palpites[m].length, responderam: v.length, nota: nota(g, v.map(x => x[0])), anuncio_perto_do_mercado: nota(g, v.map(x => x[2])) }; }
+    const out = {}; for (const m of ['ingles', 'japones']) { const P = d => new Map(precos(m, d).map(([, id, sub, a, b]) => [id + '|' + sub, [a, b]])), a = P(l.foto), b = P(l.corrige_em), v = []; for (const [k, s] of l.palpites[m]) { const x = a.get(k), y = b.get(k); if (x && y) v.push([s, Math.min(y[0], y[1] || y[0]) / Math.max(x[0], x[1] || 0) - 1, x[1] ? x[1] / x[0] : 0, x[1] && y[1] ? y[1] / x[1] : NaN]); }
+        const w = v.filter(x => Number.isFinite(x[3])), mb = w.map(x => x[3]).sort((p, q) => p - q)[w.length >> 1], meio = v.map(x => x[1]).sort((p, q) => p - q)[v.length >> 1], g = v.map(x => +(x[1] > meio)); out[m] = { palpites: l.palpites[m].length, responderam: v.length, nota: nota(g, v.map(x => x[0])), anuncio_perto_do_mercado: nota(g, v.map(x => x[2])), so_informa_pelo_menor_anuncio: nota(w.map(x => +(x[3] > mb)), w.map(x => x[0])) }; }
     out.veredito = out.ingles.nota <= 50 ? 'CAI' : out.ingles.nota >= l.regua ? 'PASSA' : 'INDEFINIDA'; return out;
 }
 if (modo === 'lacra') {

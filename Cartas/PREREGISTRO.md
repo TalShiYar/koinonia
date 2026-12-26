@@ -30,3 +30,9 @@ Respostas do operador: vende para loja ou para outra pessoa, **quem pagar mais**
 - **CARTA-5, só para descrever:** a nota separada em cartas soltas e produtos fechados.
 - **CARTA-6, resposta rápida.** A mesma prova com guarda de **1 mês** em vez de 6: 22 compras, de fevereiro de 2025 a novembro de 2026, que não se cruzam. Conta honesta. Passa se ficar 3 pontos acima da melhor regra, com t ≥ 2 e acima de 50 em pelo menos 17 das 22.
 - **Se a CARTA-6 passar,** lacro os palpites com os preços de 25/12/2026, para corrigir com os de 25/01/2027. O lacre **passa** com nota de pelo menos o pior mês da prova, arredondado para baixo de 5 em 5 (nunca menos de 52), e **cai** com 50 ou menos.
+
+## Acrescentado depois de ver os resultados (27/12/2026, UTC)
+
+- Opção `menor`: estudar e julgar pelo menor anúncio do dia contra o menor anúncio do fim. Criada ao conferir se um teste por fotos no Brasil funcionaria; derrubou a conclusão das duas primeiras rodadas.
+- Rival "anúncio longe do mercado (barato)". É o contrário de um que já existia.
+- `lacre.mjs corrige` passa a mostrar também a nota pelo menor anúncio, só para informar. A régua do lacre não mudou.

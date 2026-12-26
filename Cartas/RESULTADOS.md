@@ -1,6 +1,30 @@
 # Cartas de Pokémon: o que o reconhecimento mostrou (26/12/2026)
 
-**Há um padrão, mas quase todo ele cabe numa regra simples: anúncio perto do preço de mercado. Vendendo para loja, ele não paga a conta.**
+**Há um padrão pequeno e constante: nota 57,5, só 2,5 pontos acima da melhor regra simples. Não passa na minha régua de 3 pontos. O 65,4 publicado antes era quase todo atraso do preço de mercado.**
+
+> **Segunda correção (27/12/2026, UTC): o 65,4 não era dinheiro.** O "preço de mercado" da fonte anda atrasado em relação aos anúncios. As criaturas aprenderam a prever esse atraso. Julgadas pelo **menor anúncio de hoje contra o menor anúncio de seis meses depois**, que é o que se paga e se cobra, as mesmas favoritas tiram **46,5** (acima de 50 em 2 de 17) e sobem 17 %, contra 26 % da carta do meio da fila. A "conta honesta" da segunda rodada também enganava: ela premia carta com pouca diferença entre os dois preços. Tudo o que vem abaixo da linha "O que mostrava a primeira versão" fica como registro, e não como conclusão.
+
+## A conta que vale: menor anúncio contra menor anúncio
+
+As criaturas estudam de novo, agora com essa resposta. Criada depois de ver os resultados anteriores; 17 compras de 6 meses.
+
+| prova | criaturas | melhor regra simples | vantagem |
+|---|---|---|---|
+| decidindo com os preços do mesmo dia | 64,6 | "anúncio barato perto do mercado sobe" 63,9 | +0,7 (t 2,0 · 12 de 17): empate |
+| **decidindo com os preços do mês anterior** | **57,5** (17 de 17; pior 54,6) | a mesma regra, 55,0 | **+2,5** (t 8,0 · 17 de 17) |
+| o mesmo, só de US$ 20 para cima | 56,8 (17 de 17) | 53,3 | +3,5 (t 2,9 · 13 de 17) |
+| o mesmo, guardando 1 mês | 55,8 (22 de 22) | 53,6 | +2,2 (t 4,3 · 18 de 22) |
+| o mesmo, embaralhado | 48,7 | | |
+
+A linha em negrito é a mais confiável: no mesmo dia, um anúncio muito baixo pode ser só uma carta gasta, que some da lista e dá a impressão de alta.
+
+**Em dinheiro** (carta do meio da fila, 6 meses, média das 17 compras): favoritas +40 %, todas +26 %. Vendendo para loja a 70 %: −2 % contra −12 %. A 45 %: −37 %. O período foi de alta forte, e a vantagem varia de 0 a 31 pontos conforme a compra.
+
+**O lacre de 25/01/2027** é do modelo antigo. Ele pode passar na régua escrita e mesmo assim não valer dinheiro: na prova de um mês, julgado pelo menor anúncio, tira 43,8. A correção mostrará as duas contas.
+
+**No Brasil, por fotos, não dá para testar.** Com um padrão deste tamanho, seriam precisas umas 240 cartas em duas datas para separar de sorte.
+
+## O que mostrava a primeira versão
 
 > **Correção no mesmo dia.** A primeira versão dizia que elas ganhavam de 65 a 55 da melhor regra simples. Faltava um rival, criado depois: "carta cujo menor anúncio está perto do preço de mercado sobe". Sozinho ele tira 61,4. A vantagem delas cai para 4,0 pontos (t 4,6, 14 de 17), e para 2,4 na conta honesta.
 
