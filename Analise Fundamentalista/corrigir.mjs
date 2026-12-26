@@ -1,0 +1,5 @@
+// node corrigir.mjs [balancos.json] : confere o lacre de cada arquivo de palpites/ e corrige com os balanços que já saíram.
+// Antes: python3 coletor.py --de-novo. As datas que valem (30/04/2027 e, a definitiva, 31/08/2027) estão no PREREGISTRO.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import { corrige } from './motor.mjs';
+const aqui = f => new URL(f, import.meta.url), D = JSON.parse(fs.readFileSync(process.argv[2] || aqui('./dados/balancos.json')));
+for (const f of fs.readdirSync(aqui('./palpites')).filter(f => f.endsWith('.json')).sort()) { const b = fs.readFileSync(aqui('./palpites/' + f)), s = crypto.createHash('sha256').update(b).digest('hex'), c = fs.readFileSync(aqui('./palpites/' + f.replace('.json', '.sha256')), 'utf8').split(' ')[0]; if (s !== c) { console.log(f, 'LACRE ROMPIDO: o arquivo não é o que foi lacrado.'); process.exitCode = 1; continue; } console.log(f, 'lacre inteiro', s); console.log(JSON.stringify(corrige(JSON.parse(b), D), (k, v) => typeof v === 'number' ? Math.round(v * 10) / 10 : v, 1)); }

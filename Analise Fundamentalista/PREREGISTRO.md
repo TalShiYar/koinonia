@@ -39,3 +39,10 @@ As 40 criaturas de cada pergunta (5 casas de 8) estudam todas as respostas publi
 **Limites sabidos.** A CVM guarda só a última versão de cada balanço. Empresas do mesmo grupo não são independentes, então a margem de verdade é um pouco maior que a calculada. Os palpites usam só o balanço anual: três trimestres de 2026 já são públicos e elas não os leram.
 
 Prever o balanço não é ganhar na bolsa: o preço costuma já saber. Isto é pesquisa, não recomendação de investimento.
+
+## Emendas (18:34 UTC, antes de rodar o motor novo)
+
+- **Espiada no futuro, minúscula, no programa do estudo.** A régua que diz "esta margem é maior que 92 de cada 100" era feita só com balanços que mais tarde tiveram resposta. Quem ainda não sabe o futuro não sabe quais são. A régua passa a usar todos os balanços já entregues. É preciso para a AN-5 valer.
+- As linhas repetidas estragavam 28 dos 7.177 balanços que entram (ativo contado 2 ou 3 vezes), não 67; os outros caem fora pelas regras de entrada.
+- Quatro dos 32 sentidos do estudo são **mudos no Brasil** (recompra, emissão de ações, lucros retidos e número de ações): a CVM não tem código fixo para eles. Ficam no motor, para ele ser o mesmo que foi medido, e a tela não os usa como explicação.
+- `referencia.py` é o programa do estudo com essas duas correções. A AN-6 compara o motor novo com ele.
