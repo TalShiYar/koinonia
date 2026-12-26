@@ -27,6 +27,10 @@
 //   nunc.abrir()   ·   nunc.leitura().txt   ·   nunc.platonia()
 // Custo: O(1) por criatura por tique (anel de 6, 9 direções), O(N) uma vez por tique para achar as mortes.
 //
+// SOMBRA-R1 [2026-12-26] — D-2026-12-26-11
+//   Consertado: com Os Analistas (ou a Platônia do GitHub) abertos, a varredura do hub esbarrava na janela a cada 5 s: faixa vermelha
+//   "SecurityError … 'constructor' from 'Window'" e um CRASH SNAPSHOT baixado por vez. As janelas agora moram numa shadow root, fora do
+//   alcance dessa varredura. E a janela volta a caber na tela quando o zoom muda. Ablação: window.sombraOff = true.
 // ANALISTAS-B1 [2026-12-26] — D-2026-12-26-10
 //   • um botão a mais no Painel Avançado, logo abaixo do "Abrir N.U.N.C.": "Os Analistas", as criaturas que leem balanços. A página vem do GitHub
 //     (precisa de internet) e só é carregada no toque; "voltar" tira tudo da memória. Nada mais mudou neste arquivo. Ablação: window.analistasOff = true
@@ -224,6 +228,13 @@
     const sopro = { pedidos: 0, confirmados: 0, falhou: 0 };
     const vigia = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(() => { sopro.confirmados++; }) : null;
     function soprar(aMao) { if (aMao !== true && window.nuncSoproOn !== true) return; sopro.pedidos++; if (vigia) vigia.register({ n: sopro.pedidos }, 1); try { new ArrayBuffer(128 * 1048576); } catch (_) { sopro.falhou++; } }
+    // [SOMBRA-R1 2026-12-26] Uma janela (iframe) solta na página vira window[0]. As varreduras do hub (scanModuleGrowth a cada 5 s, capGrowingFields a cada 30 s) leem tudo o que há em window,
+    // esbarram na página que vem do GitHub e o navegador barra: "SecurityError … 'constructor' from 'Window'", faixa vermelha e um CRASH SNAPSHOT baixado por vez. Dentro de uma shadow root ela não aparece em window.
+    function naSombra(caixa, f) {
+        if (!caixa.attachShadow || window.sombraOff === true) { caixa.append(f); return; }
+        let g = caixa.querySelector(':scope > [data-sombra]'); if (!g) { g = document.createElement('div'); g.dataset.sombra = '1'; g.style.cssText = 'flex:1; min-height:0; display:flex;'; g.attachShadow({ mode: 'open' }); caixa.append(g); }
+        g.shadowRoot.append(f);
+    }
     function soltarJanela() {
         if (!pl.frame) return; try { pl.frame.contentWindow.platoniaSoltar?.(); } catch (_) {}   // a versão do GitHub é de outro endereço: não dá para tocar nela
         pl.frame.remove(); pl.frame = null; setTimeout(soprar, 250); setTimeout(soprar, 2500);
@@ -246,7 +257,7 @@
         f.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen'); f.name = 'platonia-no-hub';   // R4: a página entra em modo leve (memória)
         // blob: e não srcdoc — num srcdoc, os links "#aba" da página apontariam para o endereço do hub
         if (pl.online) f.src = PAGES_PLATONIA; else { pl.url = URL.createObjectURL(new Blob([PAGINA_PLATONIA], { type: 'text/html' })); f.src = pl.url; }
-        pl.caixa.append(f); pl.frame = f; pl.caixa.style.display = 'flex';
+        naSombra(pl.caixa, f); pl.frame = f; pl.caixa.style.display = 'flex';
         pl.rotulo.textContent = `🌌 Platônia${pl.online ? ' (GitHub)' : ''} · a simulação continua atrás, mais devagar`;
         pl.troca.textContent = pl.online ? 'usar a guardada' : 'usar a do GitHub'; pl.troca.style.display = PAGINA_PLATONIA ? '' : 'none';
         ev(`Platônia aberta (${pl.online ? 'versão do GitHub' : 'versão guardada no nunc.js'})`);
@@ -285,9 +296,10 @@
             const hd = document.createElement('div'); Object.assign(hd.style, { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 8px', background: '#1c1408', borderBottom: '1px solid #ffae42', color: '#ffd9a0', font: '600 14px system-ui' });
             const rot = document.createElement('span'); rot.style.flex = '1'; const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕ voltar'; Object.assign(x.style, { minHeight: '44px', margin: '0', padding: '6px 14px', borderRadius: '6px', border: '1px solid #ffae42', background: '#2a1d0a', color: '#ffd9a0', font: '600 14px system-ui', cursor: 'pointer' }); x.onclick = fecharCriado;
             hd.append(rot, x); cx.append(hd); document.body.append(cx); jan.caixa = cx; jan.rotulo = rot; window.addEventListener('orientationchange', () => setTimeout(caber, 400));
+            let espera = 0; const jaja = () => { clearTimeout(espera); espera = setTimeout(caber, 180); }; for (const e of ['resize', 'scroll']) window.visualViewport?.addEventListener(e, jaja);   // [SOMBRA-R1] mudou o zoom, a janela volta a caber na tela (antes o ✕ voltar ficava para fora)
         }
         fecharCriado(); const f = document.createElement('iframe'); f.title = titulo; f.style.cssText = 'flex:1; width:100%; border:0;'; if (endereco) f.src = endereco; else { jan.url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); f.src = jan.url; }
-        jan.caixa.append(f); jan.frame = f; jan.rotulo.textContent = titulo; jan.caixa.style.display = 'flex'; caber(); return true;
+        naSombra(jan.caixa, f); jan.frame = f; jan.rotulo.textContent = titulo; jan.caixa.style.display = 'flex'; caber(); return true;
     }
     function secaoChefe() {
         if (typeof document === 'undefined' || window.chefeOff === true) return; const a = document.getElementById('chiefPanelContent'); if (!a || document.getElementById('chefeCriados')) return;
