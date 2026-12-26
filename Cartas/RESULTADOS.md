@@ -2,7 +2,7 @@
 
 **Há um padrão pequeno e constante: nota 57,5, só 2,5 pontos acima da melhor regra simples. Não passa na minha régua de 3 pontos. O 65,4 publicado antes era quase todo atraso do preço de mercado.**
 
-> **Segunda correção (27/12/2026, UTC): o 65,4 não era dinheiro.** O "preço de mercado" da fonte anda atrasado em relação aos anúncios. As criaturas aprenderam a prever esse atraso. Julgadas pelo **menor anúncio de hoje contra o menor anúncio de seis meses depois**, que é o que se paga e se cobra, as mesmas favoritas tiram **46,5** (acima de 50 em 2 de 17) e sobem 17 %, contra 26 % da carta do meio da fila. A "conta honesta" da segunda rodada também enganava: ela premia carta com pouca diferença entre os dois preços. Tudo o que vem abaixo da linha "O que mostrava a primeira versão" fica como registro, e não como conclusão.
+> **Segunda correção (26/12/2026, 23:42 UTC): o 65,4 não era dinheiro.** O "preço de mercado" da fonte anda atrasado em relação aos anúncios. As criaturas aprenderam a prever esse atraso. Julgadas pelo **menor anúncio de hoje contra o menor anúncio de seis meses depois**, que é o que se paga e se cobra, as mesmas favoritas tiram **46,5** (acima de 50 em 2 de 17) e sobem 17 %, contra 26 % da carta do meio da fila. A "conta honesta" da segunda rodada também enganava: ela premia carta com pouca diferença entre os dois preços. Tudo o que vem abaixo da linha "O que mostrava a primeira versão" fica como registro, e não como conclusão.
 
 ## A conta que vale: menor anúncio contra menor anúncio
 
