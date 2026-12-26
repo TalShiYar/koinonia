@@ -91,3 +91,32 @@ As respostas de 2016 a 2025 já foram abertas antes. O que nunca foi olhado é a
 - **Só entra quem ainda não respondeu.** Como os meus dados param em setembro, uma empresa cujo ano fechou em outubro já pode ter publicado o balanço sem eu ver. Só entra quem tem o próximo ano fechando em 20/12/2026 ou depois.
 - **Passa** com o balanço anual: pelo menos 55 na A e 70 na B. Com trimestres: a pior nota dos dez anos, arredondada para baixo até um múltiplo de 5. Nos dois, a margem de 95 % inteira acima de 50.
 - **Quando:** primeira correção em 31/05/2027; a definitiva em 31/10/2027, quando já saíram os que fecham o ano no meio de 2027.
+
+## Etapa 5a: dinheiro, no passado (escrito em 26/12/2026, antes de calcular qualquer rendimento)
+
+Pedido do operador: algo mais instantâneo do que esperar um ano. Dinheiro de papel; nada real.
+
+**Preço.** Os fundos americanos contam à SEC, a cada trimestre, quantas ações têm e quanto valem (formulário 13F). Valor dividido por quantidade dá o preço do último dia do trimestre, inclusive de empresas que depois sumiram. Cópia pública da ZipLime, versão fixada em `precos_eua.py`. Desdobramento e grupamento são desfeitos pela mudança do número de ações nas mãos dos mesmos fundos. Antes de usar, confiro com o Yahoo numa amostra de empresas vivas: pelo menos 95 em 100 rendimentos de 12 meses a até 5 pontos.
+
+**Compra.** Em 30/09 de cada ano, de 2016 a 2025, com os palpites da prova com trimestres (só o que estava publicado até esse dia). Guarda até 30/09 do ano seguinte. Dez compras, todas já terminadas. Candidatas: as empresas da prova com preço de pelo menos US$ 1 e 20 fundos. Mesmo valor em cada uma, sem mexer no meio.
+**Quem some no caminho.** Fica com o último preço, em dinheiro; se esse preço já tinha caído mais da metade no trimestre, perde tudo.
+**Custo.** 0,4 ponto por ano, só das criaturas.
+
+| carteira | o que compra | contra quem |
+|---|---|---|
+| **DIN-A** | os 10 % mais apontados em "o lucro vai subir" | um pouco de todas as candidatas da pergunta A |
+| **DIN-B** | os 10 % menos apontados em "vai dar prejuízo" | um pouco de todas as candidatas da pergunta B |
+| **DIN-AB** | os 10 % com melhor média das duas filas | um pouco de todas as candidatas da pergunta B |
+
+**Vale** se a vantagem média for positiva, t ≥ 2,9 (são três carteiras) e pelo menos 7 dos 10 anos, e se ganhar de 95 em 100 de mil macacos que sorteiam o mesmo número de empresas. **Protege** se a pior das dez compras e a queda no pior trimestre forem menores que as do conjunto, ainda que não renda mais.
+**Só para descrever:** SPY (as 500 maiores), o ingênuo e o contador escolhendo do mesmo jeito, e as 10 % mais apontadas para prejuízo.
+**Tentativas de derrubar o resultado:** quem some perde 30 %; comprar três meses depois; só ações de US$ 5 e 100 fundos; somar os dividendos do último balanço.
+**Limite sabido:** dez compras só enxergam vantagens grandes, de uns 4 pontos por ano para cima. "Não provou" não quer dizer "não existe".
+
+## Etapa 4a: REITs (escrito em 26/12/2026, antes de calcular)
+
+REIT é o primo americano do FII. O estudo dizia que a base americana não os identifica: **errado**, a classificação por ramo identifica 312.
+
+- **REIT-1.** As mesmas criaturas, sem treino novo, na prova com trimestres, corrigidas só nos REITs. Passa se ganhar do ingênuo com t ≥ 2 e 7 de 10 anos em cada pergunta. Ao lado, o contador.
+- **REIT-2.** Pergunta nova, a que interessa a quem vive de renda: **o próximo balanço vai mostrar pelo menos 10 % menos dividendos pagos?** Criaturas novas, mesma receita, aprendem com todas as empresas que pagam dividendos e são corrigidas só nos REITs. Rival: a regra do contador de renda, "quem paga mais do que a operação gera, corta" (dividendos ÷ dinheiro da operação). Passa se ganhar dela com t ≥ 2 e 7 de 10 anos.
+- **REIT-3.** Embaralhado entre 45 e 55 na pergunta nova.
