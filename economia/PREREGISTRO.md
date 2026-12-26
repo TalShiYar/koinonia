@@ -26,3 +26,13 @@
 - Cada uma vale por tipo de cidade; digo as três.
 **Placebo.** 4 DONOS x 4 DONOS com etiquetas diferentes não pode dar diferença.
 O código é acertado só com as sementes 1 a 99 e os anos 2013 e 2014. Depois congelo e abro a prova uma vez.
+
+## Emendas antes de abrir a prova (só sementes 1 a 400 e anos 2013-14 vistos)
+
+- **Lugares trocados:** cada cidade é jogada duas vezes, com os tipos nos lugares um do outro, porque o ponto da loja escondia o resto. Vale para M-1, M-2 e M-3 (na M-3, cada uma das duas conta como cidade).
+- **Placebo:** passa a ser 4 criaturas x 4 criaturas com outra etiqueta, sem trocar lugares. Em 200 cidades de estudo: diferença -0,33 ponto, t -0,96.
+- **O cérebro foi refeito duas vezes.** O primeiro cobrava caro por medir mal o freguês, que demora a trocar de loja. O segundo sobrava estoque demais.
+- **Cola recusada:** estreitar os genes `habito` e `palpite` em volta do valor verdadeiro do freguês melhorava muito o resultado. Não usei: só sei esse valor porque eu o inventei. Ficaram os ajustes de zelo, tamanho do teste e ouvido.
+- **M-4, cartel não é ignorância:** uma criatura SOZINHA entre lojas de preço parado não tem com quem combinar. Só chamo de CARTEL se, além da régua original, as 8 juntas passarem do preço certo mais do que a sozinha passa (diferença positiva, t >= 2).
+- A prova começa em dias sorteados entre 01/01/2015 e 18/08/2015, para usar o período todo. O movimento de Quito é dividido pela média móvel de 182 dias, para tirar o crescimento da rede.
+- **Espero** (visto no estudo): M-1 passa em NORMAL e CAÇADORA e empata em FIEL; M-2 passa nas três; M-3 falha; M-4 sem cartel; M-5 falha.
