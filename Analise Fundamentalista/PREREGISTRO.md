@@ -66,3 +66,28 @@ Prever o balanço não é ganhar na bolsa: o preço costuma já saber. Isto é p
 - **TRI-5 (a prova ao vivo).** Régua do segundo lacre: em cada pergunta, a pior nota dos dez anos, arredondada para baixo até um múltiplo de 5, com a margem de 95 % inteira acima de 50. Mesmas datas do primeiro: 30/04/2027 e, valendo, 31/08/2027. As notas dos dois lacres nas mesmas empresas saem lado a lado.
 
 As respostas de 2016 a 2025 já foram abertas antes. O que nunca foi olhado é a ligação delas com os trimestres.
+
+## Etapa 1c: os Estados Unidos (26/12/2026, 20:29 UTC, antes de calcular qualquer nota com este motor)
+
+**Pedido do operador:** que elas analisem também as empresas americanas. Ele discorda da minha decisão de deixar os Estados Unidos de fora, e tem razão num ponto: o "+0,2 ponto por ano desde 2012" mediu **oito regras fixas de balanço**, não as escolhas das criaturas. Eu nunca medi se elas ganham dinheiro lá. Esta etapa também não mede: ela põe as criaturas para ler os balanços americanos. Preço é a etapa 5.
+
+**O que já se sabia.** O estudo da manhã deu, com 45.712 balanços e provas de 2016 a 2025: criaturas **65,2** na A e **79,5** na B; ingênuo 61,8 e 56,8; contador 64,6 e 59,6; profissional 68,6 e 81,7. Os anos já foram abertos. Conferir o motor novo não é prova nova; a prova nova é a lacrada.
+
+**Dados.** Relatórios anuais (10-K) e trimestrais (10-Q) enviados à SEC, na cópia pública da ZipLime (Apache-2.0; os dados da SEC são de domínio público), versão fixada no programa. Vale o número da **primeira** publicação. A cópia vai até **30/09/2026**.
+**Quem entra.** As mesmas regras do estudo: ativo de pelo menos 10 milhões de dólares, receita acima de zero, entrega até 200 dias depois do fim do ano. **Bancos entram**, ao contrário do Brasil, porque no estudo entraram.
+**Quem aprende.** As mesmas 80 criaturas, com os mesmos genes, começando do zero e lendo só empresas americanas. O `motor.mjs` não muda. Os quatro sentidos mudos no Brasil (recompra, emissão de ações, lucros retidos, número de ações) aqui têm dado e falam. Valores arredondados a 4 algarismos, para o arquivo caber no celular; servidor e celular usam o mesmo arquivo.
+
+- **EUA-1 (a nota).** A a até 1 ponto de 65,2 e B a até 1 ponto de 79,5.
+- **EUA-2 (contra o ingênuo).** Diferença positiva, t ≥ 2 e pelo menos 7 dos 10 anos, nas duas.
+- **EUA-3 (o embaralhado).** Folga de 3 erros-padrão, menor que a do Brasil porque há mais empresas: A entre 48,8 e 51,2; B entre 47,9 e 52,1.
+- **EUA-4 (não cola).** Estragar o que saiu depois de um ano não muda palpite nenhum até aquele ano.
+- **EUA-5 (o celular).** A prova dos Estados Unidos em menos de 5 minutos de conta no celular, continuando depois de uma queda, com os números do servidor. Para poupar bateria, o embaralhado só roda no servidor.
+- **Sem régua, só digo:** contador e profissional. O estudo diz que o profissional ganha delas nos 10 anos; se ganhar de novo, vai estar na tela.
+
+**Trimestres.** Mesmos 16 sentidos e mesmas regras do Brasil, com uma diferença: a prova de cada ano é feita em **30 de setembro**, porque é até aí que os dados de 2026 vão. Para a maioria das empresas, isso são 6 dos 12 meses, e não 9. A nota não se compara com a brasileira.
+- **EUA-T1.** COM menos SEM: positiva, t ≥ 2 e pelo menos 7 de 10 anos. Só a pergunta que passar é lacrada com trimestres. **EUA-T2 e EUA-T3:** embaralhado e não cola, com as folgas de cima.
+
+**A prova ao vivo.** Um arquivo só, com os palpites pelo balanço anual e pelos trimestres.
+- **Só entra quem ainda não respondeu.** Como os meus dados param em setembro, uma empresa cujo ano fechou em outubro já pode ter publicado o balanço sem eu ver. Só entra quem tem o próximo ano fechando em 20/12/2026 ou depois.
+- **Passa** com o balanço anual: pelo menos 55 na A e 70 na B. Com trimestres: a pior nota dos dez anos, arredondada para baixo até um múltiplo de 5. Nos dois, a margem de 95 % inteira acima de 50.
+- **Quando:** primeira correção em 31/05/2027; a definitiva em 31/10/2027, quando já saíram os que fecham o ano no meio de 2027.
