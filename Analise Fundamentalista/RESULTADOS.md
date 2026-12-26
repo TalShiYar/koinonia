@@ -96,7 +96,43 @@ Os 32 sentidos conferem com as contas do estudo em todos os balanços (`motor_eu
 
 **Quem ficou fora do lacre.** Quem fecha o ano em setembro ou outubro, como a Apple e a Disney: o balanço de 2026 já pode ter saído, e os meus dados param em 30/09/2026. Palpite sobre o que já saiu não vale.
 
-**E o dinheiro?** Continua sem medida. O "+0,2 ponto por ano desde 2012" era de oito regras fixas, e não das criaturas. Para medir as escolhas delas no passado é preciso preço das empresas que morreram, e não achei fonte aberta com isso; só com as que sobreviveram, a conta sai enfeitada. A saída honesta é uma carteira de papel, lacrada, daqui para a frente.
+**E o dinheiro?** Medido na etapa 5a, logo abaixo.
+
+## Etapa 5a: dinheiro no passado (Estados Unidos)
+
+**Nenhuma carteira passou.** Dez compras, em 30/09 de 2016 a 2025, guardadas por um ano, com as empresas que sumiram. Preço sem dividendos; custo de 0,4 ponto por ano só das criaturas.
+
+| carteira (10 % favoritas) | rendeu ao ano | contra um pouco de todas do mesmo grupo | macacos que perdem | vale? |
+|---|---|---|---|---|
+| **DIN-A** quem prevê lucro | 11,5 % | +1,6 · t 0,7 · 7 de 10 | 95,1 em 100 | **não** (pedia t 2,9) |
+| **DIN-B** quem prevê prejuízo | 9,4 % | −0,2 · t 0,0 · 6 de 10 | 61,7 em 100 | **não** |
+| **DIN-AB** as duas filas | 7,6 % | −1,8 · t −0,6 · 6 de 10 | 7,1 em 100 | **não** |
+| um pouco de todas · das que lucravam · SPY | 9,7 % · 9,1 % · 13,4 % | | | |
+
+- **Também não protegem**: a pior compra da DIN-B foi −21,5 %, contra −16,3 % do grupo.
+- **As 10 % mais apontadas para prejuízo renderam 2,6 pontos a MAIS que o grupo** (t 0,6): saber quem vai mal não serviu para fugir de queda na bolsa. O preço já sabia.
+- **Tentativas de derrubar** a DIN-A: quem some perde 30 %, +1,4; três meses depois, +3,9 (t 1,0); só US$ 5 e 100 fundos, +0,2; com dividendos, +1,3; sem cotação que salta e volta, +1,5. Nenhuma chega perto de t 2,9.
+- **Preço:** 13F da SEC (`precos_eua.py`). Contra o Yahoo, 96,4 % dos rendimentos de 12 meses a até 5 pontos (1.042 rendimentos, 132 empresas com balanço). Na primeira amostra, que incluía fundos e outros papéis que não são empresa, deu 94,9 %.
+- **Corrigido depois de ver:** o SPY do 13F tinha uma cotação quebrada (30/09/2021) e passou a vir do Yahoo.
+- **Limite:** dez compras só enxergam vantagens de uns 4 pontos por ano para cima. Não provou não é o mesmo que não existe.
+
+## Etapa 4a: REITs
+
+O estudo dizia que a base americana não identifica REIT. **Errado:** são 312, uns 210 balanços por ano.
+
+| pergunta, só nos REITs, com trimestres | criaturas | contador | ingênuo | regra da renda |
+|---|---|---|---|---|
+| O lucro vai subir? | 85,4 | 85,7 (**empate**) | 82,0 (ganham, t 5,3, 10 de 10) | |
+| Vai dar prejuízo? | 88,7 | 85,3 (ganham, t 3,2, 7 de 10) | 84,2 (+4,5, **t 1,7, 5 de 10: não passa**) | |
+| **Vai pagar 10 % menos dividendos?** | **82,1** | 65,9 (t 6,3) | 69,3 (t 6,0) | 58,0 (t 9,4) · **10 de 10 contra todos** |
+
+- **REIT-1:** passa no lucro, **não passa** no prejuízo. **REIT-2:** passa. **REIT-3:** embaralhado, 49,8.
+- Do quinto mais apontado, 51 em 100 cortaram; do menos apontado, 3.
+- **Tentativas de derrubar:** outras sete regras (dividendo sobre lucro, sobre caixa, queda anterior, tamanho…) ficam em 66 no máximo; só cortes de 25 % ou mais, 82,2; sem quem tinha pago dividendo extra, 81,9; estragar o futuro não mudou nenhum de 3.204 palpites.
+- Vale para todas as empresas que pagam dividendos: 80,2 contra 64,9 do contador.
+- **O que falta:** ganho com venda de imóveis e vacância não estão nesses dados. "Menos dividendos" é o total pago, em dólares, e não por ação.
+
+**O lacre da renda:** `eua/palpites-renda/2026-12-26.json`, 1.545 empresas, 149 REITs. sha256 `be3c45d78f3ae98b98ec6c96a3a9e5beef78dc396908f26b2ecd8b9e076e7c4a`. Passa com 70 nos REITs e 75 em todas. Mesmas datas do lacre americano. Ensaio com 2019 e 2023: passaria nos dois.
 
 ## Limites
 
@@ -114,7 +150,8 @@ Os 32 sentidos conferem com as contas do estudo em todos os balanços (`motor_eu
 - `trimestres.py`: baixa os ITR da CVM (uns 450 MB) e gera `dados/trimestres.json`. Rode depois do `coletor.py`.
 - `motor_tri.mjs`: os 16 sentidos novos e a prova de 26 de dezembro. **Também está citado no segundo lacre.**
 - **Estados Unidos:** `coletor_eua.py` (pede `pyarrow` e `pandas`; baixa uns 150 MB e gera `eua/dados/`), `motor_eua.mjs` e `motor_tri_eua.mjs` (usam os dois motores lacrados sem mudá-los), `provar_eua.mjs` (quatro partes, ao mesmo tempo), `referencia_eua.py` (o profissional), `lacre_eua.mjs` e `selar_eua.mjs` (lacram), `testar_eua.mjs`. A página é `eua/index.html`; os balanços ficam em `eua/balancos.js` e só são baixados quando elas vão estudar. Os dois arquivos grandes de `eua/dados/` não vão para o repositório: o coletor os refaz iguais, e o sha256 deles está no lacre. Para a `referencia_eua.py`, grave antes os sentidos: `{"X": acervo(D).X}`, com `null` no lugar de `NaN`.
-- `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os três lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
+- **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`.
+- `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os quatro lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
 - `referencia.py`, `testar.mjs`, `testar_pagina.cjs`: a referência em Python e os testes (`node testar.mjs referencia.json ensaio`). `testar_tri.mjs`: os dos trimestres.
 
 Isto é pesquisa, não recomendação de investimento.
