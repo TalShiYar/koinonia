@@ -27,8 +27,8 @@
 //   nunc.abrir()   ·   nunc.leitura().txt   ·   nunc.platonia()
 // Custo: O(1) por criatura por tique (anel de 6, 9 direções), O(N) uma vez por tique para achar as mortes.
 //
-// CHEFE-R1 [2026-12-26] — D-2026-12-26-01
-//   • este arquivo dá carona a uma seção do 🤖 Painel do Chefe, "O que criamos": A Cidade, Os Gerentes, O Garimpo, Platônia e S.I.O.N.A.
+// CHEFE-R2 [2026-12-26] — D-2026-12-26-01 (a R1 é a mesma seção com o nome antigo)
+//   • este arquivo dá carona a uma seção do 🤖 Painel do Chefe, "Laboratórios: lucro, previsão e nomes": A Cidade, Os Gerentes, O Garimpo, Platônia e S.I.O.N.A.
 //     As páginas vão guardadas aqui dentro e abrem sem internet. Nada roda até o toque. O sentido, o empurrão e as contagens são os do R11.
 //     Por que aqui: o hub está congelado até a próxima foto, e o hub já carrega este arquivo. Ablação: window.chefeOff = true
 // R11 [2026-12-25] — D-2026-12-25-05
@@ -253,7 +253,7 @@
         if (pl.caixa) pl.caixa.style.display = 'none'; ev('Platônia fechada: o aparelho volta inteiro para a simulação');
     }
 
-    // ------------------------------------------------------------------ [CHEFE-R1] "O que criamos", dentro do Painel do Chefe
+    // ------------------------------------------------------------------ [CHEFE-R2] "Laboratórios: lucro, previsão e nomes", dentro do Painel do Chefe
     const CRIADOS = [
         ['cidade', '🏙️ A Cidade', 'Toque uma loja contra as criaturas: preço, estoque, aluguel e falência'],
         ['gerentes', '🛒 Os Gerentes', 'Elas compraram para 51 supermercados do Equador. Jogue 10 dias contra elas'],
@@ -283,7 +283,7 @@
     }
     function secaoChefe() {
         if (typeof document === 'undefined' || window.chefeOff === true) return; const a = document.getElementById('chiefPanelContent'); if (!a || document.getElementById('chefeCriados')) return;
-        const s = document.createElement('div'); s.id = 'chefeCriados'; s.style.cssText = 'margin:0 0 16px; padding:0 0 14px; border-bottom:1px solid #555;'; const h = document.createElement('h4'); h.textContent = 'O que criamos'; h.style.cssText = 'margin:0 0 8px;'; s.append(h);
+        const s = document.createElement('div'); s.id = 'chefeCriados'; s.style.cssText = 'margin:0 0 16px; padding:0 0 14px; border-bottom:1px solid #555;'; const h = document.createElement('h4'); h.textContent = 'Laboratórios: lucro, previsão e nomes'; h.style.cssText = 'margin:0 0 8px;'; s.append(h);
         for (const [k, nome, diz] of CRIADOS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.criado = k; b.style.cssText = 'display:block; width:100%; margin:0 0 8px; padding:14px 16px; min-height:80px; text-align:left; background:#1c1408; border:1px solid #ffae42; border-radius:6px; color:#ffd9a0; font:14px system-ui; cursor:pointer;'; const n = document.createElement('b'); n.textContent = nome; n.style.cssText = 'display:block; font-size:26px;'; const d = document.createElement('span'); d.textContent = diz; d.style.cssText = 'color:#d8cbb8; font-size:19px;'; b.append(n, d); b.onclick = () => abrirCriado(k); s.append(b); }
         const v = document.createElement('div'); v.setAttribute('role', 'status'); v.style.cssText = 'color:#ffb0a0; font:19px system-ui;'; s.append(v); jan.aviso = v; a.prepend(s);
     }
@@ -587,7 +587,7 @@
     // ------------------------------------------------------------------ instalação
     window.nunc = {
         versao: VERSAO, mover, senseNunc, leitura, comparar: veredito, dose, abrir: abrirPainel, fechar: fecharPainel, platonia: abrirPlatonia, fecharPlatonia, soprar: () => soprar(true), get sopro() { return { ...sopro }; },
-        chefe: { versao: 'CHEFE-R1', abrir: abrirCriado, fechar: fecharCriado }, vida: vidaDaPagina, fuiEu, bracoDe: e => e && noMundo(e) ? registro(e).braco : null,
+        chefe: { versao: 'CHEFE-R2', abrir: abrirCriado, fechar: fecharCriado }, vida: vidaDaPagina, fuiEu, bracoDe: e => e && noMundo(e) ? registro(e).braco : null,
         get mapa() { return mapa; }, get salto() { return { fase: 'respondida', chamadas: consultas }; },   // salto: o M.U.S.E. lê daqui se o módulo está vivo
         reiniciarEstatistica() {
             for (const [id, r] of ser) if (!noMundo(r.e)) ser.delete(id);   // quem morreu neste tique e ainda não foi visto não pode cair na contagem nova

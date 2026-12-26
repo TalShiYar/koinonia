@@ -16,7 +16,7 @@ console.log('platonia/index.html', html.length, 'bytes');
 // O módulo dos Pytronicos leva uma cópia da página, para abrir a Platônia com um toque dentro do hub, sem rede e sem sair da simulação.
 const MARCA = /^(\s*)const PAGINA_PLATONIA = .*$/m, caminhoNunc = join(aqui, 'pytronicos/nunc.js'), nunc = ler('pytronicos/nunc.js');
 if (!MARCA.test(nunc)) throw new Error('pytronicos/nunc.js sem a linha const PAGINA_PLATONIA');
-// [CHEFE-R1] e as três páginas da seção "O que criamos", do Painel do Chefe.
+// [CHEFE-R1] e as três páginas da seção "Laboratórios: lucro, previsão e nomes", do Painel do Chefe.
 const CHEFE = /^(\s*)const PAGINAS_CHEFE = .*$/m; if (!CHEFE.test(nunc)) throw new Error('pytronicos/nunc.js sem a linha const PAGINAS_CHEFE');
 const chefe = Object.fromEntries([['cidade', 'economia'], ['gerentes', 'gerentes'], ['garimpo', 'garimpo']].map(([k, d]) => [k, ler(`../${d}/index.html`)]));
 writeFileSync(caminhoNunc, nunc.replace(MARCA, (_, r) => `${r}const PAGINA_PLATONIA = ${JSON.stringify(html)};   // [gerado por construir.mjs a partir de index.html: não edite à mão]`)
