@@ -19,3 +19,14 @@ Escrito em 26/12/2026, depois de baixar os preços e **antes** de calcular qualq
 **CARTA-3, o dinheiro.** As 10 % favoritas rendem quanto, em 6 meses, contra um pouco de todas? E o que sobra na venda, com a regra do operador: a loja paga de 45 % a 70 % do menor preço. Para empatar vendendo a 70 %, a carta precisa subir 43 %; a 45 %, 122 %. Conto quantas favoritas passaram de cada marca.
 
 **É um reconhecimento.** Menos de três anos de história, um mercado só, e um período de alta forte. Mesmo que passe, só um lacre para a frente vale como prova.
+
+## Segunda rodada (escrita em 26/12/2026, antes de calcular)
+
+Respostas do operador: vende para loja ou para outra pessoa, **quem pagar mais**; cartas soltas e produtos fechados; português e inglês. Mandou quatro fotos de leilões da Liga.
+
+**Conta honesta**, usada como principal daqui em diante: paga o maior entre o preço de mercado e o menor anúncio, e no fim vale o menor dos dois.
+
+- **CARTA-4, um mercado que elas nunca viram.** As criaturas estudam só cartas em inglês, como antes, e são julgadas nas cartas **japonesas** (US$ 5 ou mais), nas mesmas 17 compras de 6 meses. Passa se, na conta honesta, a nota ficar 3 pontos acima da melhor das três regras e acima de 50 em pelo menos 14 das 17.
+- **CARTA-5, só para descrever:** a nota separada em cartas soltas e produtos fechados.
+- **CARTA-6, resposta rápida.** A mesma prova com guarda de **1 mês** em vez de 6: 22 compras, de fevereiro de 2025 a novembro de 2026, que não se cruzam. Conta honesta. Passa se ficar 3 pontos acima da melhor regra, com t ≥ 2 e acima de 50 em pelo menos 17 das 22.
+- **Se a CARTA-6 passar,** lacro os palpites com os preços de 25/12/2026, para corrigir com os de 25/01/2027. O lacre **passa** com nota de pelo menos o pior mês da prova, arredondado para baixo de 5 em 5 (nunca menos de 52), e **cai** com 50 ou menos.
