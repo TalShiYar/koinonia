@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""COLETOR: baixa os balanços anuais da CVM, limpa e grava dados/balancos.json. Só usa o que já vem no Python.
+"""COLETOR: baixa os balanços anuais da CVM, limpa e grava dados/balancos.json e dados/codigos.json (códigos de bolsa). Só usa o que já vem no Python.
 
   python3 coletor.py                 baixa o que faltar para ./cvm e grava o arquivo
   python3 coletor.py --cvm PASTA     usa a pasta PASTA para os arquivos baixados
@@ -74,6 +74,16 @@ def le_ano(caminho):
     return saida, len(repetidas)
 
 
+def codigos(caminho, cnpjs):
+    """{cnpj: ['PETR3', 'PETR4']} das ações e units negociadas em bolsa, do formulário cadastral (FCA) do ano."""
+    ano = re.search(r'(\d{4})\.zip$', caminho).group(1); cab, linhas = tabela(zipfile.ZipFile(caminho).open(f'fca_cia_aberta_valor_mobiliario_{ano}.csv')); r = {}
+    for l in linhas:
+        c = lambda k: l[cab[k]].strip()
+        if c('CNPJ_Companhia') in cnpjs and c('Mercado') == 'Bolsa' and not c('Data_Fim_Negociacao') and re.match('Ações|Units', c('Valor_Mobiliario')) and re.fullmatch(r'[A-Z][A-Z0-9]{3}\d{1,2}', c('Codigo_Negociacao')):
+            r.setdefault(c('CNPJ_Companhia'), set()).add(c('Codigo_Negociacao'))
+    return {k: sorted(v) for k, v in sorted(r.items())}
+
+
 def enxuga(v):
     if v is None:
         return None
@@ -126,6 +136,9 @@ def main():
     cad = os.path.join(a.cvm, 'cad_cia_aberta.csv')
     if not os.path.exists(cad) or a.de_novo:
         falta.append((f'{BASE}/CAD/DADOS/cad_cia_aberta.csv', cad))
+    fca = os.path.join(a.cvm, f'fca_cia_aberta_{hoje.year}.zip')
+    if not os.path.exists(fca) or a.de_novo:
+        falta.append((f'{BASE}/DOC/FCA/DADOS/fca_cia_aberta_{hoje.year}.zip', fca))
     with ThreadPoolExecutor(4) as e:
         list(e.map(lambda x: baixa(*x), falta))
     lidos = max(dt.date.fromtimestamp(os.path.getmtime(os.path.join(a.cvm, f'dfp_cia_aberta_{y}.zip'))) for y in anos)
@@ -135,6 +148,10 @@ def main():
     os.makedirs(os.path.dirname(a.saida), exist_ok=True)
     with open(a.saida, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
+    cod = codigos(fca, {e[0] for e in d['empresas']})
+    with open(os.path.join(os.path.dirname(a.saida), 'codigos.json'), 'w', encoding='utf-8') as f:
+        json.dump(cod, f, separators=(',', ':'))
+    print(len(cod), 'empresas com ação em bolsa')
     print(json.dumps(conta), len(d['empresas']), 'empresas,', os.path.getsize(a.saida) // 1024, 'KB, coletado em', d['coletado'])
 
 
