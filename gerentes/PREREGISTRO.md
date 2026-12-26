@@ -21,3 +21,13 @@ Medida: lucro da região em blocos de 28 dias, dividido pelo lucro perfeito do b
 Falhou é falhou; não mudo a régua depois.
 
 **Limites sabidos.** Venda não é procura: se faltou produto na loja de verdade, o dado não mostra. As lojas não disputam clientes entre si. Não há aluguel nem salário.
+
+## Emendas antes de abrir a prova (só com 2013 e 2014 vistos)
+
+- O arquivo tem 51 lojas, não 54; metade são 25 e 26.
+- **Trapaça achada e consertada:** a primeira versão melhorada aprendia com a venda do pão antes de decidir a carne do mesmo dia. O teste "mudar o futuro" pegou.
+- Sentidos novos: salário na virada do mês (dias 31 a 5) e aperto (21 a 29), relativos aos dias que formam a média; "loja" (as outras famílias ontem); "vizinhos" (a mesma família ontem nas outras lojas). **"Vizinhos" só existe para quem conversa**, então conversar passa a ser copiar gerentes E trocar notícia.
+- O gerente compra a média do conselho dos seus 4 melhores aprendizes. Parte do que aprende vale para a loja inteira, parte só para a família.
+- L-4 compara só as lojas SOZINHAS com o controle sem evolução (que também não tem notícia), e o controle usa o melhor ritmo de aprender que achei no estudo (0,03).
+- **L-6 (novo):** contra um programa profissional (árvores com reforço, mesmos sentidos, retreinado a cada 84 dias). EMPATA se a diferença tiver |t| < 2; GANHA ou PERDE fora disso.
+- No estudo (2014): dono 87,3%, folga 86,9%, criaturas 88,3%, profissional 89,1% do lucro perfeito. O profissional também recupera só uns 14% do buraco, então **espero que a L-5 falhe**. A régua de 25% fica como está.
