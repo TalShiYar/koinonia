@@ -46,3 +46,23 @@ Prever o balanço não é ganhar na bolsa: o preço costuma já saber. Isto é p
 - As linhas repetidas estragavam 28 dos 7.177 balanços que entram (ativo contado 2 ou 3 vezes), não 67; os outros caem fora pelas regras de entrada.
 - Quatro dos 32 sentidos do estudo são **mudos no Brasil** (recompra, emissão de ações, lucros retidos e número de ações): a CVM não tem código fixo para eles. Ficam no motor, para ele ser o mesmo que foi medido, e a tela não os usa como explicação.
 - `referencia.py` é o programa do estudo com essas duas correções. A AN-6 compara o motor novo com ele.
+
+## Etapa 2b: os três trimestres (26/12/2026, 19:10 UTC, antes de calcular qualquer nota com trimestre)
+
+**Pedido do operador:** elas podem ler também os três trimestres de 2026. Combinado: medir antes e, só se ajudar, lacrar um **segundo** conjunto. O primeiro lacre não muda, e o `motor.mjs`, que está citado nele, também não.
+
+**O que muda na pergunta.** São as mesmas perguntas A e B, sobre as mesmas empresas, mas feitas em **26 de dezembro**, quando nove dos doze meses já costumam estar publicados. É muito mais fácil: parte da resposta já aconteceu. A nota com trimestres não se compara com 62,5 e 79,2, e a régua do primeiro lacre não serve para o segundo.
+
+**Dados.** ITR da CVM, 2011 a 2026. De cada empresa entra o último trimestre entregue até 26/12 do ano em que saiu o balanço anual de partida. Trimestre reescrito depois dessa data não entra; vale o anterior a ele. As contas do ano passado vêm do mesmo documento. Quem não entregou trimestre fica na prova, com esses sentidos em branco.
+
+**16 sentidos novos**, somados aos 32: lucro de 12 meses sobre os ativos; esse lucro menos o do último balanço; lucro do último trimestre; esse trimestre contra o mesmo do ano anterior; e, no ano até aqui contra a mesma parte do ano anterior, a mudança da margem, das vendas, da margem da operação, das despesas financeiras e do dinheiro da operação; lucro do ano que não virou dinheiro; e, desde o último balanço, a mudança da parte dos donos, do fôlego de curto prazo, do caixa, dos ativos, do que tem a receber e do estoque.
+
+**Quem compete.** Provas de 2016 a 2025, cada uma feita em 26/12 daquele ano, só com o que já tinha saído. COM: criaturas com 48 sentidos. SEM: as mesmas criaturas (mesmos genes nos 32 sentidos, mesmo ritmo), mesmas lições, mesma data, sem trimestre. INGÊNUO DOS TRIMESTRES: na A, o lucro de 12 meses menos o do último balanço; na B, quem lucrou menos em 12 meses. CONTADOR DOS TRIMESTRES: regressão logística com os três números de antes e mais três (lucro de 12 meses, a mudança dele, lucro do último trimestre).
+
+- **TRI-1 (ajuda?).** Em cada pergunta, COM menos SEM: diferença positiva, t ≥ 2 e pelo menos 7 dos 10 anos. Só a pergunta que passar é lacrada. Se nenhuma passar, não há segundo lacre.
+- **TRI-2 (o embaralhado).** Com as respostas trocadas, A entre 47 e 53 e B entre 44,5 e 55,5.
+- **TRI-3 (não cola).** Estragar todo balanço e todo trimestre entregue depois de 26/12 de um ano não muda nenhum palpite daquele ano.
+- **TRI-4 (sem régua, só digo).** Contra o ingênuo e o contador que também leram os trimestres. Se elas empatarem ou perderem, está escrito aqui que eu vou dizer.
+- **TRI-5 (a prova ao vivo).** Régua do segundo lacre: em cada pergunta, a pior nota dos dez anos, arredondada para baixo até um múltiplo de 5, com a margem de 95 % inteira acima de 50. Mesmas datas do primeiro: 30/04/2027 e, valendo, 31/08/2027. As notas dos dois lacres nas mesmas empresas saem lado a lado.
+
+As respostas de 2016 a 2025 já foram abertas antes. O que nunca foi olhado é a ligação delas com os trimestres.
