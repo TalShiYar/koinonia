@@ -56,6 +56,26 @@ Conta honesta: paga o maior entre mercado e menor anúncio; no fim, vale o menor
 - Embaralhado, um mês: 48,0.
 - Os preços japoneses só começam para valer em fevereiro de 2025; as primeiras compras não têm passado para olhar.
 
+- **Nas cartas de US$ 20 ou mais** (6 meses, preço de mercado), a vantagem sobre a regra do anúncio é de só 1,4 ponto (t 2,0 · 9 de 17): empate.
+- **Quanto é preciso receber na venda.** Na conta honesta, a favorita inglesa rende em média 10 % em 6 meses. Para não perder, é preciso vender por uns 91 % do preço do dia, já descontados frete e taxa.
+
 **O lacre:** `palpites/2026-12-26.json`, 15.220 produtos em inglês e 6.734 japoneses, com os preços de 25/12/2026. sha256 `e690aa77a28b6981ca7a4b2a34716dc9b8a98ecf5df9bcc372cc3e7f2d0fb7c1`. Corrige em **25/01/2027** com `node lacre.mjs corrige PASTA`. Passa com 75 nas inglesas (o pior mês da prova foi 75,1); cai com 50 ou menos. A correção também mostra a regra do anúncio.
 
 **Para o coletor das japonesas:** é a mesma coisa com a categoria 85 no lugar da 3, em `PASTA/jp`.
+
+**Conferência feita depois do lacre.** Os preços usados na prova saíram de um rascunho do coletor que trazia, junto, a coleção de número 3 (ou 85) de outros jogos: 35.172 linhas em 72 arquivos, nenhuma de produto do catálogo Pokémon. O `coletor.py` já não as traz. Refeito tudo com os arquivos limpos: as notas são as mesmas e os 21.954 palpites do lacre são idênticos. Por isso o `precos_sha256` escrito no lacre (dos arquivos do rascunho) não bate com o do coletor; os arquivos limpos de 25/12/2026 têm `3b934d4a3deb49a8` (inglês) e `95eab8268a638cc9` (japonês).
+
+## Leilões da Liga, vistos nas fotos do operador (26/12/2026, 19:52)
+
+Dólar a R$ 5,64. Preço dos Estados Unidos sem frete nem imposto. O lance é o do momento, não o preço final.
+
+| item | lance · compra direta | mesma carta nos EUA, solta | dá para comparar? |
+|---|---|---|---|
+| Gengar Prime 94/102, Triumphant (2010) | R$ 4.500 · 6.500 | R$ 4.092 (era US$ 365 em janeiro, hoje US$ 725) | sim; conservação não informada |
+| Pikachu ex 234/193, japonesa | R$ 2.500 | R$ 655 (era US$ 271 em julho, hoje US$ 116) | sim, se não for graduada |
+| 27 cartas dos parceiros iniciais, 9 caixas japonesas | R$ 2.500 | cerca de R$ 1.750 (8 caixas com preço somam R$ 1.576; a nona é estimada) | mais ou menos |
+| Mega Gengar, Umbreon e Mega Dragonite japonesas, PSA 10 | R$ 5.500 · 5.000 · 3.700 | R$ 1.267 · 1.646 · 748 | **não**: a fonte só tem carta solta |
+| Venusaur 15/102 em português | R$ 5.000 · 6.000 | sem preço para português | não |
+| Rocket's Mewtwo ex 99/109, inglesa e portuguesa | R$ 3.000 · 4.500 | sem preço hoje na fonte | não |
+
+**Atenção:** existe uma reimpressão da Gengar Prime com o **mesmo número 94/102**, na coleção 30th Celebration, a uns R$ 207.
