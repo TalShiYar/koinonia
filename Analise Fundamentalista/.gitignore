@@ -1,2 +1,6 @@
+# Grandes demais para o repositório; o coletor_eua.py gera os dois iguais (versão da cópia fixada no programa, sha256 no lacre)
+eua/dados/balancos.json
+eua/dados/trimestres.json
 cvm/
+sec/
 __pycache__/

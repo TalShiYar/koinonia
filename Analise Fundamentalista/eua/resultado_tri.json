@@ -1,0 +1,288 @@
+{
+ "dados": "2026-09-30/62400",
+ "versao": "ANALISTAS-EUA-R1",
+ "A": {
+  "com": 84.19,
+  "sem": 65.853,
+  "ingenuo": 79.165,
+  "contador": 83.827,
+  "embaralhado": 49.682,
+  "ajuda": {
+   "dif": 18.337,
+   "t": 15.003,
+   "ganhou": 10,
+   "de": 10
+  },
+  "passou": true,
+  "xIngenuo": {
+   "dif": 5.025,
+   "t": 13.329,
+   "ganhou": 10,
+   "de": 10
+  },
+  "xContador": {
+   "dif": 0.363,
+   "t": 1.765,
+   "ganhou": 8,
+   "de": 10
+  },
+  "pior": 77.653,
+  "regua": 75,
+  "dez": [
+   93.111,
+   86.263,
+   77.246,
+   67.917,
+   53.436,
+   43.748,
+   34.247,
+   23.077,
+   15.906,
+   5.775
+  ],
+  "anos": [
+   {
+    "ano": 2016,
+    "n": 3077,
+    "comTrimestre": 3217,
+    "sim": 50.081,
+    "com": 84.244,
+    "sem": 66.523,
+    "ingenuo": 77.589,
+    "contador": 83.47
+   },
+   {
+    "ano": 2017,
+    "n": 3041,
+    "comTrimestre": 3170,
+    "sim": 50.016,
+    "com": 77.653,
+    "sem": 65.055,
+    "ingenuo": 73.242,
+    "contador": 77.477
+   },
+   {
+    "ano": 2018,
+    "n": 3064,
+    "comTrimestre": 3143,
+    "sim": 58.453,
+    "com": 81.856,
+    "sem": 67.832,
+    "ingenuo": 74.55,
+    "contador": 82.747
+   },
+   {
+    "ano": 2019,
+    "n": 3085,
+    "comTrimestre": 3152,
+    "sim": 43.306,
+    "com": 84.637,
+    "sem": 68.488,
+    "ingenuo": 79.793,
+    "contador": 84.277
+   },
+   {
+    "ano": 2020,
+    "n": 3176,
+    "comTrimestre": 3222,
+    "sim": 40.775,
+    "com": 86.842,
+    "sem": 64.484,
+    "ingenuo": 81.829,
+    "contador": 85.57
+   },
+   {
+    "ano": 2021,
+    "n": 3173,
+    "comTrimestre": 3217,
+    "sim": 68.642,
+    "com": 85.115,
+    "sem": 63.478,
+    "ingenuo": 80.882,
+    "contador": 85.566
+   },
+   {
+    "ano": 2022,
+    "n": 3217,
+    "comTrimestre": 3256,
+    "sim": 43.861,
+    "com": 86.407,
+    "sem": 62.178,
+    "ingenuo": 82.366,
+    "contador": 86.156
+   },
+   {
+    "ano": 2023,
+    "n": 3366,
+    "comTrimestre": 3530,
+    "sim": 43.969,
+    "com": 87.552,
+    "sem": 66.12,
+    "ingenuo": 82.077,
+    "contador": 86.862
+   },
+   {
+    "ano": 2024,
+    "n": 3296,
+    "comTrimestre": 3391,
+    "sim": 50.758,
+    "com": 84.737,
+    "sem": 67.656,
+    "ingenuo": 81.36,
+    "contador": 84.293
+   },
+   {
+    "ano": 2025,
+    "n": 3241,
+    "comTrimestre": 3335,
+    "sim": 51.496,
+    "com": 82.857,
+    "sem": 66.712,
+    "ingenuo": 77.959,
+    "contador": 81.856
+   }
+  ]
+ },
+ "B": {
+  "com": 90.137,
+  "sem": 80.012,
+  "ingenuo": 75.551,
+  "contador": 83.287,
+  "embaralhado": 50.457,
+  "ajuda": {
+   "dif": 10.125,
+   "t": 8.978,
+   "ganhou": 10,
+   "de": 10
+  },
+  "passou": true,
+  "xIngenuo": {
+   "dif": 14.586,
+   "t": 11.387,
+   "ganhou": 10,
+   "de": 10
+  },
+  "xContador": {
+   "dif": 6.851,
+   "t": 10.417,
+   "ganhou": 10,
+   "de": 10
+  },
+  "pior": 85.749,
+  "regua": 85,
+  "dez": [
+   65.647,
+   28.989,
+   13.991,
+   7.711,
+   3.022,
+   2.682,
+   1.388,
+   1.198,
+   0.862,
+   0.288
+  ],
+  "anos": [
+   {
+    "ano": 2016,
+    "n": 2096,
+    "comTrimestre": 2117,
+    "sim": 9.351,
+    "com": 90.607,
+    "sem": 83.484,
+    "ingenuo": 74.851,
+    "contador": 81.362
+   },
+   {
+    "ano": 2017,
+    "n": 2096,
+    "comTrimestre": 2134,
+    "sim": 11.641,
+    "com": 85.749,
+    "sem": 79.802,
+    "ingenuo": 69.712,
+    "contador": 76.198
+   },
+   {
+    "ano": 2018,
+    "n": 2131,
+    "comTrimestre": 2107,
+    "sim": 11.356,
+    "com": 89.577,
+    "sem": 80.752,
+    "ingenuo": 69.794,
+    "contador": 81.961
+   },
+   {
+    "ano": 2019,
+    "n": 2144,
+    "comTrimestre": 2148,
+    "sim": 13.806,
+    "com": 87.248,
+    "sem": 78.594,
+    "ingenuo": 73.506,
+    "contador": 79.968
+   },
+   {
+    "ano": 2020,
+    "n": 2108,
+    "comTrimestre": 2094,
+    "sim": 20.873,
+    "com": 92.842,
+    "sem": 73.593,
+    "ingenuo": 85.016,
+    "contador": 89.064
+   },
+   {
+    "ano": 2021,
+    "n": 1869,
+    "comTrimestre": 1840,
+    "sim": 7.437,
+    "com": 92.151,
+    "sem": 82.226,
+    "ingenuo": 70.363,
+    "contador": 82.953
+   },
+   {
+    "ano": 2022,
+    "n": 2201,
+    "comTrimestre": 2169,
+    "sim": 14.221,
+    "com": 91.352,
+    "sem": 80.859,
+    "ingenuo": 76.967,
+    "contador": 86.349
+   },
+   {
+    "ano": 2023,
+    "n": 2105,
+    "comTrimestre": 2079,
+    "sim": 13.587,
+    "com": 91.163,
+    "sem": 80.306,
+    "ingenuo": 79.969,
+    "contador": 86.094
+   },
+   {
+    "ano": 2024,
+    "n": 2053,
+    "comTrimestre": 2027,
+    "sim": 11.349,
+    "com": 90.115,
+    "sem": 79.71,
+    "ingenuo": 77.313,
+    "contador": 85.156
+   },
+   {
+    "ano": 2025,
+    "n": 2071,
+    "comTrimestre": 2074,
+    "sim": 11.589,
+    "com": 90.566,
+    "sem": 80.791,
+    "ingenuo": 78.023,
+    "contador": 83.761
+   }
+  ]
+ }
+}
