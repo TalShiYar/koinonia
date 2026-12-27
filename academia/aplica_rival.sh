@@ -1,0 +1,2 @@
+# bash aplica_rival.sh pasta_srsd pasta_saida python : o Operon no mesmo exame, 60 s num núcleo por lei, 4 por vez
+S=$1; O=$2; PY=$3; cd "$(dirname "$0")"; [ -f $O/rival.fim ] || { rm -f $O/rival.jsonl; (cd $S && for n in easy medium hard; do ls $n/train | sed "s#^#$n/#"; done) | OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 xargs -P4 -I{} $PY rival_exame.py $S {} 1 60 >> $O/rival.jsonl; echo fim > $O/rival.fim; }

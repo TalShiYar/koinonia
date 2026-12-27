@@ -1,0 +1,2 @@
+// node junta_licoes.mjs licoes.json respostas.jsonl → lições novas: as antigas + as leis do exame que a turma fechou (ela mesma confere: exata em medições de treino que não usou)
+import fs from 'fs'; const L = JSON.parse(fs.readFileSync(process.argv[2])); for (const l of fs.readFileSync(process.argv[3], 'utf8').trim().split('\n').filter(Boolean)) { const r = JSON.parse(l); if (r.resolvida) L.push({ id: r.q, certa: true, L: r.L }); } console.log(JSON.stringify(L));

@@ -1,0 +1,3 @@
+// node licoes.mjs id semente → resolve uma lei do campo de treino (exata) e escreve a lição (a lei como a turma a escreveu)
+import { campo, confere } from './campo.mjs'; import { campo2 } from './campo2.mjs'; import { preve, textoL } from './motor2.mjs'; import { turma } from './turma.mjs';
+const T = [...campo(0, 1e-12, 100), ...campo2()], C = T.find(c => c.id === process.argv[2]), r = turma(C, { semente: +process.argv[3] || 1, tempo: 40, chutes: false }), c = confere(C, preve(r.L, r.esc, C.largo)); console.log(JSON.stringify({ id: C.id, certa: c.achou, texto: textoL(r.L, C.vars, r.esc), L: r.L, seg: +r.seg.toFixed(1) }));
