@@ -1,0 +1,33 @@
+// O lacre do meio ano dos FIIs (P-FII-1). node lacre_fii.mjs ensaio | lacra | corrige
+// Para corrigir: python3 coletor_fii.py --cache PASTA_NOVA, depois node lacre_fii.mjs corrige. Datas e régua no PREREGISTRO.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import * as M from './motor.mjs'; import * as F from './motor_fii.mjs';
+const aqui = f => new URL(f, import.meta.url), sha = b => crypto.createHash('sha256').update(b).digest('hex'), bom = Number.isFinite, c6 = v => bom(v) ? +v.toPrecision(7) : null, le = () => fs.readFileSync(aqui('./fii/dados/fundos.json'));
+export const REGUA = { nota: 65, vantagem_sobre_o_ingenuo: 3, minimo_de_fundos: 150 }, COL = ['cnpj', 'codigo', 'rendimento_12_meses', 'campo', 'cotas', 'palpite', 'ingenuo', 'contador', 'regra'], RIVAIS = ['ingenuo', 'contador', 'regra'];
+export const PERGUNTA = 'nos dois trimestres seguintes, o fundo vai pagar por cota um ritmo pelo menos 10 % menor do que o dos quatro trimestres que acabaram de fechar?';
+export function monta(D, hoje, extra = {}) { // hoje: dia do lacre; só entra quem já tinha entregado tudo
+    const A = F.acervo(D, { hoje }), s = F.prova(A, { agora: true }).at(-1), t = D.trimestres.at(-1), j = D.trimestres.length - 1; if (s.trimestre !== t) throw new Error('faltou o trimestre ' + t);
+    return { lacrado_em: M.data(hoje), versao: 'SINDICO-MEIO-R1', trimestre: t, pergunta: PERGUNTA, regua: REGUA, licoes: s.licoes, ...extra, colunas: COL, palpites: s.linhas.map((i, a) => { const l = A.L[i]; return [D.fundos[l.e][0], D.fundos[l.e][2], c6(l.r12), l.fonte, c6(D.v.cotas[l.e][j]), ...['palpite', ...RIVAIS].map(k => c6(s[k][a]))]; }) };
+}
+export function corrige(l, D) { // D: informes mais novos. A conta é a mesma do motor_fii.mjs (meio), com o rendimento de 12 meses que está no lacre
+    const j = D.trimestres.indexOf(l.trimestre), num = new Map(D.fundos.map((f, i) => [f[0], i])), dia = M.diaDe(l.lacrado_em), v = []; let cedo = 0; if (j < 0 || j + 2 >= D.trimestres.length) return { corrigido_com: D.coletado, veredito: 'AINDA SEM RESPOSTAS' };
+    for (const p of l.palpites) {
+        const e = num.get(p[0]); if (e === undefined) continue; const E = D.entrega[e], g = (k, x) => D.v[k][e][x] ?? NaN; if (E[j + 1] === null || E[j + 2] === null) continue; if (E[j + 1] < dia) { cedo++; continue; }
+        const soma = k => (g(k, j + 1) + g(k, j + 2)) * 2, a = g('an', j + 1) + g('an', j + 2) >= 5 ? soma('a') : NaN, r = p[3] === 'a' && bom(a) ? a : soma('c'), q = p[4] / g('cotas', j), base = bom(q) && (q > 1.25 || q < .8) ? q : 1; // a base muda se um desdobramento antigo for relido
+        if (bom(r)) v.push([+(r < F.CORTE * p[2] * base), p.slice(5)]);
+    }
+    const y = v.map(x => x[0]), R = { corrigido_com: D.coletado, palpites: l.palpites.length, com_resposta: v.length, sem_resposta: l.palpites.length - v.length - cedo, publicadas_antes_do_lacre: cedo }; if (v.length < l.regua.minimo_de_fundos || !y.includes(1) || !y.includes(0)) return { ...R, veredito: 'AINDA SEM RESPOSTAS SUFICIENTES' };
+    const s = k => v.map(x => x[1][k]), nota = M.nota(y, s(0)), riv = RIVAIS.map((_, k) => M.nota(y, s(k + 1))), z = M.sorteio(2027), bs = [], bd = []; for (let r = 0; r < 2000; r++) { const o = y.map(() => Math.floor(z() * y.length)), w = o.map(i => y[i]); if (!w.includes(1) || !w.includes(0)) continue; const a = M.nota(w, o.map(i => v[i][1][0])); bs.push(a); bd.push(a - M.nota(w, o.map(i => v[i][1][1]))); } bs.sort((a, b) => a - b); bd.sort((a, b) => a - b); const mg = b => [b[Math.floor(b.length * .025)], b[Math.floor(b.length * .975)]], dif = nota - riv[0];
+    return { ...R, sim: 100 * M.media(y), nota, margem: mg(bs), ...Object.fromEntries(RIVAIS.map((k, i) => [k, riv[i]])), vantagem_sobre_o_ingenuo: dif, margem_da_vantagem: mg(bd), veredito: dif <= 0 || nota <= 50 ? 'CAI' : nota >= l.regua.nota && dif >= l.regua.vantagem_sobre_o_ingenuo && riv.every(x => nota > x) ? 'PASSA NESTA DATA' : 'INDEFINIDA' };
+}
+export const texto = l => JSON.stringify(l).replace('"palpites":[[', '"palpites":[\n[').replace(/\],\[(?=")/g, '],\n[') + '\n', arred = (k, v) => typeof v === 'number' ? Math.round(v * 10) / 10 : v;
+if (process.argv[1] && import.meta.url.endsWith('/' + encodeURI(process.argv[1].split('/').pop()))) {
+    const modo = process.argv[2], pasta = aqui('./fii/palpites/');
+    if (modo === 'ensaio') { // lacra como se fosse o passado, só com o que existia, e corrige com o que veio depois
+        const D = JSON.parse(le()), A = F.acervo(D), S = F.prova(A); for (const t of ['2021-09', '2023-03', '2024-09', '2025-09']) { const j = D.trimestres.indexOf(t), H = F.decisao(t), D2 = { ...D, trimestres: D.trimestres.slice(0, j + 1), entrega: D.entrega.map(l => l.slice(0, j + 1).map(x => x !== null && x < H ? x : null)), v: Object.fromEntries(Object.entries(D.v).map(([k, v]) => [k, v.map(l => l.slice(0, j + 1))])) }, r = corrige(JSON.parse(texto(monta(D2, H))), D), s = S.find(s => s.trimestre === t), ok = s.linhas.map((_, a) => a).filter(a => A.L[s.linhas[a]].meio !== null), n = k => M.nota(ok.map(a => A.L[s.linhas[a]].meio), ok.map(a => s[k][a])); console.log(t, JSON.stringify(r, arred), '| pela prova: n', ok.length, 'nota', n('palpite').toFixed(1), 'ingênuo', n('ingenuo').toFixed(1), Math.abs(n('palpite') - r.nota) < .1 && Math.abs(n('ingenuo') - r.ingenuo) < .1 ? 'IGUAL' : 'DIFERENTE'); }
+    }
+    if (modo === 'lacra') {
+        fs.mkdirSync(pasta, { recursive: true }); if (fs.readdirSync(pasta).some(f => f.endsWith('.json'))) { console.log('já há um lacre de FII; não mexo nele.'); process.exit(0); }
+        const b = le(), D = JSON.parse(b), hoje = new Date().toISOString().slice(0, 10), l = monta(D, M.diaDe(hoje), { dados_ate: D.coletado, dados_sha256: sha(b), programas_sha256: Object.fromEntries(['motor.mjs', 'motor_tri.mjs', 'motor_fii.mjs', 'lacre_fii.mjs'].map(f => [f, sha(fs.readFileSync(aqui('./' + f)))])) }), txt = texto(l); JSON.parse(txt); fs.writeFileSync(new URL(hoje + '.json', pasta), txt); fs.writeFileSync(new URL(hoje + '.sha256', pasta), `${sha(txt)}  ${hoje}.json\n`); console.log(hoje, l.palpites.length, 'fundos,', l.licoes, 'lições, sha256', sha(txt));
+    }
+    if (modo === 'corrige') { const D = JSON.parse(le()); for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.json'))) { const b = fs.readFileSync(new URL(f, pasta)), s = sha(b); if (s !== fs.readFileSync(new URL(f.replace('.json', '.sha256'), pasta), 'utf8').split(' ')[0]) { console.log('FII', f, 'LACRE ROMPIDO'); process.exitCode = 1; continue; } console.log('FII', f, 'lacre inteiro', s); console.log(JSON.stringify(corrige(JSON.parse(b), D), arred)); } }
+}
