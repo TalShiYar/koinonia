@@ -1,0 +1,27 @@
+# NIST, Handbook of Basic Atomic Spectroscopic Data, "Strong Lines of Hydrogen" (physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm), lida em 2026-12-27
+# n1 n2 comprimento de onda (Å) v=vácuo a=ar. Onde a tabela dá a estrutura fina, a média pesada pela intensidade. Os n vêm da identificação da série.
+1 8 926.2256 v
+1 7 930.7482 v
+1 6 937.8034 v
+1 5 949.7430 v
+1 4 972.5367 v
+1 3 1025.7222 v
+1 2 1215.67004 v
+2 9 3835.384 a
+2 8 3889.049 a
+2 7 3970.072 a
+2 6 4101.74 a
+2 5 4340.462 a
+2 4 4861.3339 a
+2 3 6562.8063 a
+3 8 9545.97 a
+3 7 10049.4 a
+3 6 10938.1 a
+3 5 12818.07 a
+3 4 18751.01 a
+4 7 21655.3 a
+4 6 26251.5 a
+4 5 40511.6 a
+5 7 46525.1 a
+5 6 74578 a
+6 7 123685 a
