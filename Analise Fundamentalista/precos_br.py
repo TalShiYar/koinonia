@@ -114,6 +114,18 @@ def monta(cache):
     return meses, P.reset_index()[['a', 'k', 'p', 'n', 'v', 'f', 'r1']]
 
 
+def fator(cache, meses, ids):
+    """fii/dados/fundos.json guarda o rendimento na unidade da cota mais antiga. Este fator (a mesma regra do coletor_fii.py) devolve cada mês à cota daquele mês: rendimento de verdade = guardado / fator."""
+    from coletor_fii import baixa, le
+    anos = range(2016, int(meses[-1][:4]) + 1)
+    for y in anos:
+        baixa(f'https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_{y}.zip', os.path.join(cache, f'inf_mensal_fii_{y}.zip'))
+    C = pd.concat([le((cache, 'mensal', 'complemento', y)) for y in anos]).sort_values(['id', 'm', 'Versao']).drop_duplicates(['id', 'm'], keep='last'); M = pd.period_range('2016-10', meses[-1], freq='M')
+    num = lambda v: C[C.id.isin(ids)].pivot(index='id', columns='m', values=v).reindex(columns=M).apply(pd.to_numeric, errors='coerce').astype(float); cot, pl = num('Cotas_Emitidas'), num('Patrimonio_Liquido')
+    rc = cot / cot.shift(1, axis=1); rp = pl / pl.shift(1, axis=1); F = rc.where(((rc > 1.8) | (rc < .55)) & (rp > .8) & (rp < 1.25) & np.isfinite(rc), 1.).fillna(1.).cumprod(axis=1); pos = {m: i for i, m in enumerate(meses)}
+    return {i: [[pos[str(m)], float(f'{v:.6g}')] for m, v, a in zip(M, l, [1.] + list(l[:-1])) if v != a] for i, l in zip(F.index, F.values.tolist()) if any(v != 1 for v in l)}  # só os meses em que muda
+
+
 def yahoo(cods, arq):
     if os.path.exists(arq):
         with open(arq) as f:
@@ -155,7 +167,7 @@ def confere(meses, P, Y, nome, minimo, mes='12', so=None):  # mes: em que mês d
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--cache', required=True); p.add_argument('--confere', action='store_true'); p.add_argument('modo'); p.add_argument('anos', nargs='*', type=int); a = p.parse_args(); os.makedirs(a.cache, exist_ok=True)
+    p = argparse.ArgumentParser(); p.add_argument('--cache', required=True); p.add_argument('--fii', help='pasta com os informes mensais dos FIIs, se já baixados'); p.add_argument('--confere', action='store_true'); p.add_argument('modo'); p.add_argument('anos', nargs='*', type=int); a = p.parse_args(); os.makedirs(a.cache, exist_ok=True)
     if a.modo == 'colhe':
         for y in a.anos:
             colhe(y, a.cache)
@@ -188,7 +200,7 @@ if __name__ == '__main__':
         for t, c in zip(i['timestamp'], i['indicators']['quote'][0]['close']):
             if c:
                 IBOV[time.strftime('%Y-%m', time.gmtime(t))] = round(c)
-        O = {'cdi': CDI, 'ibov': IBOV, 'fonte': 'CVM, carteiras dos fundos (CDA)', 'meses': meses, 'empresas': A, 'fiis': Fi, 'yahoo': {c: Y[c]['d'] for v in A.values() for c in {x[4] for x in v} if Y.get(c)}, 'yahoo_p': {c: Y[c]['p'] for v in A.values() for c in {x[4] for x in v} if Y.get(c)}}
+        FAT = fator(a.fii or a.cache, meses, set(Fi)); O = {'fii_fator': FAT, 'yahoo_fii': {c: YF[FII[c]] for c in Fi if YF.get(FII[c])}, 'cdi': CDI, 'ibov': IBOV, 'fonte': 'CVM, carteiras dos fundos (CDA)', 'meses': meses, 'empresas': A, 'fiis': Fi, 'yahoo': {c: Y[c]['d'] for v in A.values() for c in {x[4] for x in v} if Y.get(c)}, 'yahoo_p': {c: Y[c]['p'] for v in A.values() for c in {x[4] for x in v} if Y.get(c)}}
         with open(os.path.join(AQUI, 'dados', 'precos_br.json'), 'w', encoding='utf-8') as f:
             json.dump(O, f, separators=(',', ':'))
         print('precos_br.json', len(A), 'empresas,', len(Fi), 'FIIs,', meses[0], 'a', meses[-1])
