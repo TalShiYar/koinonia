@@ -1,0 +1,120 @@
+{"q":"easy/feynman-i.12.4.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.86e-15,"medidas":11,"seg":11.7,"texto":"9050020000 · x0 / x1^2"}
+{"q":"easy/feynman-i.14.3.txt","s":1,"b":"11","d":2,"certa":true,"pior":3.34e-15,"medidas":11,"seg":11.8,"texto":"9.77862 · x0 · x1 · exp((((-1/2)·x0^6 + (-1/2)·x0^8) + x0^7))"}
+{"q":"easy/feynman-i.12.5.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.19e-15,"medidas":11,"seg":11.9,"texto":"1.00552 · x0 · x1"}
+{"q":"easy/feynman-i.12.1.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.16e-15,"medidas":11,"seg":12.2,"texto":"0.991679 · x0 · x1 · exp((((-1/2)·x0^6 + (-1/2)·x0^8) + x0^7))"}
+{"q":"easy/feynman-i.25.13.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.19e-15,"medidas":11,"seg":10,"texto":"0.993488 · x0 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5)) / x1"}
+{"q":"easy/feynman-i.14.4.txt","s":1,"b":"11","d":2,"certa":true,"pior":3.66e-15,"medidas":11,"seg":12.3,"texto":"0.507652 · x0 · x1^2 · exp((((-1/2)·x1^4 + (-1/2)·x1^8) + x1^6))"}
+{"q":"easy/feynman-i.18.12.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.91e-15,"medidas":14,"seg":15,"texto":"1.00115 · x0 · x1 · sen(x2)"}
+{"q":"easy/feynman-i.18.16.txt","s":1,"b":"11","d":4,"certa":true,"pior":1.97e-15,"medidas":17,"seg":17.5,"texto":"1.00484 · x0 · x1 · x2 · sen(x3)"}
+{"q":"easy/feynman-i.26.2.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.169,"medidas":11,"seg":12.4,"texto":"1.04471 · x0 · exp((((-1/2)·x0^2 + (-1/2)·x0^4) + x0^3)) / x1"}
+{"q":"easy/feynman-i.27.6.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.49e-15,"medidas":14,"seg":12.8,"texto":"0.999337 / (x0^-1 + 1.01788·x1·x2^-1)"}
+{"q":"easy/feynman-i.30.5.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.65e-15,"medidas":14,"seg":13.4,"texto":"0.985592 · x0 / (x1 · sen(x2))"}
+{"q":"easy/feynman-i.43.16.txt","s":1,"b":"11","d":4,"certa":true,"pior":2.65e-15,"medidas":17,"seg":14.9,"texto":"1.0007 · x0 · x1 · x2 · exp((((-1/2)·x3^6 + (-1/2)·x3^8) + x3^7)) / x3"}
+{"q":"easy/feynman-ii.10.9.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.48e-15,"medidas":11,"seg":10.1,"texto":"113038000000 · x0 / (1 + x1)"}
+{"q":"easy/feynman-i.47.23.txt","s":1,"b":"11","d":3,"certa":true,"pior":8.16e-16,"medidas":14,"seg":13,"texto":"0.999352 · x0^(1/2) · x1^(1/2) · exp((((-1/2)·x2^-6 + (-1/2)·x2^-8) + x2^-7)) / x2^(1/2)"}
+{"q":"easy/feynman-ii.13.17.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.68e-15,"medidas":11,"seg":11.3,"texto":"1.98751e-7 · x0 · exp((((-1/2)·x0^6 + (-1/2)·x0^8) + x0^7)) / x1"}
+{"q":"easy/feynman-ii.27.16.txt","s":1,"b":"11","d":1,"certa":true,"pior":2.86e-15,"medidas":8,"seg":2.3,"texto":"0.00266537 · x0^2"}
+{"q":"easy/feynman-ii.27.18.txt","s":1,"b":"11","d":1,"certa":true,"pior":1.43e-15,"medidas":8,"seg":2.2,"texto":"8.88281e-12 · x0^2"}
+{"q":"easy/feynman-ii.15.4.txt","s":1,"b":"11","d":3,"certa":true,"pior":3.34e-15,"medidas":14,"seg":13.9,"texto":"-1.00493 · x0 · x1 · cos(x2)"}
+{"q":"easy/feynman-ii.15.5.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.38e-15,"medidas":14,"seg":13.9,"texto":"-1.00671 · x0 · x1 · cos(x2)"}
+{"q":"easy/feynman-ii.2.42.txt","s":1,"b":"11","d":5,"certa":true,"pior":3.1e-15,"medidas":20,"seg":17.9,"texto":"100.566 · x0 · x3 · (0.01·x1 − 0.01·x2) / x4"}
+{"q":"easy/feynman-ii.3.24.txt","s":1,"b":"11","d":2,"certa":true,"pior":5.76e-15,"medidas":11,"seg":11.7,"texto":"0.0792433 · x0 · exp((((-1/2)·x1^6 + (-1/2)·x1^8) + x1^7)) / x1^2"}
+{"q":"easy/feynman-ii.34.11.txt","s":1,"b":"11","d":4,"certa":true,"pior":3.32e-15,"medidas":17,"seg":14.5,"texto":"0.502529 · x0 · x1 · x2 · exp((((-1/2)·x2^6 + (-1/2)·x2^2) + x2^4)) / x3"}
+{"q":"easy/feynman-ii.34.29b.txt","s":1,"b":"11","d":3,"certa":true,"pior":4.77e-15,"medidas":14,"seg":13.6,"texto":"91245300000 · x0 · x1 · x2 · exp((((-1/2)·x0^6 + (-1/2)·x0^2) + x0^4))"}
+{"q":"easy/feynman-ii.8.31.txt","s":1,"b":"11","d":1,"certa":true,"pior":1.43e-15,"medidas":8,"seg":2.2,"texto":"4.54328e-12 · x0^2 · exp((((-1/2)·x0^-1 + (-1/2)·x0^-3) + x0^-2))"}
+{"q":"easy/feynman-ii.38.14.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.8e-15,"medidas":11,"seg":12.1,"texto":"0.496847 · x0 / (1 + x1)"}
+{"q":"easy/feynman-iii.12.43.txt","s":1,"b":"11","d":1,"certa":true,"pior":9.3e-16,"medidas":8,"seg":2.2,"texto":"1.06188e-34 · x0 · exp((((-1/2)·x0^-7 + (-1/2)·x0^-9) + x0^-8))"}
+{"q":"easy/feynman-ii.38.3.txt","s":1,"b":"11","d":4,"certa":true,"pior":4.1e-15,"medidas":17,"seg":14.8,"texto":"1.00689 · x0 · x1 · x2 · exp((((-1/2)·x3^4 + (-1/2)·x3^6) + x3^5)) / x3"}
+{"q":"easy/feynman-ii.4.23.txt","s":1,"b":"11","d":2,"certa":true,"pior":7.21e-16,"medidas":11,"seg":12.1,"texto":"8972230000 · x0 · exp((((-1/2)·x1^6 + (-1/2)·x1^8) + x1^7)) / x1"}
+{"q":"easy/feynman-iii.7.38.txt","s":1,"b":"11","d":2,"certa":true,"pior":9.52e-16,"medidas":11,"seg":9.2,"texto":"1.89534e+34 · x0 · x1 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2))"}
+{"q":"easy/feynman-iii.15.27.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.42e-15,"medidas":14,"seg":13.3,"texto":"6.25173 · x0 · exp((((-1/2)·x1^-4 + (-1/2)·x1^-2) + x1^-3)) / (x1 · x2)"}
+{"q":"medium/feynman-bonus.18.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.43e-15,"medidas":14,"seg":11.6,"texto":"1774970000 · (x2^2 + 89909800000000000·x0·x1^-2)"}
+{"q":"medium/feynman-bonus.8.txt","s":1,"b":"11","d":2,"certa":true,"pior":4.07e-10,"medidas":11,"seg":11.6,"texto":"0.996789 · x0 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2))"}
+{"q":"medium/feynman-i.10.7.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.0134,"medidas":11,"seg":11.5,"texto":"0.986552 · x0 · exp((((-1/2)·x1^-4 + (-1/2)·x1^-6) + x1^-5))"}
+{"q":"medium/feynman-i.12.2.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.86e-15,"medidas":14,"seg":13.3,"texto":"8979310000 · x0 · x1 / x2^2"}
+{"q":"medium/feynman-i.11.19.txt","s":1,"b":"11","d":6,"certa":true,"pior":1.43e-15,"medidas":23,"seg":20.4,"texto":"1.00148 · ((x0·x1 + x2·x3) + x4·x5)"}
+{"q":"medium/feynman-i.12.11.txt","s":1,"b":"11","d":5,"certa":false,"pior":0.113,"medidas":20,"seg":18.6,"texto":"1.11941 · x0 · (x1 + 0.600611·x2·x3·x4)"}
+{"q":"medium/feynman-i.13.12.txt","s":1,"b":"11","d":4,"certa":true,"pior":5.72e-15,"medidas":17,"seg":21.1,"texto":"6.72801e-11 · x1 · (x0·x2^-1 + −x0·x3^-1)"}
+{"q":"medium/feynman-i.16.6.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.0179,"medidas":11,"seg":9.9,"texto":"9950170 · (1e-7·x0 + 1e-7·x1)"}
+{"q":"medium/feynman-i.15.10.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.000143,"medidas":11,"seg":12.5,"texto":"1.00586 · x0 · x1 · exp((((-1/2)·x0^6 + (-1/2)·x0^8) + x0^7))"}
+{"q":"medium/feynman-i.13.4.txt","s":1,"b":"11","d":4,"certa":true,"pior":1.31e-15,"medidas":17,"seg":16.2,"texto":"0.501017 · x0 · ((x1^2 + x2^2) + x3^2)"}
+{"q":"medium/feynman-i.29.4.txt","s":1,"b":"11","d":1,"certa":true,"pior":1.45e-15,"medidas":8,"seg":2.2,"texto":"3.34389e-9 · x0 · exp((((-1/2)·x0^-1 + (-1/2)·x0^-5) + x0^-3))"}
+{"q":"medium/feynman-i.34.10.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.0237,"medidas":11,"seg":9.9,"texto":"0.994864 · x0 · exp((((-1/2)·x1^-4 + (-1/2)·x1^-2) + x1^-3))"}
+{"q":"medium/feynman-i.18.4.txt","s":1,"b":"11","d":4,"certa":true,"pior":4.22e-12,"medidas":17,"seg":15.4,"texto":"1.0002 · ((x0·x1 + x2·x3) + 0.0000026056·x1^3) / (x0 + x2)"}
+{"q":"medium/feynman-i.32.5.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.89e-15,"medidas":11,"seg":10.1,"texto":"2.20135e-16 · x0^2 · x1^2 · exp((((-1/2)·x0^6 + (-1/2)·x0^8) + x0^7))"}
+{"q":"medium/feynman-i.34.27.txt","s":1,"b":"11","d":1,"certa":true,"pior":9.39e-16,"medidas":8,"seg":1.7,"texto":"1.04754e-34 · x0 · exp((((-1/2)·x0^-1 + (-1/2)·x0^-5) + x0^-3))"}
+{"q":"medium/feynman-i.24.6.txt","s":1,"b":"11","d":4,"certa":true,"pior":4.29e-15,"medidas":17,"seg":16.4,"texto":"0.249975 · x0 · x1 · x3^2 · (x1 + x1^-1·x2^2)"}
+{"q":"medium/feynman-i.38.12.txt","s":1,"b":"11","d":2,"certa":true,"pior":1.91e-15,"medidas":11,"seg":10.7,"texto":"1.23369e-78 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2)) / (x0 · x1^2)"}
+{"q":"medium/feynman-i.39.10.txt","s":1,"b":"11","d":2,"certa":true,"pior":7.02e-16,"medidas":11,"seg":10.6,"texto":"1.49259 · x0 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-8) + x0^-5))"}
+{"q":"medium/feynman-i.34.8.txt","s":1,"b":"11","d":4,"certa":true,"pior":2.15e-15,"medidas":17,"seg":12.6,"texto":"1.00029 · x0 · x1 · x2 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5)) / x3"}
+{"q":"medium/feynman-i.39.11.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.91e-15,"medidas":14,"seg":13.9,"texto":"-0.996306 · x1 · x2 / (1 + −x0)"}
+{"q":"medium/feynman-i.43.31.txt","s":1,"b":"11","d":2,"certa":true,"pior":7.15e-16,"medidas":11,"seg":10.7,"texto":"1.37976e-23 · x0 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"medium/feynman-i.48.2.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.016,"medidas":11,"seg":10.6,"texto":"90187200000000000 · x0 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2))"}
+{"q":"medium/feynman-i.43.43.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.86e-15,"medidas":14,"seg":13.8,"texto":"-1.38061e-23 · x1 / (x2 · (1 + −x0))"}
+{"q":"medium/feynman-i.8.14.txt","s":1,"b":"11","d":4,"certa":false,"pior":1.11,"medidas":17,"seg":14.1,"texto":"21.4189 / ((2 + (1/5)·x2^-2) + (1/5)·x2^-1)"}
+{"q":"medium/feynman-ii.21.32.txt","s":1,"b":"11","d":3,"certa":false,"pior":0.128,"medidas":14,"seg":12,"texto":"9459860000 · x0 · exp((((-1/2)·x0^8 + (-1/2)·x0^2) + x0^5)) / x1"}
+{"q":"medium/feynman-ii.11.3.txt","s":1,"b":"11","d":5,"certa":true,"pior":2.86e-15,"medidas":20,"seg":16.6,"texto":"0.994776 · x0 · x1 / (x2 · x3^2 · (1 + −x3^-2·x4^2))"}
+{"q":"medium/feynman-ii.34.2.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.76e-15,"medidas":14,"seg":12.5,"texto":"0.498432 · x0 · x1 · x2 · exp((((-1/2)·x1^-2 + (-1/2)·x1^-6) + x1^-4))"}
+{"q":"medium/feynman-ii.34.29a.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.62e-15,"medidas":11,"seg":10,"texto":"5.30037e-35 · x0 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2)) / x1"}
+{"q":"medium/feynman-ii.34.2a.txt","s":1,"b":"11","d":3,"certa":true,"pior":9.54e-16,"medidas":14,"seg":11.6,"texto":"0.157333 · x0 · x1 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5)) / x2"}
+{"q":"medium/feynman-ii.37.1.txt","s":1,"b":"11","d":3,"certa":false,"pior":0.0000878,"medidas":14,"seg":11.3,"texto":"1.00208 · x0 · x1 · x2 · exp((((-1/2)·x2^6 + (-1/2)·x2^8) + x2^7))"}
+{"q":"medium/feynman-ii.8.7.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.58e-15,"medidas":11,"seg":10.1,"texto":"5428630000 · x0^2 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2)) / x1"}
+{"q":"medium/feynman-ii.6.11.txt","s":1,"b":"11","d":3,"certa":true,"pior":4.95e-15,"medidas":14,"seg":13.4,"texto":"9008850000 · x0 · cos(x1) / x2^2"}
+{"q":"medium/feynman-iii.13.18.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.98e-15,"medidas":14,"seg":12.6,"texto":"1.9095e+34 · x0 · x1^2 · x2 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5))"}
+{"q":"medium/feynman-iii.15.14.txt","s":1,"b":"11","d":2,"certa":true,"pior":2.86e-15,"medidas":11,"seg":10.6,"texto":"5.55673e-69 · exp((((-1/2)·x0 + (-1/2)·x0^3) + x0^2)) / (x0 · x1^2)"}
+{"q":"medium/feynman-iii.14.14.txt","s":1,"b":"11","d":4,"certa":true,"pior":3.81e-15,"medidas":17,"seg":13.5,"texto":"0.999916 · x0 · (exp(7.23668e+22·x1·x2·x3^-1) − 1)"}
+{"q":"medium/feynman-iii.15.12.txt","s":1,"b":"11","d":3,"certa":true,"pior":6.74e-15,"medidas":14,"seg":12.2,"texto":"1.00449 · x0 · (exp(x1^2·x2^2) − 1)"}
+{"q":"medium/feynman-iii.17.37.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.9e-15,"medidas":14,"seg":13,"texto":"1.00413 · x0 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5))"}
+{"q":"medium/feynman-iii.4.32.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.000514,"medidas":11,"seg":10.5,"texto":"131472000000 · x1 · exp((((-1/2)·x1^-6 + (-1/2)·x1^-8) + x1^-7)) / x0"}
+{"q":"medium/feynman-iii.8.54.txt","s":1,"b":"11","d":2,"certa":true,"pior":7.27e-15,"medidas":11,"seg":10,"texto":"1.05372 · sen(9.4775e+33·x0·x1)^2"}
+{"q":"medium/feynman-iii.19.51.txt","s":1,"b":"11","d":3,"certa":true,"pior":6.66e-15,"medidas":14,"seg":11.9,"texto":"-3.61379e+87 · x0 · x1^4 · exp((((-1/2)·x2^-6 + (-1/2)·x2^-8) + x2^-7)) / x2^2"}
+{"q":"hard/feynman-bonus.10.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.156,"medidas":11,"seg":11.8,"texto":"1.02812 · (cos(x0) + -3.34301e-9·x1)"}
+{"q":"hard/feynman-bonus.11.txt","s":1,"b":"11","d":4,"certa":true,"pior":1.91e-15,"medidas":17,"seg":13.4,"texto":"1.00202 · x0 · x2^2 · exp((((-1/2)·x2^-4 + (-1/2)·x2^-6) + x2^-5))"}
+{"q":"hard/feynman-bonus.1.txt","s":1,"b":"11","d":4,"certa":true,"pior":2.98e-15,"medidas":17,"seg":15.9,"texto":"3.33422e-57 · x0^2 · x1^2 / (x2^2 · sen((1/2)·x3)^4)"}
+{"q":"hard/feynman-bonus.12.txt","s":1,"b":"11","d":5,"certa":false,"pior":0.000489,"medidas":20,"seg":19.9,"texto":"-0.0796803 · x0^2 · x4 / (x1 · x2^3 · ((1 + x2^-4·x4^4) + -2·x2^-2·x4^2))"}
+{"q":"hard/feynman-bonus.15.txt","s":1,"b":"11","d":3,"certa":false,"pior":0.0124,"medidas":14,"seg":13.1,"texto":"1.00047 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-bonus.13.txt","s":1,"b":"11","d":5,"certa":true,"pior":2.5e-15,"medidas":20,"seg":18.2,"texto":"9151550000 · x1 / (x2 · ((1.0008 + 1.00074·x2^-2·x3^2) + (-2.00095·x2^-1·x3 · cos(1.04116·x4)))^(1/2))"}
+{"q":"hard/feynman-bonus.14.txt","s":1,"b":"11","d":5,"certa":false,"pior":2.63,"medidas":20,"seg":19.7,"texto":"-0.0235143 · x0 · ((x4^-1 + -4.86875·x2^-2·x3^2) + (59.4834·x2 · cos(x1)))"}
+{"q":"hard/feynman-bonus.16.txt","s":1,"b":"11","d":5,"certa":false,"pior":2.53,"medidas":20,"seg":14.1,"texto":"4.93198 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5))"}
+{"q":"hard/feynman-bonus.19.txt","s":1,"b":"11","d":4,"certa":true,"pior":2.15e-15,"medidas":17,"seg":14,"texto":"-5.34909e+25 · ((x2^2 + -2·x2^2·x3) + 89904200000000000·x0·x1^-2)"}
+{"q":"hard/feynman-bonus.17.txt","s":1,"b":"11","d":6,"certa":true,"pior":2.85e-15,"medidas":23,"seg":16.6,"texto":"0.501724 · x1^2 · exp((((-1/2)·x0^2·x3^-2 + (-1/2)·x3^2) + x0)) / x0"}
+{"q":"hard/feynman-bonus.20.txt","s":1,"b":"11","d":3,"certa":true,"pior":4.77e-15,"medidas":14,"seg":13.8,"texto":"2.50564e-9 · ((1e-20·x0·x1 + (-1e-20·x0^2 · (sen(x2))^2)) + 1e-20·x0^3·x1^-1) / x1^2"}
+{"q":"hard/feynman-bonus.2.txt","s":1,"b":"11","d":6,"certa":false,"pior":2.83,"medidas":23,"seg":17.1,"texto":"9948560000 · x0 / (x2^2 · cos(1.45791e+24·x0^-1))"}
+{"q":"hard/feynman-bonus.4.txt","s":1,"b":"11","d":5,"certa":true,"pior":1.04e-15,"medidas":20,"seg":14.6,"texto":"1.41396 · x1^(1/2) · (1 + −x1^-1·x2)^(1/2) / x0^(1/2)"}
+{"q":"hard/feynman-bonus.3.txt","s":1,"b":"11","d":4,"certa":false,"pior":1.19,"medidas":17,"seg":15.9,"texto":"1.14518 · x0 · (1 + (−x2 · sen(x1·x2^-1)))"}
+{"q":"hard/feynman-bonus.5.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.85e-15,"medidas":14,"seg":12.7,"texto":"7.73322e-7 · x0^(3/2) / (1e-24·x1 + 1e-24·x2)^(1/2)"}
+{"q":"hard/feynman-bonus.6.txt","s":1,"b":"11","d":7,"certa":true,"pior":2.93e-11,"medidas":26,"seg":18.5,"texto":"1.40626 · x0^(1/2) · x1^(1/2) · x2 · exp((((-1/2)·x0^2·x2^-2 + (-1/2)·x2^2) + x0)) / (x3^(1/2) · x4 · x5 · x6^2)"}
+{"q":"hard/feynman-bonus.7.txt","s":1,"b":"11","d":3,"certa":true,"pior":7.15e-16,"medidas":14,"seg":10.9,"texto":"7.48246e-19 · (1e+27·x0 + -1.60745e+53·x1·x2^-2)^(1/2)"}
+{"q":"hard/feynman-bonus.9.txt","s":1,"b":"11","d":3,"certa":true,"pior":4.98e-15,"medidas":14,"seg":13,"texto":"-5.22138e-59 · x0^2 · x1^2 · (1e-24·x0 + 1e-24·x1) / x2^5"}
+{"q":"hard/feynman-i.15.3t.txt","s":1,"b":"11","d":3,"certa":false,"pior":0.00047,"medidas":14,"seg":11.6,"texto":"1.0053 · x0 · exp((((-1/2)·x0^6 + (-1/2)·x0^2) + x0^4))"}
+{"q":"hard/feynman-i.15.3x.txt","s":1,"b":"11","d":3,"certa":false,"pior":0.0145,"medidas":14,"seg":11.8,"texto":"1.00464 · (x0 + -0.998092·x1·x2)"}
+{"q":"hard/feynman-i.30.3.txt","s":1,"b":"11","d":3,"certa":false,"pior":6.15,"medidas":14,"seg":13,"texto":"0.589138 · x0 · exp((((-1/2)·x0^-4 + (-1/2)·x0^-6) + x0^-5))"}
+{"q":"hard/feynman-i.29.16.txt","s":1,"b":"11","d":4,"certa":false,"pior":0.774,"medidas":17,"seg":16.1,"texto":"0.84137 · (x0 + x1)"}
+{"q":"hard/feynman-i.32.17.txt","s":1,"b":"11","d":4,"certa":true,"pior":9.54e-15,"medidas":17,"seg":15.7,"texto":"0.0111758 · x0^2 · x1^2 / (1 − x2^-2·x3^2)^2"}
+{"q":"hard/feynman-i.34.14.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.0284,"medidas":11,"seg":10.3,"texto":"0.997918 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-i.37.4.txt","s":1,"b":"11","d":3,"certa":false,"pior":2.48,"medidas":14,"seg":12.6,"texto":"0.041733 · exp((((-1/2)·x1^8 + (-1/2)·x1^2) + x1^5))"}
+{"q":"hard/feynman-i.39.22.txt","s":1,"b":"11","d":3,"certa":true,"pior":1.96e-15,"medidas":14,"seg":12.3,"texto":"1.3835e-23 · x0 · x1 · exp((((-1/2)·x1^-6 + (-1/2)·x1^-8) + x1^-7)) / x2"}
+{"q":"hard/feynman-i.41.16.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.016,"medidas":11,"seg":12,"texto":"1.54575e-41 · x0^2 · x1 · exp((((-1/2)·x1^-6 + (-1/2)·x1^-8) + x1^-7))"}
+{"q":"hard/feynman-i.40.1.txt","s":1,"b":"11","d":4,"certa":true,"pior":8.42e-16,"medidas":17,"seg":14.4,"texto":"0.997655 · x0 · exp(-7e+23·x1·x2·x3^-1)"}
+{"q":"hard/feynman-i.6.20a.txt","s":1,"b":"11","d":1,"certa":false,"pior":0.00748,"medidas":8,"seg":1.8,"texto":"0.369539 · exp(((-0.00290959·x0^-2 + -5.45769·x0^2) + 1))^0.091674"}
+{"q":"hard/feynman-i.50.26.txt","s":1,"b":"11","d":4,"certa":false,"pior":0.00168,"medidas":17,"seg":13.8,"texto":"-1.00123 · x0 / (x3 + (-1 · (cos(x1·x2))^-1))"}
+{"q":"hard/feynman-i.44.4.txt","s":1,"b":"11","d":4,"certa":true,"pior":2.38e-15,"medidas":17,"seg":14.6,"texto":"-1.38014e-23 · x0 · x1 · ln(x2^-1·x3)"}
+{"q":"hard/feynman-i.6.20.txt","s":1,"b":"11","d":2,"certa":true,"pior":6.1e-14,"medidas":11,"seg":11.7,"texto":"0.399196 · exp((-1/2)·x0^2·x1^-2) / x1"}
+{"q":"hard/feynman-i.6.20b.txt","s":1,"b":"11","d":3,"certa":true,"pior":4.58e-14,"medidas":14,"seg":13,"texto":"0.402785 / (x2 · exp(((1/2)·x2^-2 · ((x0 − x1))^2)))"}
+{"q":"hard/feynman-ii.11.20.txt","s":1,"b":"11","d":4,"certa":true,"pior":1.66e-15,"medidas":17,"seg":13.4,"texto":"2.41378e+22 · x0 · x1^2 · x2 · exp((((-1/2)·x3^-4 + (-1/2)·x3^-6) + x3^-5)) / x3"}
+{"q":"hard/feynman-ii.11.17.txt","s":1,"b":"11","d":5,"certa":false,"pior":0.842,"medidas":20,"seg":16.8,"texto":"7.44466e-8 · x0^2 · x1 · x2 / (x4 · sen((9.74281e-31·x0 · (cos(x3))^-1)))"}
+{"q":"hard/feynman-ii.11.27.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.53e-8,"medidas":14,"seg":12.2,"texto":"8.96316e-12 · x0 · x1 · x2 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-i.9.18.txt","s":1,"b":"11","d":8,"certa":false,"pior":1.88,"medidas":29,"seg":23.6,"texto":"4.6434e-13 · x0 · x1 / ((1 + x3^-4) + -2·x3^-2)"}
+{"q":"hard/feynman-ii.11.28.txt","s":1,"b":"11","d":2,"certa":true,"pior":9.48e-8,"medidas":11,"seg":10.5,"texto":"0.99539 · exp((((-1/2)·x1 + (-1/2)·x1^3) + x1^2))"}
+{"q":"hard/feynman-ii.13.23.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.00814,"medidas":11,"seg":10.7,"texto":"1.0046 · x0 · exp((((-1/2)·x1^-2 + (-1/2)·x1^-6) + x1^-4))"}
+{"q":"hard/feynman-ii.13.34.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.0212,"medidas":11,"seg":10.7,"texto":"1.00701 · x0 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-ii.24.17.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.382,"medidas":11,"seg":10,"texto":"92.2498 · exp((((-1/2)·x1 + (-1/2)·x1^3) + x1^2))"}
+{"q":"hard/feynman-ii.35.18.txt","s":1,"b":"11","d":4,"certa":true,"pior":5.54e-8,"medidas":17,"seg":13.4,"texto":"0.500563 · x0 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-ii.35.21.txt","s":1,"b":"11","d":4,"certa":true,"pior":6.07e-8,"medidas":17,"seg":13.3,"texto":"7.25112e+22 · x0 · x1^2 · x2 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4)) / x3"}
+{"q":"hard/feynman-ii.36.38.txt","s":1,"b":"11","d":5,"certa":true,"pior":2.39e-15,"medidas":20,"seg":15.9,"texto":"92084800000000000 · x0 · x3 · x4 · exp((((-1/2)·x3^4 + (-1/2)·x3^6) + x3^5)) / x2"}
+{"q":"hard/feynman-ii.6.15a.txt","s":1,"b":"11","d":5,"certa":true,"pior":5.36e-15,"medidas":20,"seg":16,"texto":"-27200800000 · x0 · x1 · x3 · (1 + x3^-2·x4^2)^(1/2) / x2^5"}
+{"q":"hard/feynman-ii.6.15b.txt","s":1,"b":"11","d":3,"certa":true,"pior":2.38e-15,"medidas":14,"seg":13.1,"texto":"27183300000 · x0 · sen(x1) · cos(x1) / x2^3"}
+{"q":"hard/feynman-iii.10.19.txt","s":1,"b":"11","d":4,"certa":false,"pior":0.812,"medidas":17,"seg":13.2,"texto":"0.0252517 · x0 · (1 + 316·x3^2)"}
+{"q":"hard/feynman-iii.21.20.txt","s":1,"b":"11","d":4,"certa":true,"pior":1.4e-15,"medidas":17,"seg":12.7,"texto":"-1.0095 · x0 · x1 · x2 · exp((((-1/2)·x2^6 + (-1/2)·x2^2) + x2^4)) / x3"}
+{"q":"hard/feynman-iii.4.33.txt","s":1,"b":"11","d":2,"certa":false,"pior":0.000435,"medidas":11,"seg":10.5,"texto":"1.38205e-23 · x1 · exp((((-1/2)·x0^-2 + (-1/2)·x0^-6) + x0^-4))"}
+{"q":"hard/feynman-iii.9.52.txt","s":1,"b":"11","d":5,"certa":true,"pior":6.6e-15,"medidas":20,"seg":13.9,"texto":"9.01082e+67 · x0^2 · x1^2 · x2^2 · exp((((-1/2)·x0^4 + (-1/2)·x0^6) + x0^5))"}

@@ -1,0 +1,52 @@
+{
+ "academia": {
+  "total": 106,
+  "easy": 30,
+  "medium": 39,
+  "hard": 37
+ },
+ "primeiraPassada": {
+  "total": 104,
+  "easy": 30,
+  "medium": 38,
+  "hard": 36
+ },
+ "operonGeneroso": {
+  "total": 0,
+  "easy": 0,
+  "medium": 0,
+  "hard": 0
+ },
+ "operonUnica": {
+  "total": 0,
+  "easy": 0,
+  "medium": 0,
+  "hard": 0
+ },
+ "segundaChance": {
+  "comEscola": [
+   "hard/feynman-ii.24.17.txt"
+  ],
+  "semEscola": [
+   "hard/feynman-ii.24.17.txt"
+  ]
+ },
+ "poucas": {
+  "10": 84,
+  "11": 83,
+  "01": 82,
+  "00": 82
+ },
+ "debate": {
+  "ganha": 5,
+  "perde": 2,
+  "acaso": 0.227
+ },
+ "escola": {
+  "ganha": 1,
+  "perde": 2,
+  "acaso": 0.875
+ },
+ "escada": {},
+ "tabela": "<p>O exame público SRSD-Feynman tem 120 leis das aulas de física de Richard Feynman. Conta só a lei exata, conferida também longe das medições.</p><div class=\"tb\"><table><tr><th>quem</th><th>30 fáceis</th><th>40 médias</th><th>50 difíceis</th><th>total</th></tr><tr class=\"eu\"><td>Academia</td><td>30</td><td>39</td><td>37</td><td>106 de 120</td></tr><tr><td>MOSAIC-SR (2026)</td><td>25</td><td>22</td><td>17</td><td>65</td></tr><tr><td>PySR com medições normalizadas</td><td>27</td><td>25</td><td>?</td><td>?</td></tr><tr><td>PySR (2022)</td><td>18</td><td>12</td><td>2</td><td>32</td></tr></table></div><p class=\"s\">Os números dos outros vêm dos artigos deles, com juiz parecido, mas não igual. Quem desenhou a turma conhecia física de livro. Isto é redescobrir leis, não descobrir física nova.</p><p>Com umas 15 medições e 2% de erro, a turma descobre 83 de 120. Sem debate, 82. Sem escola, 84.</p>"
+}

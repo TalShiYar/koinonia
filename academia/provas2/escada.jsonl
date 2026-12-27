@@ -1,0 +1,56 @@
+{"id":"kepler","s":201,"escola":"0","achou":true,"pior":2.22e-16,"seg":2,"texto":"6.44781 · a^(3/2)"}
+{"id":"kepler","s":201,"escola":"1","achou":true,"pior":2.22e-16,"seg":2.8,"texto":"6.44781 · a^(3/2)"}
+{"id":"hidrogenio","s":201,"escola":"0","achou":true,"pior":8.88e-16,"seg":5.1,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"planck","s":201,"escola":"0","achou":true,"pior":0.000845,"seg":2.5,"texto":"39.7074 · f^3 / (exp(0.527628·f) − 1)^1.00058"}
+{"id":"planck","s":201,"escola":"1","achou":true,"pior":0.00152,"seg":4.2,"texto":"39.7195 · f^3 / (exp(0.527958·f) − 1.00032)"}
+{"id":"kepler","s":202,"escola":"1","achou":true,"pior":2.22e-16,"seg":2.6,"texto":"6.44781 · a^(3/2)"}
+{"id":"einstein","s":201,"escola":"0","achou":false,"pior":0.297,"seg":4,"texto":"0.375618 / (P^(5/3) · cos(e)^3)"}
+{"id":"kepler","s":202,"escola":"0","achou":true,"pior":2.22e-16,"seg":1.7,"texto":"6.44781 · a^(3/2)"}
+{"id":"hidrogenio","s":201,"escola":"1","achou":true,"pior":8.88e-16,"seg":13.4,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"hidrogenio","s":202,"escola":"0","achou":true,"pior":8.88e-16,"seg":4.8,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"einstein","s":201,"escola":"1","achou":true,"pior":2.22e-16,"seg":11.8,"texto":"0.386041 / (P^(5/3) · (1 + −e^2))"}
+{"id":"planck","s":202,"escola":"1","achou":true,"pior":0.000685,"seg":4.2,"texto":"39.7368 · f^3 / (exp(0.528018·f) − 1)"}
+{"id":"planck","s":202,"escola":"0","achou":true,"pior":0.000422,"seg":2.3,"texto":"39.7193 · f^3 / (exp(0.527811·f) − 1)^1.00029"}
+{"id":"kepler","s":203,"escola":"1","achou":true,"pior":2.22e-16,"seg":2.8,"texto":"6.44781 · a^(3/2)"}
+{"id":"einstein","s":202,"escola":"0","achou":false,"pior":0.297,"seg":4.1,"texto":"0.375618 / (P^(5/3) · cos(e)^3)"}
+{"id":"kepler","s":203,"escola":"0","achou":true,"pior":2.22e-16,"seg":1.7,"texto":"6.44781 · a^(3/2)"}
+{"id":"hidrogenio","s":202,"escola":"1","achou":true,"pior":8.88e-16,"seg":13.1,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"planck","s":203,"escola":"1","achou":true,"pior":0.00124,"seg":4.3,"texto":"39.7036 · f^3 / (exp(0.527503·f) − 1)^1.0008"}
+{"id":"hidrogenio","s":203,"escola":"0","achou":true,"pior":8.88e-16,"seg":5.6,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"einstein","s":202,"escola":"1","achou":true,"pior":3.33e-16,"seg":12.2,"texto":"0.386041 / (P^(5/3) · (1 + −e^2))"}
+{"id":"planck","s":203,"escola":"0","achou":true,"pior":0.000568,"seg":2.2,"texto":"39.7163 · f^3 / (exp(0.527748·f) − 1)^1.00039"}
+{"id":"kepler","s":204,"escola":"1","achou":true,"pior":2.22e-16,"seg":1.5,"texto":"6.44773 · a^(3/2)"}
+{"id":"kepler","s":204,"escola":"0","achou":true,"pior":2.22e-16,"seg":0.5,"texto":"6.44773 · a^(3/2)"}
+{"id":"einstein","s":203,"escola":"0","achou":false,"pior":0.297,"seg":3.8,"texto":"0.375618 / (P^(5/3) · cos(e)^3)"}
+{"id":"hidrogenio","s":203,"escola":"1","achou":true,"pior":8.88e-16,"seg":13.7,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"hidrogenio","s":204,"escola":"0","achou":true,"pior":8.88e-16,"seg":5,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"planck","s":204,"escola":"1","achou":true,"pior":0.0011,"seg":4.3,"texto":"39.7346 · f^2.9996 / (exp(0.527905·f) − 1)"}
+{"id":"einstein","s":203,"escola":"1","achou":true,"pior":3.33e-16,"seg":12,"texto":"0.386041 / (P^(5/3) · (1 + −e^2))"}
+{"id":"planck","s":204,"escola":"0","achou":true,"pior":0.000909,"seg":2.2,"texto":"39.7509 · f^3 / (-1 + exp(0.528321·f))^0.999487"}
+{"id":"einstein","s":204,"escola":"0","achou":false,"pior":0.297,"seg":3.9,"texto":"0.375618 / (P^(5/3) · cos(e)^3)"}
+{"id":"hidrogenio","s":204,"escola":"1","achou":true,"pior":8.88e-16,"seg":13.2,"texto":"10.9679 · (p^-2 + −q^-2)"}
+{"id":"einstein","s":204,"escola":"1","achou":true,"pior":2.22e-16,"seg":12.4,"texto":"0.386041 / (P^(5/3) · (1 + −e^2))"}
+{"id":"doppler","s":201,"escola":"1","achou":true,"pior":3.33e-16,"seg":11.1,"texto":"0.999722 · (1 + v) / (1 + −v^2)^(1/2)"}
+{"id":"somavel","s":201,"escola":"1","achou":true,"pior":2.22e-16,"seg":22.1,"texto":"1.00011 · v · (1 + u·v^-1) / (1 + u·v)"}
+{"id":"compton","s":201,"escola":"1","achou":true,"pior":0.00212,"seg":19.1,"texto":"0.999337 / ((1.9552 + -1.95717·c) + E^-1)"}
+{"id":"bose","s":201,"escola":"1","achou":true,"pior":0,"seg":18.2,"texto":"1.00009 / (exp(w·T^-1) − 1)"}
+{"id":"fermi","s":201,"escola":"1","achou":true,"pior":9.99e-16,"seg":19.8,"texto":"0.999914 / (exp((T^-1 · (E − m))) + 1)"}
+{"id":"maxwell","s":201,"escola":"1","achou":true,"pior":2.22e-16,"seg":17.1,"texto":"0.999938 · v^2 · exp(−v^2·T^-1) / T^(3/2)"}
+{"id":"ressonancia","s":201,"escola":"1","achou":true,"pior":0.00306,"seg":18.1,"texto":"4.00325 / (E · (((E^-1·g^2 + 4.0028·E) + 36.0253·E^-1) + -24.0162))"}
+{"id":"relogio","s":201,"escola":"1","achou":true,"pior":0,"seg":17.8,"texto":"1.0002 · (1 + -2·M·r^-1)^(1/2)"}
+{"id":"broglie","s":201,"escola":"1","achou":true,"pior":0.00166,"seg":9.5,"texto":"0.994584 / (E^0.497674 · (1 + E)^(1/2))"}
+{"id":"yukawa","s":201,"escola":"1","achou":true,"pior":2.22e-16,"seg":16.2,"texto":"1.00001 · exp(−m·r) / r"}
+{"id":"saha","s":201,"escola":"1","achou":true,"pior":8.88e-16,"seg":17.4,"texto":"1.00005 · T^(3/2) · exp(−T^-1·B)"}
+{"id":"calor","s":201,"escola":"1","achou":true,"pior":3.33e-16,"seg":12.4,"texto":"0.999935 · exp(T^-1) / (T^2 · (exp(T^-1) − 1)^2)"}
+{"id":"doppler","s":202,"escola":"1","achou":true,"pior":3.33e-16,"seg":11.2,"texto":"0.999857 · (1 + v) / (1 + −v^2)^(1/2)"}
+{"id":"somavel","s":202,"escola":"1","achou":true,"pior":3.33e-16,"seg":24.4,"texto":"0.999961 · v · (1 + u·v^-1) / (1 + u·v)"}
+{"id":"compton","s":202,"escola":"1","achou":true,"pior":0.000866,"seg":19.8,"texto":"0.511347 / ((1 + -1.00019·c) + 0.511613·E^-1)"}
+{"id":"bose","s":202,"escola":"1","achou":true,"pior":0,"seg":19.5,"texto":"1.00001 / (exp(w·T^-1) − 1)"}
+{"id":"fermi","s":202,"escola":"1","achou":true,"pior":9.99e-16,"seg":20.9,"texto":"0.999889 / (exp((T^-1 · (E − m))) + 1)"}
+{"id":"maxwell","s":202,"escola":"1","achou":true,"pior":2.22e-16,"seg":18.2,"texto":"0.999958 · v^2 · exp(−v^2·T^-1) / T^(3/2)"}
+{"id":"ressonancia","s":202,"escola":"1","achou":true,"pior":0.00242,"seg":17.8,"texto":"4.00637 / (E · (((E^-1·g^2 + 36.0656·E^-1) + 4.00611·E) + -24.0397))"}
+{"id":"relogio","s":202,"escola":"1","achou":true,"pior":0,"seg":18.3,"texto":"1.00002 · (1 + -2·M·r^-1)^(1/2)"}
+{"id":"yukawa","s":202,"escola":"1","achou":true,"pior":2.22e-16,"seg":16.4,"texto":"1.00034 · exp(−m·r) / r"}
+{"id":"broglie","s":202,"escola":"1","achou":true,"pior":0.0026,"seg":9.6,"texto":"0.994756 / (E^0.497404 · (1 + E)^(1/2))"}
+{"id":"calor","s":202,"escola":"1","achou":true,"pior":4.44e-16,"seg":15.2,"texto":"0.999944 · exp(T^-1) / (T^2 · (exp(T^-1) − 1)^2)"}
+{"id":"saha","s":202,"escola":"1","achou":true,"pior":7.77e-16,"seg":18.7,"texto":"0.999851 · T^(3/2) · exp(−T^-1·B)"}

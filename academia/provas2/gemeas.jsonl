@@ -1,0 +1,192 @@
+{"id":"vidro","irma":"antoine","s":301,"b":"00","certa":true,"medidas":17,"seg":2.3,"texto":"0.996824 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":301,"b":"01","certa":true,"medidas":17,"seg":4.3,"texto":"0.996824 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":301,"b":"10","certa":true,"medidas":17,"seg":6.9,"texto":"0.994242 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":301,"b":"01","certa":true,"medidas":17,"seg":4.9,"texto":"1.06535 · S · ln(((0.350826·b + 1.01454·a) / (1.00617·c + 0.34851·b)))"}
+{"id":"eletrodo","irma":"goldman","s":301,"b":"10","certa":false,"medidas":17,"seg":8.6,"texto":"16.1499 · S^(1/2) · (1 · (a − c)) · sen((0.699928 · ((b + c))^-1)) / a^(1/3)"}
+{"id":"vidro","irma":"antoine","s":301,"b":"11","certa":true,"medidas":17,"seg":14.7,"texto":"0.995057 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":301,"b":"00","certa":false,"medidas":17,"seg":2.9,"texto":"0.660079 · S · a^0.129056 · c^0.222547 · ln(a·c^-1) / b^(1/3)"}
+{"id":"eletrodo","irma":"goldman","s":301,"b":"11","certa":true,"medidas":17,"seg":15.7,"texto":"-1.00467 · S · ln(((0.46614·b + 1.53091·c) / (1.53182·a + 0.466313·b)))"}
+{"id":"autocatalise","irma":"logistica","s":301,"b":"01","certa":false,"medidas":17,"seg":4.1,"texto":"1.5428 · c / (exp((-1/2)·a·k·t) + 0.190589)^(7/3)"}
+{"id":"autocatalise","irma":"logistica","s":301,"b":"00","certa":false,"medidas":17,"seg":2.2,"texto":"1.5428 · c / (exp((-1/2)·a·k·t) + 0.190589)^(7/3)"}
+{"id":"autocatalise","irma":"logistica","s":301,"b":"10","certa":false,"medidas":17,"seg":6.8,"texto":"3.32615 · a · c · k · t"}
+{"id":"ressonanciamag","irma":"lorentziana","s":301,"b":"01","certa":true,"medidas":17,"seg":4.3,"texto":"1.0076 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":301,"b":"10","certa":true,"medidas":17,"seg":7.1,"texto":"0.996575 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":301,"b":"00","certa":true,"medidas":17,"seg":2.1,"texto":"1.0076 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"autocatalise","irma":"logistica","s":301,"b":"11","certa":false,"medidas":17,"seg":15.6,"texto":"0.956105 · c · t · exp(a·k)"}
+{"id":"enchente","irma":"gompertz","s":301,"b":"01","certa":false,"medidas":14,"seg":4.3,"texto":"-0.720189 · exp(x) / ((1 + −m^3) + (-1 · exp(x)))"}
+{"id":"enchente","irma":"gompertz","s":301,"b":"10","certa":true,"medidas":14,"seg":6.1,"texto":"Infinity / (exp((−s^-1 · (x − m))) + 12343900)^12365400"}
+{"id":"ressonanciamag","irma":"lorentziana","s":301,"b":"11","certa":true,"medidas":17,"seg":15.9,"texto":"1.00136 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"enchente","irma":"gompertz","s":301,"b":"00","certa":false,"medidas":14,"seg":2.3,"texto":"0.78368 · x^(1/3) · m · exp((-3·x^-1 · (m − s))) / s^(5/3)"}
+{"id":"peixe","irma":"morse","s":301,"b":"01","certa":false,"medidas":17,"seg":4.3,"texto":"0.51419 · L · t^(7/3) / (((t^2 + 4·k^-2) + 4·k^2) + -8)"}
+{"id":"peixe","irma":"morse","s":301,"b":"00","certa":false,"medidas":17,"seg":2.4,"texto":"1.47641 · L · exp(−k^-1·t^-1)^2"}
+{"id":"enchente","irma":"gompertz","s":301,"b":"11","certa":true,"medidas":14,"seg":14.9,"texto":"Infinity / (exp((−s^-1 · (x − m))) + 10659600)^10680200"}
+{"id":"peixe","irma":"morse","s":301,"b":"10","certa":false,"medidas":17,"seg":7.8,"texto":"0.0126444 · L · z^(1/3) · ln((1 + 3·k·t))^8 · ln(t·z^-1) / (k^(5/2) · t^(11/4))"}
+{"id":"ondas","irma":"cossenos","s":301,"b":"01","certa":true,"medidas":14,"seg":4.3,"texto":"1.00175 · a · ((a + a^-1·b^2) + (2·b · cos(t)))"}
+{"id":"ondas","irma":"cossenos","s":301,"b":"10","certa":true,"medidas":14,"seg":6.7,"texto":"1.00773 · b · ((b + a^2·b^-1) + (2·a · cos(t)))"}
+{"id":"ondas","irma":"cossenos","s":301,"b":"00","certa":true,"medidas":14,"seg":2.1,"texto":"1.00175 · a · ((a + a^-1·b^2) + (2·b · cos(t)))"}
+{"id":"peixe","irma":"morse","s":301,"b":"11","certa":true,"medidas":17,"seg":15.4,"texto":"-0.995938 · L · (exp((-0.979466·k · (1.00201·t − 0.991075·z))) − 1.00285)^3"}
+{"id":"sol","irma":"grandecirculo","s":301,"b":"01","certa":false,"medidas":14,"seg":4,"texto":"0.493558 · (cos(p) + cos(h^2))"}
+{"id":"sol","irma":"grandecirculo","s":301,"b":"10","certa":false,"medidas":14,"seg":5.8,"texto":"1.17542 · sen((p^2 · cos(h))) / p^2"}
+{"id":"sol","irma":"grandecirculo","s":301,"b":"00","certa":false,"medidas":14,"seg":2.1,"texto":"0.959911 · exp((-3/5)·p^-1·h) / p"}
+{"id":"ondas","irma":"cossenos","s":301,"b":"11","certa":true,"medidas":14,"seg":14.9,"texto":"1.00366 · b · ((b + a^2·b^-1) + (2·a · cos(t)))"}
+{"id":"informacao","irma":"mistura","s":301,"b":"10","certa":false,"medidas":11,"seg":3.7,"texto":"2.55923 · N · p · ln(p^-1)^0.727204"}
+{"id":"informacao","irma":"mistura","s":301,"b":"01","certa":true,"medidas":11,"seg":3.5,"texto":"-1.43772 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"informacao","irma":"mistura","s":301,"b":"00","certa":false,"medidas":11,"seg":1.6,"texto":"2.57361 · N · p · ln(p^-1)^0.712845"}
+{"id":"sol","irma":"grandecirculo","s":301,"b":"11","certa":false,"medidas":14,"seg":14.6,"texto":"1.05924 · cos(h)"}
+{"id":"informacao","irma":"mistura","s":301,"b":"11","certa":true,"medidas":11,"seg":11.6,"texto":"-1.43257 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"mola","irma":"impedancia","s":301,"b":"01","certa":false,"medidas":17,"seg":4.5,"texto":"3.62603 · m · k^(1/2) · acos(((1 · ((1 · (sen(b^-1) · sen(m^-1))) + (1 · ((cos(b^-1) · cos(m^-1)) · cos(w))))) / 1)) / w"}
+{"id":"mola","irma":"impedancia","s":301,"b":"00","certa":false,"medidas":17,"seg":2.5,"texto":"2.88248 · k^(1/2) / w"}
+{"id":"mola","irma":"impedancia","s":301,"b":"10","certa":false,"medidas":17,"seg":8.1,"texto":"3.15846 · k^(1/3) / w"}
+{"id":"pluma","irma":"mancha","s":301,"b":"01","certa":false,"medidas":20,"seg":5.6,"texto":"1.94546 · ((1 + (-1/2)·b^-1) + (1/2)) / (1 + b)"}
+{"id":"mola","irma":"impedancia","s":301,"b":"11","certa":false,"medidas":17,"seg":15.8,"texto":"10.8559 · ((1 + (-1/2)·m) + (1/2)) / (1 + m^-1)"}
+{"id":"pluma","irma":"mancha","s":301,"b":"00","certa":false,"medidas":20,"seg":3.6,"texto":"0.930299 · cos(((1/2) · (x − a)))"}
+{"id":"pluma","irma":"mancha","s":301,"b":"10","certa":false,"medidas":20,"seg":12.1,"texto":"0.637359"}
+{"id":"trocoide","irma":"keplereq","s":301,"b":"01","certa":true,"medidas":14,"seg":4.1,"texto":"1.00195 · ((r·t + (−d · sen(t))) + (0 · (sen(r))^2))"}
+{"id":"trocoide","irma":"keplereq","s":301,"b":"10","certa":true,"medidas":14,"seg":6.8,"texto":"1.00434 · (r·t + (−d · sen(t)))"}
+{"id":"trocoide","irma":"keplereq","s":301,"b":"00","certa":true,"medidas":14,"seg":2.1,"texto":"1.00195 · ((r·t + (−d · sen(t))) + (0 · (sen(r))^2))"}
+{"id":"pluma","irma":"mancha","s":301,"b":"11","certa":false,"medidas":20,"seg":22.4,"texto":"2.89096 / ((1 + y^-1·b) + y)"}
+{"id":"trocoide","irma":"keplereq","s":301,"b":"11","certa":true,"medidas":14,"seg":15.1,"texto":"1.00482 · (r·t + (−d · sen(t)))"}
+{"id":"vidro","irma":"antoine","s":302,"b":"00","certa":true,"medidas":17,"seg":2.4,"texto":"1.00264 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":302,"b":"01","certa":true,"medidas":17,"seg":4.2,"texto":"1.00264 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":302,"b":"10","certa":true,"medidas":17,"seg":7,"texto":"0.992368 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":302,"b":"01","certa":true,"medidas":17,"seg":4.3,"texto":"-0.983231 · S · ln(((0.85205·b + 3.00137·c) / (2.99954·a + 0.85183·b)))"}
+{"id":"vidro","irma":"antoine","s":302,"b":"11","certa":true,"medidas":17,"seg":15.5,"texto":"0.99625 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":302,"b":"00","certa":false,"medidas":17,"seg":2.4,"texto":"18.9506 · ln(a·c^-1)"}
+{"id":"eletrodo","irma":"goldman","s":302,"b":"10","certa":false,"medidas":17,"seg":7.6,"texto":"-2.53347 · S^(2/3) · c^0.109106 · exp(-0.0275356·a^-1·b) · ln(a^-1·c) / b^0.130468"}
+{"id":"autocatalise","irma":"logistica","s":302,"b":"01","certa":false,"medidas":17,"seg":4.1,"texto":"6.38657 · a · c · k^(1/2) · t · ((1 + (-1/2)·k) + (1/2)) / (1 + k^-1)"}
+{"id":"autocatalise","irma":"logistica","s":302,"b":"10","certa":false,"medidas":17,"seg":6.8,"texto":"3.38001 · a · c · k · t"}
+{"id":"autocatalise","irma":"logistica","s":302,"b":"00","certa":false,"medidas":17,"seg":2.1,"texto":"3.45063 · a · c · k · t"}
+{"id":"eletrodo","irma":"goldman","s":302,"b":"11","certa":true,"medidas":17,"seg":16.4,"texto":"1.01288 · S · ln(((1.08053·b + 3.49139·a) / (3.49246·c + 1.08048·b)))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":302,"b":"01","certa":true,"medidas":17,"seg":4.3,"texto":"0.998554 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":302,"b":"10","certa":true,"medidas":17,"seg":6.8,"texto":"0.992735 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":302,"b":"00","certa":true,"medidas":17,"seg":2.2,"texto":"0.998554 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"autocatalise","irma":"logistica","s":302,"b":"11","certa":false,"medidas":17,"seg":15.7,"texto":"3.69029 · a · c · k^3 · t / (k^3 + −k^6)^(2/3)"}
+{"id":"enchente","irma":"gompertz","s":302,"b":"01","certa":false,"medidas":14,"seg":3.9,"texto":"4.88429 · exp(−x^-1·m·s^-1)^4 / s"}
+{"id":"enchente","irma":"gompertz","s":302,"b":"00","certa":false,"medidas":14,"seg":1.9,"texto":"0.360784 · m · ln((1.35192·m^-1 · (x + s)))^2 / s"}
+{"id":"enchente","irma":"gompertz","s":302,"b":"10","certa":false,"medidas":14,"seg":6.3,"texto":"4.38019 · exp(((-11/3)·m^2 · ((x + s))^-2)) / s"}
+{"id":"ressonanciamag","irma":"lorentziana","s":302,"b":"11","certa":true,"medidas":17,"seg":14.8,"texto":"0.994995 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"peixe","irma":"morse","s":302,"b":"01","certa":false,"medidas":17,"seg":4.2,"texto":"0.375188 · L · t^(1/2) · exp((-5 · exp(−k·t)))"}
+{"id":"peixe","irma":"morse","s":302,"b":"10","certa":false,"medidas":17,"seg":6.4,"texto":"-1.03116 · L · (exp(-0.808168·k·t) − 1)^3"}
+{"id":"enchente","irma":"gompertz","s":302,"b":"11","certa":true,"medidas":14,"seg":14.4,"texto":"Infinity / (exp((−s^-1 · (x − m))) + 4673280)^4675980"}
+{"id":"peixe","irma":"morse","s":302,"b":"00","certa":false,"medidas":17,"seg":2.2,"texto":"0.375188 · L · t^(1/2) · exp((-5 · exp(−k·t)))"}
+{"id":"ondas","irma":"cossenos","s":302,"b":"01","certa":true,"medidas":14,"seg":4.2,"texto":"1.97453 · a · b · (((1 · cos(t)) + (1/2)·a·b^-1) + (1/2)·a^-1·b)"}
+{"id":"ondas","irma":"cossenos","s":302,"b":"00","certa":true,"medidas":14,"seg":2.2,"texto":"1.97453 · a · b · (((1 · cos(t)) + (1/2)·a·b^-1) + (1/2)·a^-1·b)"}
+{"id":"ondas","irma":"cossenos","s":302,"b":"10","certa":true,"medidas":14,"seg":6.6,"texto":"1.00085 · a · ((a + a^-1·b^2) + (2·b · cos(t)))"}
+{"id":"peixe","irma":"morse","s":302,"b":"11","certa":true,"medidas":17,"seg":14.8,"texto":"-0.954757 · L · (exp((-1.01533·k · (0.999693·t − 1.0026·z))) − 1.00552)^3"}
+{"id":"sol","irma":"grandecirculo","s":302,"b":"01","certa":false,"medidas":14,"seg":4,"texto":"0.981806 · exp((−h^2 · exp(−d))) / p^(1/3)"}
+{"id":"sol","irma":"grandecirculo","s":302,"b":"10","certa":false,"medidas":14,"seg":5.7,"texto":"10.3866 · h / exp(h)^3"}
+{"id":"sol","irma":"grandecirculo","s":302,"b":"00","certa":false,"medidas":14,"seg":2,"texto":"1.17989 · exp(−h^2)"}
+{"id":"ondas","irma":"cossenos","s":302,"b":"11","certa":true,"medidas":14,"seg":15.2,"texto":"0.999179 · b · ((b + a^2·b^-1) + (2·a · cos(t)))"}
+{"id":"informacao","irma":"mistura","s":302,"b":"10","certa":false,"medidas":11,"seg":4,"texto":"2.80613 · N · (p + −p^2)^(3/4)"}
+{"id":"informacao","irma":"mistura","s":302,"b":"01","certa":true,"medidas":11,"seg":3.5,"texto":"-1.44403 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"informacao","irma":"mistura","s":302,"b":"00","certa":false,"medidas":11,"seg":1.6,"texto":"2.58629 · N · p · ln(p^-1)^0.723976"}
+{"id":"sol","irma":"grandecirculo","s":302,"b":"11","certa":false,"medidas":14,"seg":13.8,"texto":"0.683241 · exp((h + −h^3))"}
+{"id":"informacao","irma":"mistura","s":302,"b":"11","certa":true,"medidas":11,"seg":12.2,"texto":"-1.44805 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"mola","irma":"impedancia","s":302,"b":"01","certa":false,"medidas":17,"seg":4.4,"texto":"3.02354 · b^(1/2) · k^(1/2) · ((1 + (-1/2)·w^-1) + (1/2)·w^-1·k) / (1 + k)"}
+{"id":"mola","irma":"impedancia","s":302,"b":"00","certa":false,"medidas":17,"seg":2.3,"texto":"0.861073 · b^(1/2) · w^(7/4) / (k^(5/3) · sen(w·k^-1)^(5/2))"}
+{"id":"mola","irma":"impedancia","s":302,"b":"10","certa":false,"medidas":17,"seg":9.5,"texto":"1.73557 · b^(1/3) · (exp(-9·w·k^-1) + 1)^4"}
+{"id":"mola","irma":"impedancia","s":302,"b":"11","certa":false,"medidas":17,"seg":16.6,"texto":"1.55148 · b^(2/3) · (1 + (−b^-1·w^-2 · ln(k^-1)))"}
+{"id":"pluma","irma":"mancha","s":302,"b":"01","certa":false,"medidas":20,"seg":5.6,"texto":"1.0742 · q^(1/3) · ((1 + (-1/2)·y^-1) + (1/2)·b^-1) / (1 + y·b^-1)"}
+{"id":"pluma","irma":"mancha","s":302,"b":"00","certa":false,"medidas":20,"seg":3.6,"texto":"0.556089 · q^(1/3) · cos((cos(y))^1)"}
+{"id":"pluma","irma":"mancha","s":302,"b":"10","certa":false,"medidas":20,"seg":11.7,"texto":"0.364271 · q^(1/2)"}
+{"id":"trocoide","irma":"keplereq","s":302,"b":"01","certa":true,"medidas":14,"seg":4.4,"texto":"1.00442 · ((r·t + (0 · (−t)^-2)) + (−d · sen(t)))"}
+{"id":"trocoide","irma":"keplereq","s":302,"b":"10","certa":true,"medidas":14,"seg":6.8,"texto":"0.998027 · ((r·t + (−d · sen(t))) + (0 · (sen(t))^-1))"}
+{"id":"trocoide","irma":"keplereq","s":302,"b":"00","certa":true,"medidas":14,"seg":2.2,"texto":"1.00442 · ((r·t + (0 · (−t)^-2)) + (−d · sen(t)))"}
+{"id":"pluma","irma":"mancha","s":302,"b":"11","certa":false,"medidas":20,"seg":21,"texto":"0.703724 · q^(1/2) · ((1 + (-1/2)·x) + (1/2)·x·a) / (1 + a)"}
+{"id":"vidro","irma":"antoine","s":303,"b":"01","certa":true,"medidas":17,"seg":3.9,"texto":"1.00457 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"trocoide","irma":"keplereq","s":302,"b":"11","certa":true,"medidas":14,"seg":14.8,"texto":"0.9982 · (r·t + (−d · sen(t)))"}
+{"id":"vidro","irma":"antoine","s":303,"b":"00","certa":true,"medidas":17,"seg":1.9,"texto":"1.00457 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":303,"b":"10","certa":true,"medidas":17,"seg":7.2,"texto":"1.00718 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":303,"b":"01","certa":true,"medidas":17,"seg":4.1,"texto":"1.02135 · S · ln(((0.72919·b + 2.25674·a) / (2.25536·c + 0.729853·b)))"}
+{"id":"eletrodo","irma":"goldman","s":303,"b":"00","certa":false,"medidas":17,"seg":2.1,"texto":"-0.011158 · S · (1 + (-42.399·a · (a − c))) / (a^(4/3) · b^(1/4) · c^(1/3))"}
+{"id":"eletrodo","irma":"goldman","s":303,"b":"10","certa":false,"medidas":17,"seg":7.7,"texto":"0.490564 · ((S · ln(a)) + (−S · ln(c))) / b^(1/3)"}
+{"id":"vidro","irma":"antoine","s":303,"b":"11","certa":true,"medidas":17,"seg":15.6,"texto":"0.99769 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":303,"b":"11","certa":true,"medidas":17,"seg":14.7,"texto":"1.04332 · S · b^0.0231238 · ln(((1.40152·b + 4.05358·a) / (4.0545·c + 1.40173·b)))"}
+{"id":"autocatalise","irma":"logistica","s":303,"b":"01","certa":false,"medidas":17,"seg":4.5,"texto":"0.916999 · a^2 · c^(1/2) · t · exp((−a·t · exp(−k·t)))"}
+{"id":"autocatalise","irma":"logistica","s":303,"b":"10","certa":false,"medidas":17,"seg":7.3,"texto":"222.479 · c / (exp(-0.302968·a·k·t) + 1)^8"}
+{"id":"autocatalise","irma":"logistica","s":303,"b":"00","certa":false,"medidas":17,"seg":2.4,"texto":"333.746 · c / (exp(-0.278059·a·k·t) + 1)^(17/2)"}
+{"id":"ressonanciamag","irma":"lorentziana","s":303,"b":"01","certa":true,"medidas":17,"seg":4.5,"texto":"0.995482 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":303,"b":"10","certa":true,"medidas":17,"seg":7.2,"texto":"1.00084 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":303,"b":"00","certa":true,"medidas":17,"seg":2.4,"texto":"0.995482 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"autocatalise","irma":"logistica","s":303,"b":"11","certa":false,"medidas":17,"seg":15.5,"texto":"0.176686 · a · k · t · (((k + -2) + a) + a^-1)^(1/2)"}
+{"id":"enchente","irma":"gompertz","s":303,"b":"01","certa":false,"medidas":14,"seg":4.3,"texto":"1.32087 · (1 + (−x^-1 · ln(x·m)))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":303,"b":"11","certa":true,"medidas":17,"seg":15.4,"texto":"0.995981 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"enchente","irma":"gompertz","s":303,"b":"00","certa":true,"medidas":14,"seg":2.1,"texto":"0.908336 / (exp((-1.60705·s^-1 · (x − m))) + 1)^(4/3)"}
+{"id":"enchente","irma":"gompertz","s":303,"b":"10","certa":false,"medidas":14,"seg":7.1,"texto":"Infinity / (exp((−s^-1 · (x − m))) + 970926)^972211"}
+{"id":"peixe","irma":"morse","s":303,"b":"01","certa":false,"medidas":17,"seg":4.8,"texto":"1.31369 · L · exp(−k^-1·t^-1)^(8/3) / k^(1/3)"}
+{"id":"peixe","irma":"morse","s":303,"b":"10","certa":false,"medidas":17,"seg":7.5,"texto":"0.645751 · L · t^(1/3) · exp(−k^-1·t^-1)^(7/4)"}
+{"id":"peixe","irma":"morse","s":303,"b":"00","certa":false,"medidas":17,"seg":2.5,"texto":"1.31369 · L · exp(−k^-1·t^-1)^(8/3) / k^(1/3)"}
+{"id":"enchente","irma":"gompertz","s":303,"b":"11","certa":false,"medidas":14,"seg":15.4,"texto":"6.33322 · exp(−x^-2·m·s^-2)^8 / (m · s)"}
+{"id":"ondas","irma":"cossenos","s":303,"b":"01","certa":false,"medidas":14,"seg":4.3,"texto":"3.23583 · b^2 · exp((a·b^-1 + −t))"}
+{"id":"ondas","irma":"cossenos","s":303,"b":"10","certa":true,"medidas":14,"seg":6.5,"texto":"1.00358 · a · ((a + a^-1·b^2) + (2·b · cos(t)))"}
+{"id":"ondas","irma":"cossenos","s":303,"b":"00","certa":false,"medidas":14,"seg":2.1,"texto":"3.11592 · b^(4/3) / t"}
+{"id":"peixe","irma":"morse","s":303,"b":"11","certa":false,"medidas":17,"seg":16.9,"texto":"0.00000502721 · L · ln((1 + 10·k·t))^11.0288 / (k^(5/2) · t^2)"}
+{"id":"sol","irma":"grandecirculo","s":303,"b":"01","certa":false,"medidas":14,"seg":4.3,"texto":"1.74004 · d^(1/3) · exp(((-1 · (((h)^(1/2))^4 · (d^-1)^(1/2))) / (1 + (d^-1)^(1/2))))"}
+{"id":"sol","irma":"grandecirculo","s":303,"b":"10","certa":false,"medidas":14,"seg":6.2,"texto":"1.25234 · d^0.203847 / (p + h)^(1/2)"}
+{"id":"ondas","irma":"cossenos","s":303,"b":"11","certa":true,"medidas":14,"seg":14.7,"texto":"1.995 · a · b · (((1 · cos(t)) + (1/2)·a·b^-1) + (1/2)·a^-1·b)"}
+{"id":"sol","irma":"grandecirculo","s":303,"b":"00","certa":false,"medidas":14,"seg":2.4,"texto":"2.27664 · d^(1/2) · sen(h)^4 / h^4"}
+{"id":"informacao","irma":"mistura","s":303,"b":"10","certa":false,"medidas":11,"seg":4.3,"texto":"2.79591 · N · (p + −p^2)^(3/4)"}
+{"id":"informacao","irma":"mistura","s":303,"b":"01","certa":true,"medidas":11,"seg":3.7,"texto":"-1.42559 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"sol","irma":"grandecirculo","s":303,"b":"11","certa":false,"medidas":14,"seg":14.3,"texto":"1.00933 · cos(h)"}
+{"id":"informacao","irma":"mistura","s":303,"b":"00","certa":false,"medidas":11,"seg":1.6,"texto":"2.5916 · N · p · ln(p^-1)^0.721985"}
+{"id":"mola","irma":"impedancia","s":303,"b":"01","certa":false,"medidas":17,"seg":4.4,"texto":"1.98409 · w · k · ((1 + (-1/2)·w^-2) + (1/2)·w^-2·k^2) / (1 + k^2)"}
+{"id":"informacao","irma":"mistura","s":303,"b":"11","certa":true,"medidas":11,"seg":12.1,"texto":"-1.43954 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"mola","irma":"impedancia","s":303,"b":"00","certa":false,"medidas":17,"seg":2.3,"texto":"2.16301 · m^(1/3) · k^(1/2)"}
+{"id":"mola","irma":"impedancia","s":303,"b":"10","certa":false,"medidas":17,"seg":8.5,"texto":"1.00602 · ((b^2 + w^-2·k^2) + (−k · sen(w)))^(1/2)"}
+{"id":"pluma","irma":"mancha","s":303,"b":"01","certa":false,"medidas":20,"seg":5.8,"texto":"0.127891 · x^(1/2) · q^(2/3) / exp(−x^-1)^(1/2)"}
+{"id":"mola","irma":"impedancia","s":303,"b":"11","certa":false,"medidas":17,"seg":16.6,"texto":"-5.32757 · exp(b) / ((1 + −m^-2) + (-1 · exp(b)))"}
+{"id":"pluma","irma":"mancha","s":303,"b":"00","certa":false,"medidas":20,"seg":3.9,"texto":"0.127891 · x^(1/2) · q^(2/3) · exp(x^-1)^(1/2)"}
+{"id":"pluma","irma":"mancha","s":303,"b":"10","certa":false,"medidas":20,"seg":13.5,"texto":"0.29984 · y^(1/4) · q^(1/2)"}
+{"id":"trocoide","irma":"keplereq","s":303,"b":"01","certa":false,"medidas":14,"seg":4.3,"texto":"0.730278 · r · t^(5/4)"}
+{"id":"trocoide","irma":"keplereq","s":303,"b":"10","certa":true,"medidas":14,"seg":6.6,"texto":"1.00846 · ((r·t + (−d · sen(t))) + (0 · (cos(r))^-1))"}
+{"id":"pluma","irma":"mancha","s":303,"b":"11","certa":false,"medidas":20,"seg":21.9,"texto":"0.237185 · q^(2/3)"}
+{"id":"trocoide","irma":"keplereq","s":303,"b":"00","certa":false,"medidas":14,"seg":2.1,"texto":"0.730278 · r · t^(5/4)"}
+{"id":"trocoide","irma":"keplereq","s":303,"b":"11","certa":true,"medidas":14,"seg":15.2,"texto":"1.00811 · (1.00193·r·t + (-1.0019·d · sen(t)))"}
+{"id":"vidro","irma":"antoine","s":304,"b":"01","certa":true,"medidas":17,"seg":4.4,"texto":"0.986117 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":304,"b":"00","certa":true,"medidas":17,"seg":2.3,"texto":"0.986117 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"vidro","irma":"antoine","s":304,"b":"10","certa":true,"medidas":17,"seg":8.7,"texto":"0.98967 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":304,"b":"01","certa":true,"medidas":17,"seg":5.3,"texto":"0.982187 · S · ln(((0.954722·b + 3.4926·a) / (3.49973·c + 0.954297·b)))"}
+{"id":"vidro","irma":"antoine","s":304,"b":"11","certa":true,"medidas":17,"seg":16.4,"texto":"0.994859 · A · exp((0.001·B · ((0.001·T − 0.001·Z))^-1))"}
+{"id":"eletrodo","irma":"goldman","s":304,"b":"10","certa":false,"medidas":17,"seg":9.8,"texto":"4.62954 · S / (a^(1/4) · ((a − c))^-1 · (1 + (2·b + 2·c)))"}
+{"id":"eletrodo","irma":"goldman","s":304,"b":"00","certa":false,"medidas":17,"seg":3.2,"texto":"-0.581585 · S · c^0.13125 · ln(a^-1·c) / b^(1/3)"}
+{"id":"eletrodo","irma":"goldman","s":304,"b":"11","certa":true,"medidas":17,"seg":16.1,"texto":"-0.977856 · S · ln(((0.95048·b + 3.42161·c) / (3.42984·a + 0.950987·b))) / b^0.0166019"}
+{"id":"autocatalise","irma":"logistica","s":304,"b":"01","certa":false,"medidas":17,"seg":4.8,"texto":"1.16056 · c · (1 + a^2·k^2·t^2)^1.16588"}
+{"id":"autocatalise","irma":"logistica","s":304,"b":"00","certa":false,"medidas":17,"seg":2.5,"texto":"1.16056 · c · (1 + a^2·k^2·t^2)^1.16588"}
+{"id":"autocatalise","irma":"logistica","s":304,"b":"10","certa":false,"medidas":17,"seg":8,"texto":"2.18357 · a^2 · k^(9/4) · t / ln(a·c^-1·k)^2"}
+{"id":"ressonanciamag","irma":"lorentziana","s":304,"b":"01","certa":true,"medidas":17,"seg":4.5,"texto":"0.991059 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":304,"b":"10","certa":true,"medidas":17,"seg":7,"texto":"0.994837 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"ressonanciamag","irma":"lorentziana","s":304,"b":"00","certa":true,"medidas":17,"seg":2.4,"texto":"0.991059 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"autocatalise","irma":"logistica","s":304,"b":"11","certa":false,"medidas":17,"seg":16.7,"texto":"1.48952 · c / (exp((-1/2)·a·k·t) + 0.18855)^(8/3)"}
+{"id":"enchente","irma":"gompertz","s":304,"b":"01","certa":false,"medidas":14,"seg":4.4,"texto":"0.406484 · x · (1 + (-8.53431·x^-1 · exp(−x)))^4 / m"}
+{"id":"ressonanciamag","irma":"lorentziana","s":304,"b":"11","certa":true,"medidas":17,"seg":16.3,"texto":"0.998906 · M / (1 + (T^2 · ((w − v))^2))"}
+{"id":"enchente","irma":"gompertz","s":304,"b":"00","certa":false,"medidas":14,"seg":2.5,"texto":"0.406484 · x · (1 + (-8.53431·x^-1 · exp(−x)))^4 / m"}
+{"id":"enchente","irma":"gompertz","s":304,"b":"10","certa":true,"medidas":14,"seg":7.3,"texto":"0 · (exp((−s^-1 · (x − m))) + -6715040)^6728220"}
+{"id":"peixe","irma":"morse","s":304,"b":"01","certa":false,"medidas":17,"seg":4.7,"texto":"1.46371 · L · exp(−k^-1·t^-1)^2"}
+{"id":"peixe","irma":"morse","s":304,"b":"00","certa":false,"medidas":17,"seg":2.4,"texto":"1.46371 · L · exp(−k^-1·t^-1)^2"}
+{"id":"enchente","irma":"gompertz","s":304,"b":"11","certa":false,"medidas":14,"seg":16,"texto":"0 · (exp((−s^-1 · (x − m))) + -482828)^484010"}
+{"id":"peixe","irma":"morse","s":304,"b":"10","certa":false,"medidas":17,"seg":9.7,"texto":"0.110185 · L · ln(2.89294·k·t)^2 / k^(1/3)"}
+{"id":"ondas","irma":"cossenos","s":304,"b":"01","certa":false,"medidas":14,"seg":5,"texto":"1.15116 · a^(7/3) / (t · exp(−a^-2·b)^(1/3))"}
+{"id":"ondas","irma":"cossenos","s":304,"b":"10","certa":false,"medidas":14,"seg":7.7,"texto":"2.14093 · a^(5/3) / t^(2/3)"}
+{"id":"peixe","irma":"morse","s":304,"b":"11","certa":true,"medidas":17,"seg":17.2,"texto":"-0.951375 · L · (exp((-1.04808·k · (1.00288·t − 1.03161·z))) − 0.997589)^3"}
+{"id":"ondas","irma":"cossenos","s":304,"b":"00","certa":false,"medidas":14,"seg":2.6,"texto":"1.15116 · a^(7/3) · exp((1/3)·a^-2·b) / t"}
+{"id":"sol","irma":"grandecirculo","s":304,"b":"01","certa":false,"medidas":14,"seg":4.8,"texto":"1.23093 · exp((−h^2 · exp(−d)))"}
+{"id":"ondas","irma":"cossenos","s":304,"b":"11","certa":true,"medidas":14,"seg":15.6,"texto":"1.99913 · a · b · (((1 · cos(t)) + (1/2)·a·b^-1) + (1/2)·a^-1·b)"}
+{"id":"sol","irma":"grandecirculo","s":304,"b":"10","certa":false,"medidas":14,"seg":7.5,"texto":"1.13406 · cos(h)"}
+{"id":"sol","irma":"grandecirculo","s":304,"b":"00","certa":false,"medidas":14,"seg":2.5,"texto":"1.3008 · sen(h)^5 / h^5"}
+{"id":"informacao","irma":"mistura","s":304,"b":"01","certa":true,"medidas":11,"seg":4,"texto":"-1.44519 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"informacao","irma":"mistura","s":304,"b":"10","certa":false,"medidas":11,"seg":5.6,"texto":"2.81973 · N · (p + −p^2)^(3/4)"}
+{"id":"sol","irma":"grandecirculo","s":304,"b":"11","certa":false,"medidas":14,"seg":15.2,"texto":"1.11465 / (1 + h^4)"}
+{"id":"informacao","irma":"mistura","s":304,"b":"00","certa":false,"medidas":11,"seg":1.6,"texto":"2.61302 · N · p · ln(p^-1)^0.721784"}
+{"id":"mola","irma":"impedancia","s":304,"b":"01","certa":false,"medidas":17,"seg":4.8,"texto":"0.578022 · k · (1 + (1/2)·w^3) / w^2"}
+{"id":"informacao","irma":"mistura","s":304,"b":"11","certa":true,"medidas":11,"seg":13,"texto":"-1.44096 · N · (((1 · ln((1 − p))) + (p · ln(p))) + (−p · ln((1 − p))))"}
+{"id":"mola","irma":"impedancia","s":304,"b":"00","certa":false,"medidas":17,"seg":3.1,"texto":"0.956346 · w / (k · sen(w·k^-1)^2)"}
+{"id":"mola","irma":"impedancia","s":304,"b":"10","certa":false,"medidas":17,"seg":9.3,"texto":"0.331928 · k · exp(w) / w^2"}
+{"id":"pluma","irma":"mancha","s":304,"b":"01","certa":false,"medidas":20,"seg":6.2,"texto":"0.599803 · acos(((1 · ((1 · (sen(b) · sen(q^-1))) + (1 · ((cos(b) · cos(q^-1)) · cos(y^-1))))) / 1)) / b^(1/2)"}
+{"id":"mola","irma":"impedancia","s":304,"b":"11","certa":false,"medidas":17,"seg":17.3,"texto":"1.42366 · (1 + (−w^-1 · ln(k^-2)))"}
+{"id":"pluma","irma":"mancha","s":304,"b":"00","certa":false,"medidas":20,"seg":3.9,"texto":"0.434521 · q^(1/3)"}
+{"id":"pluma","irma":"mancha","s":304,"b":"10","certa":false,"medidas":20,"seg":14.5,"texto":"0.488274 · q^(1/3)"}
+{"id":"trocoide","irma":"keplereq","s":304,"b":"01","certa":true,"medidas":14,"seg":4.5,"texto":"1.00346 · ((r·t + (−d · sen(t))) + (0 · (sen(t))^2))"}
+{"id":"trocoide","irma":"keplereq","s":304,"b":"10","certa":true,"medidas":14,"seg":7.7,"texto":"0.995702 · ((r·t + (0 · (−t)^-2)) + (−d · sen(t)))"}
+{"id":"pluma","irma":"mancha","s":304,"b":"11","certa":false,"medidas":20,"seg":23.1,"texto":"0.787372 / ((1 + (1/2)·y^-1) + ((-1/2)·y^-1 · cos(y·b^2)))"}
+{"id":"trocoide","irma":"keplereq","s":304,"b":"00","certa":true,"medidas":14,"seg":2.1,"texto":"1.00346 · ((r·t + (−d · sen(t))) + (0 · (sen(t))^2))"}
+{"id":"trocoide","irma":"keplereq","s":304,"b":"11","certa":true,"medidas":14,"seg":15.7,"texto":"1.00098 · (r·t + (−d · sen(t)))"}
