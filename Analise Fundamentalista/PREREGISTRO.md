@@ -128,3 +128,25 @@ A prova deu 82,1 nos REITs (pior ano 73,5) e 80,2 em todas as que pagam dividend
 ### Acrescentado ao teste com dinheiro DEPOIS de ver o resultado (só para conferir; não muda a régua)
 
 O SPY saiu com −47 % e +98 % em dois anos seguidos: um fundo declarou a quantidade errada em 30/09/2021. O SPY passou a vir do Yahoo. E entrou uma quinta tentativa de derrubar: apagar cotações que saltam e voltam no trimestre seguinte.
+
+## Etapa 5b: fugir do corte de dividendo vale dinheiro? (escrito em 27/12/2026, UTC, antes de calcular qualquer rendimento de REIT)
+
+As criaturas apontam bem quais REITs vão pagar menos (82,1). Pergunta do teste: **quem fugisse dos mais apontados teria ganhado mais do que quem comprasse um pouco de todos?** O preço pode já saber do corte.
+
+**Conta.** O que se paga de verdade mais o que se recebe: preço de compra em 30/09, preço em 30/09 do ano seguinte e os dividendos por ação dos quatro trimestres, guardados em dinheiro. Dez compras, de 2016 a 2025. Preço dos formulários 13F, como na 5a, com quem sumiu. Candidatas: os REITs da prova REIT-2 com preço de pelo menos US$ 1 e 20 fundos. Mesmo valor em cada um.
+**Dividendo.** Por ação ordinária, declarado à SEC, trimestre a trimestre (cópia da ZipLime, versão fixada no programa). Sem ele: total do balanço dividido pelas ações. Sem nenhum dos dois: o rendimento do meio da fila naquele ano; digo quantos são. **Antes de olhar as carteiras**, confiro com o Yahoo nos REITs vivos: pelo menos 90 em 100 rendimentos de dividendo de 12 meses a até 1 ponto. Se não der, conserto a fonte antes de seguir.
+**Quem some:** fica com o último preço, em dinheiro; perde tudo se o preço já tinha caído mais da metade no trimestre.
+
+| carteira | o que compra | custo por ano |
+|---|---|---|
+| **FUGIR** | todos, menos o quinto mais apontado para corte | 0,1 ponto |
+| **FIRMES** | só o quinto menos apontado | 0,4 ponto |
+
+**Vale** se a vantagem média sobre "um pouco de todos" for positiva, com t ≥ 2,7 (duas carteiras, dez compras), em pelo menos 7 dos 10 anos, e ganhar de 95 em 100 de mil macacos que sorteiam o mesmo número de REITs.
+**O mérito é delas** só se a vantagem também for maior que a de três regras simples que fogem ou escolhem na mesma quantidade: o ingênuo da prova, "paga mais do que a operação gera" e "dividendo alto demais para o preço".
+**Protege a renda** se o dividendo por ação da carteira FUGIR, nos 12 meses depois da compra contra os 12 meses antes, mudar para melhor que o de todos em pelo menos 7 de 10 anos, com t ≥ 2. Esta conta usa dividendo por ação, e não o total em dólares da prova REIT-2.
+**Protege o dinheiro** se a pior das dez compras e a maior queda entre trimestres forem menores.
+
+**Só para descrever:** quanto rendeu o quinto mais apontado; quanto ele já tinha caído nos 12 meses antes da compra; as mesmas carteiras com todas as empresas que pagam dividendos, e não só REITs.
+**Tentativas de derrubar:** quem some perde 30 %; comprar três meses depois; só US$ 5 e 100 fundos; sem dividendos; dividendos do Yahoo nos vivos; sem a compra de 2019 (pandemia); palpites embaralhados, que têm de dar perto de zero.
+**Limite sabido:** com dez compras, só aparece diferença grande. "Não provou" não quer dizer "não existe".
