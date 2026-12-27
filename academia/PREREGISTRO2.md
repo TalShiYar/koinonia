@@ -55,3 +55,14 @@ Recorde publicado nesse artigo: PySR, 32 de 120 leis exatas (60%, 30%, 4%). Depo
 - As leis do exame são conhecidas há décadas. Ganhar aqui é redescobrir melhor que os outros programas do artigo, não descobrir física nova.
 - O artigo é de 2022. Programas mais novos podem ter ido além de 32; procurei pouco e não achei uma tabela comparável.
 - Ganhar de um programa feito por humanos não é ganhar dos humanos.
+
+## Correção do lacre (escrita com a prova em andamento, antes de abrir o gabarito)
+
+Escrevi acima que tinha procurado pouco e não achei tabela mais nova. Procurei melhor e **achei duas**. O recorde de 32 está velho, e as regras de vitória acima ficaram fáceis demais:
+
+- MOSAIC-SR (setembro de 2026, arXiv 2609.20997): 84,7% das fáceis, 55% das médias e 34,8% das difíceis, média de cinco sementes. Dá **65 de 120**. É um programa com rede neural treinada em placas de vídeo grandes.
+- PySR com as medições normalizadas (artigo do ParFam, arXiv 2310.05537): 90% das fáceis e 62,5% das médias, ou seja, 52 de 70. As difíceis não foram medidas. Umas duas horas por lei.
+
+**Regra nova, que passa a valer no lugar da antiga:** vitória clara é 73 leis ou mais (65 + 8). Apertada, 66 a 72. Sem vitória, 65 ou menos. Também conto por grupo, contra o melhor de cada um: 27 de 30, 25 de 40 e 17 de 50.
+
+O que eu já sabia ao escrever isto: a turma dizia ter fechado sozinha 76 das primeiras 82 leis. Quem diz isso é ela; o juiz ainda não rodou. Portanto esta correção não é cega como o lacre, mas ela só torna a vitória mais difícil.
