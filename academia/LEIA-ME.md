@@ -1,8 +1,16 @@
 # Academia
 
-Criaturas que compram medições, escrevem leis e disputam teses. Abra `index.html` para assistir a uma turma; funciona sem internet.
+Criaturas que recebem só medições e descobrem a lei que está por trás. Abra `index.html`: dá para esconder uma lei sua e desafiar a turma, ou assistir a uma aula. Funciona sem internet.
 
-- `PREREGISTRO.md`: critérios, escritos antes. `RESULTADOS.md`: o que deu.
-- `motor.mjs`: o motor. `dados.mjs` e `dados/`: medições reais, com a fonte no topo de cada arquivo. `surpresa.mjs`: as 12 leis da prova surpresa.
-- `node prova.mjs escada 101 academia`: roda uma turma. `rival.py`: o Operon (precisa de `pip install pyoperon==0.6.2`).
-- `node construir.mjs`: refaz a página.
+## Segunda rodada (motor 2)
+
+- `PREREGISTRO2.md`: regras e apostas, escritas antes, com uma correção assinalada. `RESULTADOS2.md`: o que deu.
+- `turma.mjs`: a turma inteira, na ordem em que cada especialista entra. `metodica.mjs`: as metódicas, a algebrista, a casamenteira e as trincas. `escola.mjs`: os moldes. `motor2.mjs`: a calculista, a simplificadora e as formuladoras.
+- `campo.mjs`, `campo2.mjs`: as leis de treino. `licoes.json`: as que a turma resolveu sozinha.
+- `exame.mjs`, `poucos_exame.mjs`, `escada2.mjs`: as provas. `aplica_exame.sh` e `aplica_rival.sh` rodam tudo. `julga_exame.py` corrige. `apura2.mjs` soma. As respostas estão em `provas2/`.
+- `node treina.mjs hill 1 '{"tempo":25}'`: uma lei de treino. `node construir.mjs`: refaz a página.
+- O exame não vem junto. Baixe `yoshitomo-matsubara/srsd-feynman_easy`, `_medium` e `_hard` do Hugging Face (licença CC BY 4.0).
+
+## Primeira rodada
+
+`PREREGISTRO.md`, `RESULTADOS.md`, `motor.mjs`, `prova.mjs`, `rival.py`, `apura.mjs`, `surpresa.mjs`. As medições reais estão em `dados/`, com a fonte no topo de cada arquivo.
