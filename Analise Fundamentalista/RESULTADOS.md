@@ -24,7 +24,7 @@ Na B, das empresas 10 % mais apontadas, 37 em 100 deram prejuízo; das 10 % meno
 
 **A etapa 1 está fechada**: fotos do celular do operador, 26/12/2026, 17:18 a 17:20.
 
-**Quem fez essa prova.** As 80 criaturas desta pasta, que nascem sem saber nada e estudam no próprio aparelho. **As entidades que vivem no hub dos Pytronicos ainda não leram balanço nenhum**: isso é a etapa 3.
+**Quem fez essa prova.** As 80 criaturas desta pasta, que nascem sem saber nada e estudam no próprio aparelho. As entidades que vivem no hub dos Pytronicos são a etapa 3, mais abaixo.
 
 **O que a rodada corrigiu no estudo de antes**
 - **Na pergunta A, estudando só o Brasil, as criaturas empatam com o contador.** A vitória sobre ele (+1,5, t 2,9) era de quem estudou também os Estados Unidos. Na B a vitória continua.
@@ -183,13 +183,81 @@ Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo m
 
 **O lacre do meio ano (P-FII-1):** `fii/palpites/2026-12-27.json`, 330 fundos, outubro de 2026 a março de 2027. sha256 `99b4283ce551dee0e8cf60d431bc274d4067f08951e2609f8a82e6ed9c1f15bf`. Corrige em 31/05/2027; passa nesta data com nota 65, na frente dos três rivais e 3 pontos acima do ingênuo. Uma data não prova: são precisas duas. Para corrigir: `python3 coletor_fii.py --cache PASTA_NOVA`, depois `node corrigir.mjs`.
 
+## Etapa 3: as entidades do hub (L.U.P.A.)
+
+27/12/2026. Bancada com o arquivo real do hub: 16 mundos de criaturas recém-nascidas, 960 exames (`hub/resultado.json`). **Não é a população do operador**: a dela sai no painel do aparelho (P-LUPA-1).
+
+| pergunta | balanço certo | balanço trocado | diferença | **dado** | ingênuo | contador | criaturas da página |
+|---|---|---|---|---|---|---|---|
+| **A.** O lucro sobre os ativos vai subir? | **59,1** | 49,7 | +9,4 · t 10,9 · 10 de 10 anos | 60,7 | 58,9 | 62,1 | 62,7 |
+| **B.** Quem lucrou vai dar prejuízo? | **73,5** | 50,5 | +23,0 · t 23,0 · 10 de 10 | 76,6 | 70,9 | 72,3 | 79,9 |
+
+| critério | resultado |
+|---|---|
+| **LUPA-1** a régua do estudo | **PASSA nas duas perguntas** |
+| **LUPA-2** o fiscal | **PASSA**: 49,7 e 50,5 |
+| **LUPA-3** não mexe na vida | **PASSA**: em 9 de 10 sementes a bancada se repete sozinha, e nas 9 a história é a mesma com e sem a L.U.P.A., de 416 a 465 mil sorteios |
+| **LUPA-4** não pesa | **PASSA**: mediana de 3,7 ms por fatia, a maior 12,7 ms |
+
+**O que isso quer dizer**
+- **As entidades do hub conseguem ler balanço.** As frases que elas escrevem acertam em empresas que nunca viram, e só quando o balanço é o certo.
+- **A mente delas não é o que acerta.** O dado, que sorteia frases do tipo "A é maior que B" no lugar da criatura, acerta mais: 1,6 a mais na A (t 5,0) e 3,1 a mais na B (t 5,3). Quem faz o trabalho é a L.U.P.A., ao guardar as frases que funcionam. A gramática delas gasta tentativas com frases compridas.
+- **Uma criatura sozinha não prova que ganha do ingênuo**: +0,2 na A (t 0,2) e +2,6 na B (t 1,7). Contra o contador, −3,0 na A (t −4,2) e +0,9 na B (t 0,7). *Corrigido em 27/12:* eu tinha escrito contador 72,3 e +1,2, por medir a B com a régua da A. O certo é 72,6, igual ao da página.
+- **Juntas elas melhoram**: o voto das 16 dá 61,5 na A e 78,1 na B. O bando do dado dá 61,8 e 77,9, ou seja, empate. As criaturas da página seguem na frente.
+- As palavras que mais aparecem nos cadernos: na A, lucro sobre os ativos, margem de lucro, lucro que não virou dinheiro; na B, dividendos, lucro sobre os ativos, imposto sobre o lucro.
+
+Das minhas apostas, acertei as três: passa nas duas, perde do dado, o bando não chega às da página.
+
+**O que o ensaio consertou antes da prova:** três jeitos de a L.U.P.A. encostar no hub (o cache de frases, o filtro de lixo com os contadores, e o contexto do quadro). E o relógio de mentira da bancada, que andava a cada leitura e fazia duas vidas iguais parecerem diferentes.
+
+## Etapa 5c: dinheiro no Brasil, ações
+
+**Nenhuma carteira passou.** Nove compras, no fim de dezembro de 2016 a 2024, guardadas por 12 meses, com 91 a 172 empresas por vez na fila do prejuízo. Preço mais dividendos, menos o custo.
+
+| carteira | rendeu ao ano | contra um pouco de todas do mesmo grupo | macacos que perdem | vale? |
+|---|---|---|---|---|
+| **DIN-A** 10 % de quem prevê lucro | 13,6 % | +0,2 · t 0,0 · 5 de 9 | 58,8 em 100 | **não** (pedia t 3,2) |
+| **DIN-B** 10 % de quem prevê prejuízo | 7,6 % | −6,9 · t −1,5 · 2 de 9 | 5,5 em 100 | **não** |
+| **DIN-AB** as duas filas | 12,6 % | −2,7 · t −0,7 · 4 de 9 | 30,8 em 100 | **não** |
+| **FUGIR** todas, menos o quinto mais apontado | 16,1 % | +1,0 · t 1,0 · 7 de 9 | 95,5 em 100 | **não** |
+| um pouco de todas · CDI · Ibovespa | 15,0 % · 8,8 % · 11,6 % | | | |
+
+- **FUGIR foi a melhor, e não provou.** Fugir pelo ingênuo dá o mesmo +1,0; pelo contador, +0,6. O mérito não é das criaturas.
+- **Protegeu um pouco**, pela régua escrita antes: pior compra −10,5 %, contra −12,7 % do grupo; maior queda −33,2 %, contra −35,7 %. São nove compras, e a diferença é pequena.
+- **As 10 % mais apontadas para prejuízo renderam 7,7 a menos** (t −1,3, 3 de 9). Nos Estados Unidos foi o contrário, 2,6 a mais. Nenhum dos dois está provado.
+- **As mais seguras foram a pior escolha** (DIN-B). Empresa com cara de segura costuma já estar cara.
+- **Tentativas de derrubar a FUGIR:** quem some perde 30 %, +1,2; sem dividendos, +0,6; só quem está vivo, +1,1; sem 2020, +1,2; três meses depois, **−0,3**; só papéis maiores, **−0,4**. Embaralhada: −0,3.
+- **Dividendos:** em 668 de 2.603 vezes (as duas filas somadas) a empresa não está no Yahoo e recebeu o rendimento do meio da fila do ano.
+
+## Etapa 5d: dinheiro no Brasil, FIIs
+
+**Nenhuma passou.** 24 datas, seis anos, 56 a 174 fundos por vez.
+
+| carteira | rendeu ao ano | contra um pouco de todos | macacos que perdem | vale? |
+|---|---|---|---|---|
+| **FUGIR** todos, menos o quinto mais apontado para corte | 3,9 % | +0,3 · t 0,8 · 4 de 6 | 99,0 em 100 | **não** (pedia t 3,2) |
+| **FIRMES** o quinto menos apontado | 3,9 % | +0,4 · t 0,7 · 4 de 6 | 82,3 em 100 | **não** |
+| um pouco de todos · CDI | 3,6 % · 10,5 % | | | |
+
+- **O ingênuo foi melhor**: +0,7 fugindo e +1,5 nos firmes. Também não provou (t 2,3 e 1,7).
+- **Não protegem**: a pior compra da FUGIR foi −10,6 %, contra −8,7 % do grupo.
+- **Um pouco de cada FII perdeu do CDI**, na média dos seis anos. É descrição do período, não previsão.
+- Os mais apontados para corte renderam 1,8 a menos (t −1,0).
+- **Tentativas de derrubar:** de +0,1 a +0,9, nenhuma perto de t 3,2; a maior foi sem 2020, FUGIR +0,7 com t 2,3. Embaralhada: −0,2 e +1,0.
+- **"Quem some"**, aqui, é o FII que nenhum fundo tem mais: 241 de 3.032. Nem todos saíram da bolsa.
+
+**Errei e corrigi depois de ver o resultado.** Na primeira conta, os FIIs rendiam 8,9 % ao ano. Uma linha estava certinha demais (t −15), e fui olhar: eu dividia o rendimento, guardado na unidade da cota mais antiga, pelo preço de hoje. O HGLG11, que desdobrou 1 para 10, parecia pagar dez vezes mais. Com a unidade certa, o rendimento do meio da fila é 11,3 % aqui e no Yahoo, e 93,2 em 100 ficam a até 5 pontos (1.340). O veredito é o mesmo nas duas contas: não. A prova da etapa 4b e o lacre dos FIIs não mudam, porque comparam cada fundo com ele mesmo.
+
+**Escolhas minhas que não estavam na régua:** rendimento de 12 meses limitado a 40 % do preço, contra número errado; e a correção acima.
+**Minha aposta** acertou: nenhuma das seis vale, e a de maior chance era a FUGIR nas ações.
+
 ## Limites
 
 - O primeiro lacre usa só o balanço anual. O segundo usa também os trimestres publicados até 26/12.
 - Empresas do mesmo grupo andam juntas; a margem de verdade é maior que a calculada.
 - A CVM guarda só a última versão de cada balanço.
 - Metade das 526 não tem ação em bolsa, só dívida. A página filtra.
-- Acertar balanço não é ganhar na bolsa. Preço não entrou em nada aqui.
+- Acertar balanço não é ganhar na bolsa. O preço só entra nas etapas 5a a 5d, com dinheiro de papel.
 
 ## Arquivos
 
@@ -201,6 +269,8 @@ Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo m
 - **Estados Unidos:** `coletor_eua.py` (pede `pyarrow` e `pandas`; baixa uns 150 MB e gera `eua/dados/`), `motor_eua.mjs` e `motor_tri_eua.mjs` (usam os dois motores lacrados sem mudá-los), `provar_eua.mjs` (quatro partes, ao mesmo tempo), `referencia_eua.py` (o profissional), `lacre_eua.mjs` e `selar_eua.mjs` (lacram), `testar_eua.mjs`. A página é `eua/index.html`; os balanços ficam em `eua/balancos.js` e só são baixados quando elas vão estudar. Os dois arquivos grandes de `eua/dados/` não vão para o repositório: o coletor os refaz iguais, e o sha256 deles está no lacre. Para a `referencia_eua.py`, grave antes os sentidos: `{"X": acervo(D).X}`, com `null` no lugar de `NaN`.
 - **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`. **Etapa 5b:** `dividendos_eua.py --confere` e `renda_eua.mjs` (`fontes`, `confere`, `prova`).
 - **FIIs:** `coletor_fii.py` (pede `pandas`; baixa uns 25 MB da CVM e do Banco Central e gera `fii/dados/`, que não vai para o repositório), `motor_fii.mjs` (S.Í.N.D.I.C.O.: os 50 sentidos e a prova) e `fii.mjs` (`confere`, `ensaio`, `prova`, `derruba`). `lacre_fii.mjs` lacra e corrige o meio ano; **ele, o `motor.mjs`, o `motor_tri.mjs` e o `motor_fii.mjs` estão citados nesse lacre**.
+- **Dinheiro no Brasil:** `precos_br.py` (`colhe ANOS` baixa da CVM as carteiras dos fundos; `monta` gera `dados/precos_br.json`, que não vai para o repositório) e `dinheiro_br.mjs` (`palpita`, `acoes`, `fiis`). Os resultados ficam em `dados/dinheiro_acoes.json` e `dados/dinheiro_fiis.json`.
+- **Hub:** a pasta `hub/` tem a L.U.P.A.; leia `hub/LEIA.md`.
 - `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os quatro lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
 - `referencia.py`, `testar.mjs`, `testar_pagina.cjs`: a referência em Python e os testes (`node testar.mjs referencia.json ensaio`). `testar_tri.mjs`: os dos trimestres.
 

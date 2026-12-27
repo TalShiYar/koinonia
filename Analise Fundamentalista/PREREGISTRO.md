@@ -218,3 +218,72 @@ O operador disse sim a este lacre. Ele nasce de uma **pista**, a única de 13 ro
 **Ensaio:** fingi lacrar em quatro datas do passado, só com o que existia, e corrigi com o que veio depois. As notas são as mesmas da prova: 69,1 (cai), 79,6, 71,1 e 79,2 (passam).
 
 Acertar isto não é ganhar dinheiro: preço não entra.
+
+## Etapa 3: as entidades do hub leem balanços (L.U.P.A.) · escrita em 27/12/2026, antes de calcular qualquer nota
+
+O estudo mandava esperar as fotos do painel, porque o hub está congelado. O operador mandou fazer todas as etapas que faltam. Então a L.U.P.A. **não muda uma linha do hub**: ela vai dentro do `nunc.js`, que o hub já carrega, e usa palavras que ele já tem, oA a oH ("o que se vê").
+
+**O que a L.U.P.A. faz.** Uma criatura do hub escreve frases com o gerador e a mutação dela. A L.U.P.A. troca só as palavras do mundo (energia, campos) por palavras do balanço, mostra balanços já respondidos e guarda num caderno, de no máximo 20, as frases que acertam em duas amostras separadas. Depois as frases votam nas empresas de um ano que ela nunca viu. O programa é `hub/lupa.js`, e os números são: 240 frases por exame, 120 balanços na primeira amostra (corte 0,10), 600 na segunda (corte 0,04), 8 dos 28 sentidos por frase.
+
+**Dados.** 5.160 balanços brasileiros da CVM, os mesmos da página (`hub/dados.txt`, sha256 dos números `71ef6dc9503f7bd4…`). O ano da prova vai de 2016 a 2025, e a criatura só estuda o que já tinha resposta antes dele. Os 4 sentidos que nunca funcionaram ficam de fora.
+
+**As duas metades.** COM: o balanço certo. SEM: o balanço de outra empresa entregue no mesmo ano, no estudo e na prova.
+
+**Onde eu meço.** Na bancada: o arquivo real do hub, aberto num navegador, com criaturas recém-nascidas que vivem 60 quadros. **Não é a população do operador.** Ela só pode ser medida no aparelho dele. São 16 mundos (sementes 401 a 416). Em cada um, para cada pergunta e cada ano, uma criatura faz o exame COM e SEM, com o mesmo sorteio: 640 exames. Mais 320 do "dado".
+
+| critério | passa se |
+|---|---|
+| **LUPA-1** (a régua do estudo) | em cada pergunta, a média COM menos SEM dos 10 anos tem t ≥ 2, e COM ganha em 8 anos ou mais. Só numa pergunta: **PASSA EM PARTE**. Em nenhuma: **CAI** |
+| **LUPA-2** (o fiscal) | a nota média de SEM fica entre 47 e 53 nas duas. Fora disso há vazamento, e nada vale |
+| **LUPA-3** (não mexe na vida) | mundos com e sem a L.U.P.A. têm a mesma história até o último sorteio, em todas as sementes em que a bancada se repete sozinha (mínimo de 6) |
+| **LUPA-4** (não pesa) | nenhuma fatia passa de 50 ms no computador da bancada, e a mediana fica em até 4 ms |
+
+**Contra quem comparo (não decide o veredito):** o ingênuo (58,9 e 70,9), o contador (62,1 e 72,6), as criaturas da página (62,7 e 79,9) e o **dado**, que é a mesma L.U.P.A. com frases sorteadas ("A é maior que B") no lugar da mente da criatura. O dado responde à pergunta mais importante: **a mente delas ajuda, ou quem faz o trabalho é a escolha das frases?** Se COM não ganhar do dado (t ≥ 2 nos 10 anos), escrevo que a mente do hub não acrescentou nada aqui. Também conto o voto do bando, que é a soma das 16.
+
+**Minha aposta:** LUPA-1 passa nas duas (85 %). COM perde do dado (70 %): no ensaio com regra plantada, o dado fez 89 e elas 85. O bando não chega às criaturas da página (90 %).
+
+**O que eu já tinha visto ao escrever isto:** as notas da página, o ensaio com respostas inventadas (regra plantada: COM 85, SEM 49; respostas sorteadas: 50 e 51) e o custo por exame. Nenhuma nota do hub com resposta verdadeira.
+
+### P-LUPA-1: a população do operador
+
+No aparelho, cada criatura viva sorteia uma metade, uma pergunta e um ano, e faz um exame. O painel mostra a média das duas metades. **Passa** com pelo menos 30 exames em cada metade, COM acima de SEM com t ≥ 2, e SEM entre 45 e 55. **Cai** com 200 em cada metade e t < 2.
+
+### Acrescentado à etapa 3 DEPOIS de ver o resultado da bancada (não muda a régua)
+
+No aparelho, as metades saem em duplas sorteadas, uma de cada, para chegarem juntas aos 30. E a L.U.P.A. não usa os motores que só o aparelho tem (A.P.E.X., O.S.I.R.I.S. e S.E.K.H.M.E.T.): usa o caminho simples do próprio hub, o mesmo da bancada. Refiz um mundo inteiro depois da mudança, e as 60 notas saíram iguais.
+
+## Etapa 5c e 5d: dinheiro no Brasil, no passado · escrita em 27/12/2026, antes de calcular qualquer carteira
+
+Dinheiro de papel; nada real. Pergunta: **seguir as criaturas teria rendido mais do que comprar um pouco de todas?**
+
+**Preço.** A B3 bloqueou meus downloads, e não contornei. Achei outra fonte pública: a CVM publica, todo mês, a carteira de cada fundo de investimento, com quantidade e valor. Valor dividido por quantidade dá o preço do fim do mês, **inclusive das empresas e dos FIIs que depois sumiram** (`precos_br.py`, 131 meses, de janeiro de 2016 a novembro de 2026). Desdobramento, grupamento e bonificação aparecem na quantidade, que muda igual em muitos fundos ao mesmo tempo.
+**Conferência com o Yahoo, já feita** (a régua era 95 em 100 rendimentos de 12 meses a até 5 pontos): ações com 10 fundos ou mais, **97,7** de 1.251; FIIs que entram na prova, com 3 fundos ou mais, **98,7** de 1.794. Só em papéis vivos. Ficaram fora 86 e 479 janelas em que o preço do Yahoo estava congelado. Na primeira conta deu 94,3 nas ações; melhorei o jeito de achar desdobramento até passar, sem olhar carteira nenhuma.
+
+**O que rende.** Preço mais dividendos, guardados em dinheiro. Ações: dividendos do Yahoo; empresa que não está lá recebe o rendimento do meio da fila daquele ano, e digo quantas são. FIIs: os rendimentos por cota da própria CVM.
+**Quem some** fica com o último preço, em dinheiro; perde tudo se ele já tinha caído mais da metade em três meses.
+
+### 5c: ações
+
+Palpites da prova com trimestres, feitos em 26/12 de cada ano só com o que estava publicado. Compra no fim de dezembro, de 2016 a 2024, e guarda 12 meses: **nove compras**, todas terminadas. Candidatas: preço de R$ 1 ou mais e 10 fundos ou mais. Mesmo valor em cada uma.
+
+| carteira | o que compra | custo por ano |
+|---|---|---|
+| **DIN-A** | os 10 % mais apontados em "o lucro vai subir" | 0,4 |
+| **DIN-B** | os 10 % menos apontados em "vai dar prejuízo" | 0,4 |
+| **DIN-AB** | os 10 % com melhor média das duas filas | 0,4 |
+| **FUGIR** | todas, menos o quinto mais apontado para prejuízo | 0,1 |
+
+**Vale** se a vantagem média sobre "um pouco de todas" do mesmo grupo for positiva, com t ≥ 3,2 (quatro carteiras, nove compras), em pelo menos 7 dos 9 anos, e ganhar de 95 em 100 de mil macacos.
+**O mérito é delas** só se também ganhar do ingênuo e do contador escolhendo do mesmo jeito.
+**Protege** se a pior compra e a maior queda entre trimestres forem menores que as do grupo.
+
+### 5d: FIIs
+
+Palpites da etapa 4b sobre o corte de rendimento. Compra no fim de fevereiro, maio, agosto e novembro, de 2020 a 2025, e guarda 12 meses. O ano é a média das quatro datas: **seis anos**. Candidatos: os da prova, com 3 fundos ou mais. **FUGIR**: todos, menos o quinto mais apontado para corte (custo 0,1). **FIRMES**: só o quinto menos apontado (custo 0,4).
+**Vale** com vantagem positiva, t ≥ 3,2, pelo menos 5 dos 6 anos e 95 em 100 macacos. **O mérito é delas** só se ganhar também do ingênuo, da regra da renda, do contador e de "rendimento alto demais para o preço".
+
+**Só para descrever:** o CDI e o Ibovespa nos mesmos períodos; quanto rendeu o grupo mais apontado para o mal.
+**Tentativas de derrubar:** quem some perde 30 %; comprar três meses depois; só papéis maiores (R$ 5 e 30 fundos; FIIs com 10 fundos); sem dividendos; só quem está vivo no Yahoo (mostra quanto a falta dos mortos enganaria); sem 2020; palpites embaralhados, que têm de dar perto de zero.
+
+**Minha aposta:** nenhuma das seis carteiras vale (85 %). FUGIR nas ações é a de maior chance.
+**Limite sabido:** nove e seis períodos só mostram diferença grande. "Não provou" não quer dizer "não existe".

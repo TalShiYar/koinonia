@@ -10,3 +10,5 @@ eua/dados/dividendos_yahoo.json
 # O coletor_fii.py refaz os dois
 fii/dados/fundos.json
 fii/dados/yahoo.json
+# O precos_br.py refaz
+dados/precos_br.json
