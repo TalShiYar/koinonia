@@ -192,3 +192,29 @@ As tentativas de derrubar a renda (só quem não sumiu, SEC para todos, sem 2019
 ### Acrescentado à etapa 4b DEPOIS de ver o resultado (não muda a régua)
 
 Os quintos da regra simples. E a rodada "meio ano": ela estava no programa enviado antes de calcular, mas esqueci de pôr na lista acima. Por isso conto como pista, e não como resultado.
+
+## P-FII-1: o meio ano dos FIIs, ao vivo · escrita em 27/12/2026, antes de gerar os palpites
+
+O operador disse sim a este lacre. Ele nasce de uma **pista**, a única de 13 rodadas da etapa 4b a ganhar dos três rivais, e não de uma prova vencida.
+
+**Pergunta:** de outubro de 2026 a março de 2027, o fundo vai pagar por cota um ritmo pelo menos 10 % menor do que o dos 12 meses até setembro de 2026?
+
+**Quem palpita:** as mesmas 40 criaturas da etapa 4b, sem treinar de novo e sem ajuste. Elas estudaram a pergunta de 12 meses, porque foi assim que a pista apareceu. Os três rivais vão no mesmo arquivo.
+
+**O que já é público:** os informes de outubro e novembro de 2026 já saíram. As criaturas não os leram: os dados delas param em setembro. Eu também não olhei. Quem quiser conferir roda o programa, cuja impressão digital está no lacre.
+
+**Correção: 31/05/2027**, com os informes de março. Precisa de pelo menos 150 fundos com resposta. Quem sumir fica fora e é contado.
+
+| veredito | condição |
+|---|---|
+| **PASSA NESTA DATA** | nota ≥ 65, na frente dos três rivais, e pelo menos 3 pontos acima do ingênuo |
+| **CAI** | atrás ou empatada com o ingênuo, ou nota ≤ 50 |
+| **INDEFINIDA** | o resto |
+
+**Uma data não prova.** Nas 24 datas do passado, a vantagem sobre o ingênuo foi em média +3,7, mas foi de −9,8 a +12,8. Elas ficaram na frente em 19 e atrás em 5; em 12 teriam passado por esta régua. Se fossem só iguais ao ingênuo, passariam por sorte mais ou menos uma vez em quatro.
+
+**Só conto como provado com duas datas que não se sobrepõem:** na frente dos três rivais nas duas, e vantagem média sobre o ingênuo de 3 pontos ou mais. A segunda é lacrada no dia da correção da primeira, com os informes de março de 2027, e corrigida em 30/11/2027. Se a primeira der CAI, paro aqui.
+
+**Ensaio:** fingi lacrar em quatro datas do passado, só com o que existia, e corrigi com o que veio depois. As notas são as mesmas da prova: 69,1 (cai), 79,6, 71,1 e 79,2 (passam).
+
+Acertar isto não é ganhar dinheiro: preço não entra.
