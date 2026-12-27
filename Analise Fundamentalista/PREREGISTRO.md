@@ -156,3 +156,7 @@ As criaturas apontam bem quais REITs vão pagar menos (82,1). Pergunta do teste:
 A cópia da SEC **não passou** na conferência: 80,5 em 100 a até 1 ponto do Yahoo e, depois de dois consertos, 83,7. Ela mistura valores de ação preferencial e de períodos diferentes. Em vez de ajustar regra até passar: **Yahoo para os REITs vivos** (59 % das candidatas de 2016 e 87 % das de 2025) e **SEC para os que sumiram**. Com 100 em 100 num grupo e uns 84 no outro, o conjunto fica acima dos 90 exigidos. A tentativa de derrubar "dividendos do Yahoo nos vivos" vira "SEC para todos".
 
 **REIT-2 posta à prova de novo.** Achei balanços em que o campo de dividendos traz só os das ações preferenciais. Isso pode ter afetado o 82,1. Refaço a correção com o **dividendo por ação ordinária** (quatro trimestres do ano seguinte contra os quatro do ano conhecido, corte de 10 % ou mais), sem treinar de novo. A conclusão da REIT-2 **se mantém** se as criaturas ainda ganharem do ingênuo, do contador e da regra de renda, cada um com t ≥ 2 e em 7 de 10 anos.
+
+### Acrescentado à etapa 5b DEPOIS de ver o resultado (não muda a régua)
+
+As tentativas de derrubar a renda (só quem não sumiu, SEC para todos, sem 2019, sem 2020, US$ 5 e 100 fundos, três meses depois), a renda das regras simples, o dinheiro recebido em cada 100 investidos e o rival "dividendo alto para o preço" na REIT-2.
