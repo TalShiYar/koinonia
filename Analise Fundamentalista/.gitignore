@@ -7,3 +7,6 @@ __pycache__/
 eua/dados/precos.json
 eua/dados/dividendos.json
 eua/dados/dividendos_yahoo.json
+# O coletor_fii.py refaz os dois
+fii/dados/fundos.json
+fii/dados/yahoo.json
