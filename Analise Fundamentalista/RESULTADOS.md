@@ -130,9 +130,31 @@ O estudo dizia que a base americana não identifica REIT. **Errado:** são 312, 
 - Do quinto mais apontado, 51 em 100 cortaram; do menos apontado, 3.
 - **Tentativas de derrubar:** outras sete regras (dividendo sobre lucro, sobre caixa, queda anterior, tamanho…) ficam em 66 no máximo; só cortes de 25 % ou mais, 82,2; sem quem tinha pago dividendo extra, 81,9; estragar o futuro não mudou nenhum de 3.204 palpites.
 - Vale para todas as empresas que pagam dividendos: 80,2 contra 64,9 do contador.
-- **O que falta:** ganho com venda de imóveis e vacância não estão nesses dados. "Menos dividendos" é o total pago, em dólares, e não por ação.
+- **Posta à prova de novo na etapa 5b, por ação:** a resposta acima usa o total de dividendos do balanço, que em algumas empresas traz só o das ações preferenciais. Com o dividendo por ação ordinária, a nota é **80,2** (pior ano 70,0), contra 69,7 do ingênuo (t 2,7 · 8 de 10), 66,3 do contador, 60,8 da regra da renda (10 de 10 contra os dois) e 66,7 de "dividendo alto para o preço" (t 2,4 · 7 de 10). As duas respostas concordam em 91 de 100 casos. **A conclusão se mantém.**
+- **O que falta:** ganho com venda de imóveis e vacância não estão nesses dados.
 
 **O lacre da renda:** `eua/palpites-renda/2026-12-26.json`, 1.545 empresas, 149 REITs. sha256 `be3c45d78f3ae98b98ec6c96a3a9e5beef78dc396908f26b2ecd8b9e076e7c4a`. Passa com 70 nos REITs e 75 em todas. Mesmas datas do lacre americano. Ensaio com 2019 e 2023: passaria nos dois.
+
+## Etapa 5b: fugir do corte de dividendo vale dinheiro?
+
+**Não provou.** Dez compras em 30/09, de 2016 a 2025, de 132 a 152 REITs cada, com os que sumiram, contando preço **e** dividendos.
+
+| carteira | rendeu ao ano | contra um pouco de todos | pior compra | vale? |
+|---|---|---|---|---|
+| **FUGIR** do quinto mais apontado | 5,1 % | +0,2 · t 0,2 · 6 de 10 | −20,9 % | **não** (pedia t 2,7) |
+| **FIRMES**, só o quinto menos apontado | 4,6 % | −0,8 · t −0,4 · 4 de 10 | −19,8 % | **não** |
+| um pouco de todos | 4,5 % | | −22,8 % | |
+| só o quinto mais apontado | 1,7 % | −1,3 · t −0,4 · 4 de 10 | −30,5 % | |
+
+- **Explicação provável, não provada:** o preço já sabia de boa parte. Nos 12 meses antes da compra, os mais apontados já tinham ido pior que o conjunto em 7 de 10 anos. Na compra de 2020, os mais apontados tinham caído 50 % nos 12 meses anteriores (o conjunto, 31 %) e subiram 76 % no ano seguinte (o conjunto, 51 %).
+- **Macacos:** FUGIR ganha de 79,5 em 100; precisava de 95. Nenhuma das três regras simples vale também.
+- **Tentativas de derrubar:** quem some perde 30 %, +0,5; três meses depois, +0,4; US$ 5 e 100 fundos, +0,4; sem dividendos, +0,2; dividendo da SEC para todos, +0,1; sem 2019, 0,0; embaralhado, −0,1; todas as empresas que pagam dividendo, −0,7. Nenhuma chega a t 1.
+- **Protege o dinheiro?** Passa na letra da régua, por pouco: pior compra −20,9 % contra −22,8 %, e maior queda −32,3 % contra −34,5 %.
+- **Protege a renda?** Passa na letra da régua, **por um fio**: a renda por ação da FUGIR caiu em média 1 % em 12 meses, contra 5 % de todos (+3,6 · t 2,2 · 8 de 10). **Mas não é mérito delas:** fugir do dividendo alto demais para o preço protegeu o dobro (+8,3 · 10 de 10; em parte é conta, porque dividendo extra não se repete), e o ingênuo e o contador empatam com elas. E fica abaixo de t 2 em quatro das seis tentativas de derrubar. Em dinheiro recebido dá quase no mesmo: 5,6 por ano em cada 100 investidos, contra 5,7.
+- **Fontes:** preço dos REITs a até 5 pontos do Yahoo em 96,9 % de 1.346 casos. Dividendo do Yahoo para os vivos; para os que sumiram, da SEC, que só acerta a até 1 ponto em 84 de 100. Em 79 de 1.398 casos faltou algum trimestre, e entrou o rendimento do meio da fila.
+- **Limite:** dez compras só mostram diferença grande.
+
+**O que fica:** elas apontam **quem vai cortar** melhor que uma leitura simples do preço, o dividendo alto demais (80 contra 67), e isso não se transformou em ganho. Serve para não ser pego de surpresa, e não para lucrar.
 
 ## Limites
 
@@ -150,7 +172,7 @@ O estudo dizia que a base americana não identifica REIT. **Errado:** são 312, 
 - `trimestres.py`: baixa os ITR da CVM (uns 450 MB) e gera `dados/trimestres.json`. Rode depois do `coletor.py`.
 - `motor_tri.mjs`: os 16 sentidos novos e a prova de 26 de dezembro. **Também está citado no segundo lacre.**
 - **Estados Unidos:** `coletor_eua.py` (pede `pyarrow` e `pandas`; baixa uns 150 MB e gera `eua/dados/`), `motor_eua.mjs` e `motor_tri_eua.mjs` (usam os dois motores lacrados sem mudá-los), `provar_eua.mjs` (quatro partes, ao mesmo tempo), `referencia_eua.py` (o profissional), `lacre_eua.mjs` e `selar_eua.mjs` (lacram), `testar_eua.mjs`. A página é `eua/index.html`; os balanços ficam em `eua/balancos.js` e só são baixados quando elas vão estudar. Os dois arquivos grandes de `eua/dados/` não vão para o repositório: o coletor os refaz iguais, e o sha256 deles está no lacre. Para a `referencia_eua.py`, grave antes os sentidos: `{"X": acervo(D).X}`, com `null` no lugar de `NaN`.
-- **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`.
+- **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`. **Etapa 5b:** `dividendos_eua.py --confere` e `renda_eua.mjs` (`fontes`, `confere`, `prova`).
 - `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os quatro lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
 - `referencia.py`, `testar.mjs`, `testar_pagina.cjs`: a referência em Python e os testes (`node testar.mjs referencia.json ensaio`). `testar_tri.mjs`: os dos trimestres.
 
