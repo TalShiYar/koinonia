@@ -149,4 +149,4 @@ export function estuda(C, { semente = 1, escola = null, critica = true, relata =
 const textoMoldes = t => t.G.map(g => textoMolde(molde(g))).join(); 
 function amostra(L, n, z) { const o = L.length <= n ? L.slice() : Array.from({ length: n }, () => L[floor(z() * L.length)]).filter((v, i, a) => a.indexOf(v) === i); amostra.ultima = o; return o; }
 
-export const _ = { pto, tira, ortog, vale, resolve, afina, copia, arredonda, colunas, nota, nos };
+export const _ = { pto, tira, ortog, vale, resolve, afina, copia, arredonda, colunas, nota, nos, lei, notaL };
