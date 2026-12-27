@@ -156,6 +156,31 @@ O estudo dizia que a base americana não identifica REIT. **Errado:** são 312, 
 
 **O que fica:** elas apontam **quem vai cortar** melhor que uma leitura simples do preço, o dividendo alto demais (80 contra 67), e isso não se transformou em ganho. Serve para não ser pego de surpresa, e não para lucrar.
 
+## Etapa 4b: FIIs
+
+**Não passou.** As criaturas ganham do contador e empatam com a regra mais simples.
+
+Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo menos 10 % menos? 24 datas, de 2020 a 2025, de 95 a 276 fundos com resposta em cada uma.
+
+| quem | nota | criaturas contra ele |
+|---|---|---|
+| **criaturas** | **69,6** | |
+| ingênuo: quem já está pagando menos no último trimestre | 69,0 | +0,6 · t 0,4 · 3 de 6 · **empate** |
+| contador, com seis números | 66,4 | +3,2 · t 2,4 · 5 de 6 · ganham |
+| regra da renda: quem distribui mais do que gera | 54,8 | +14,8 · t 6,2 · 6 de 6 · ganham |
+
+- **FII-1 não passa** (pedia t ≥ 2 e 5 de 6 anos contra os três). **FII-2 passa:** embaralhado, 51,2.
+- Do quinto mais apontado por elas, 59 em 100 cortaram; do menos apontado, 14. A regra simples separa quase igual: 60 no quinto mais apontado, 23 na média dos outros.
+- **Onde elas perdem:** fundos de R$ 100 milhões e 1.000 cotistas, 63,6 contra 69,8 do ingênuo (t −1,5); só respostas confirmadas por dois campos, 67,4 contra 71,1 (t −1,1). Nenhuma das duas diferenças é firme.
+- **Onde elas ficam na frente do ingênuo, sem passar:** corte de 25 % ou mais, 76,1 contra 70,5 (t 1,9 · 5 de 6); tijolo, 72,7 contra 69,3 (t 1,7 · 4 de 6).
+- **Uma pista:** perguntando só pelo **meio ano** seguinte, 71,0 contra 67,5 do ingênuo (t 2,8), 65,6 do contador e 56,0 da regra, em 6 de 6 anos contra os três. Foi a única de 13 rodadas a passar nos três. Com tanta tentativa, uma pode passar por sorte. Só uma prova ao vivo decide.
+- **Outras rodadas:** quem sumiu conta como corte, +2,9 sobre o ingênuo; como não corte, +0,1; sem 2020, +1,0; só junho, +1,7; papel, +1,2; outras sementes, +0,3 e 0,0. Apagar o futuro não mudou nenhum de 596 palpites.
+- **Cada sentido sozinho:** nenhum dos 50 passa dos 69,0 do ingênuo, que é um deles. Área vazia sozinha, 61,7.
+- **Fonte:** as respostas batem com o Yahoo em 89,7 de 100 (92,6 longe do limite), só em fundos vivos e desde o fim de 2022.
+- **O que não medi:** dinheiro. O histórico de preços da B3 bloqueou parte dos downloads.
+
+**O que fica:** como a régua mandava, não lacrei nem mostro palpites de FII. Para o rendimento do ano seguinte, comparar os últimos três meses com a média de 12 vale tanto quanto as criaturas.
+
 ## Limites
 
 - O primeiro lacre usa só o balanço anual. O segundo usa também os trimestres publicados até 26/12.
@@ -173,6 +198,7 @@ O estudo dizia que a base americana não identifica REIT. **Errado:** são 312, 
 - `motor_tri.mjs`: os 16 sentidos novos e a prova de 26 de dezembro. **Também está citado no segundo lacre.**
 - **Estados Unidos:** `coletor_eua.py` (pede `pyarrow` e `pandas`; baixa uns 150 MB e gera `eua/dados/`), `motor_eua.mjs` e `motor_tri_eua.mjs` (usam os dois motores lacrados sem mudá-los), `provar_eua.mjs` (quatro partes, ao mesmo tempo), `referencia_eua.py` (o profissional), `lacre_eua.mjs` e `selar_eua.mjs` (lacram), `testar_eua.mjs`. A página é `eua/index.html`; os balanços ficam em `eua/balancos.js` e só são baixados quando elas vão estudar. Os dois arquivos grandes de `eua/dados/` não vão para o repositório: o coletor os refaz iguais, e o sha256 deles está no lacre. Para a `referencia_eua.py`, grave antes os sentidos: `{"X": acervo(D).X}`, com `null` no lugar de `NaN`.
 - **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`. **Etapa 5b:** `dividendos_eua.py --confere` e `renda_eua.mjs` (`fontes`, `confere`, `prova`).
+- **FIIs:** `coletor_fii.py` (pede `pandas`; baixa uns 25 MB da CVM e do Banco Central e gera `fii/dados/`, que não vai para o repositório), `motor_fii.mjs` (S.Í.N.D.I.C.O.: os 50 sentidos e a prova) e `fii.mjs` (`confere`, `ensaio`, `prova`, `derruba`).
 - `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os quatro lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
 - `referencia.py`, `testar.mjs`, `testar_pagina.cjs`: a referência em Python e os testes (`node testar.mjs referencia.json ensaio`). `testar_tri.mjs`: os dos trimestres.
 

@@ -188,3 +188,7 @@ As tentativas de derrubar a renda (só quem não sumiu, SEC para todos, sem 2019
 **Dinheiro não entra nesta etapa.** O histórico de preços da B3, que tem os fundos que sumiram, bloqueou parte dos meus downloads. Não vou contornar.
 
 **Limites conhecidos:** são só seis anos, e um deles é o da pandemia. Em 2024 e 2025 sumiram de 44 a 57 fundos por trimestre, por fusões e pela saída dos Fiagros.
+
+### Acrescentado à etapa 4b DEPOIS de ver o resultado (não muda a régua)
+
+Os quintos da regra simples. E a rodada "meio ano": ela estava no programa enviado antes de calcular, mas esqueci de pôr na lista acima. Por isso conto como pista, e não como resultado.
