@@ -181,6 +181,8 @@ Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo m
 
 **O que fica:** como a régua mandava, não lacrei nem mostro palpites de FII. Para o rendimento do ano seguinte, comparar os últimos três meses com a média de 12 vale tanto quanto as criaturas.
 
+**O lacre do meio ano (P-FII-1):** `fii/palpites/2026-12-27.json`, 330 fundos, outubro de 2026 a março de 2027. sha256 `99b4283ce551dee0e8cf60d431bc274d4067f08951e2609f8a82e6ed9c1f15bf`. Corrige em 31/05/2027; passa nesta data com nota 65, na frente dos três rivais e 3 pontos acima do ingênuo. Uma data não prova: são precisas duas. Para corrigir: `python3 coletor_fii.py --cache PASTA_NOVA`, depois `node corrigir.mjs`.
+
 ## Limites
 
 - O primeiro lacre usa só o balanço anual. O segundo usa também os trimestres publicados até 26/12.
@@ -198,7 +200,7 @@ Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo m
 - `motor_tri.mjs`: os 16 sentidos novos e a prova de 26 de dezembro. **Também está citado no segundo lacre.**
 - **Estados Unidos:** `coletor_eua.py` (pede `pyarrow` e `pandas`; baixa uns 150 MB e gera `eua/dados/`), `motor_eua.mjs` e `motor_tri_eua.mjs` (usam os dois motores lacrados sem mudá-los), `provar_eua.mjs` (quatro partes, ao mesmo tempo), `referencia_eua.py` (o profissional), `lacre_eua.mjs` e `selar_eua.mjs` (lacram), `testar_eua.mjs`. A página é `eua/index.html`; os balanços ficam em `eua/balancos.js` e só são baixados quando elas vão estudar. Os dois arquivos grandes de `eua/dados/` não vão para o repositório: o coletor os refaz iguais, e o sha256 deles está no lacre. Para a `referencia_eua.py`, grave antes os sentidos: `{"X": acervo(D).X}`, com `null` no lugar de `NaN`.
 - **Dinheiro e REITs:** `precos_eua.py --confere` (baixa uns 110 MB e gera `eua/dados/precos.json`, que não vai para o repositório), `bolsa_eua.mjs` (`palpita`, `dinheiro`, `reits`, `lacra`) e `lacre_renda.mjs`. **Etapa 5b:** `dividendos_eua.py --confere` e `renda_eua.mjs` (`fontes`, `confere`, `prova`).
-- **FIIs:** `coletor_fii.py` (pede `pandas`; baixa uns 25 MB da CVM e do Banco Central e gera `fii/dados/`, que não vai para o repositório), `motor_fii.mjs` (S.Í.N.D.I.C.O.: os 50 sentidos e a prova) e `fii.mjs` (`confere`, `ensaio`, `prova`, `derruba`).
+- **FIIs:** `coletor_fii.py` (pede `pandas`; baixa uns 25 MB da CVM e do Banco Central e gera `fii/dados/`, que não vai para o repositório), `motor_fii.mjs` (S.Í.N.D.I.C.O.: os 50 sentidos e a prova) e `fii.mjs` (`confere`, `ensaio`, `prova`, `derruba`). `lacre_fii.mjs` lacra e corrige o meio ano; **ele, o `motor.mjs`, o `motor_tri.mjs` e o `motor_fii.mjs` estão citados nesse lacre**.
 - `selar.mjs` e `selar_tri.mjs` lacram; `corrigir.mjs` corrige os quatro lacres (para o americano, rode antes `python3 coletor_eua.py --de-novo`).
 - `referencia.py`, `testar.mjs`, `testar_pagina.cjs`: a referência em Python e os testes (`node testar.mjs referencia.json ensaio`). `testar_tri.mjs`: os dos trimestres.
 
