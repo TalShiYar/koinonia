@@ -150,3 +150,9 @@ As criaturas apontam bem quais REITs vão pagar menos (82,1). Pergunta do teste:
 **Só para descrever:** quanto rendeu o quinto mais apontado; quanto ele já tinha caído nos 12 meses antes da compra; as mesmas carteiras com todas as empresas que pagam dividendos, e não só REITs.
 **Tentativas de derrubar:** quem some perde 30 %; comprar três meses depois; só US$ 5 e 100 fundos; sem dividendos; dividendos do Yahoo nos vivos; sem a compra de 2019 (pandemia); palpites embaralhados, que têm de dar perto de zero.
 **Limite sabido:** com dez compras, só aparece diferença grande. "Não provou" não quer dizer "não existe".
+
+### Mudança na fonte dos dividendos (escrita antes de calcular qualquer carteira)
+
+A cópia da SEC **não passou** na conferência: 80,5 em 100 a até 1 ponto do Yahoo e, depois de dois consertos, 83,7. Ela mistura valores de ação preferencial e de períodos diferentes. Em vez de ajustar regra até passar: **Yahoo para os REITs vivos** (59 % das candidatas de 2016 e 87 % das de 2025) e **SEC para os que sumiram**. Com 100 em 100 num grupo e uns 84 no outro, o conjunto fica acima dos 90 exigidos. A tentativa de derrubar "dividendos do Yahoo nos vivos" vira "SEC para todos".
+
+**REIT-2 posta à prova de novo.** Achei balanços em que o campo de dividendos traz só os das ações preferenciais. Isso pode ter afetado o 82,1. Refaço a correção com o **dividendo por ação ordinária** (quatro trimestres do ano seguinte contra os quatro do ano conhecido, corte de 10 % ou mais), sem treinar de novo. A conclusão da REIT-2 **se mantém** se as criaturas ainda ganharem do ingênuo, do contador e da regra de renda, cada um com t ≥ 2 e em 7 de 10 anos.

@@ -5,3 +5,5 @@ cvm/
 sec/
 __pycache__/
 eua/dados/precos.json
+eua/dados/dividendos.json
+eua/dados/dividendos_yahoo.json
