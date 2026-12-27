@@ -1,0 +1,102 @@
+{
+ "turma": [
+  {
+   "pecas": 2,
+   "erro": 0.12,
+   "texto": "raiz(1.255)",
+   "semente": 1
+  },
+  {
+   "pecas": 3,
+   "erro": 0.00109,
+   "texto": "(1.274 ^ h)",
+   "semente": 2
+  },
+  {
+   "pecas": 5,
+   "erro": 0.000443,
+   "texto": "(1.273 ^ (h ^ 0.9881))",
+   "semente": 2
+  },
+  {
+   "pecas": 6,
+   "erro": 0.000351,
+   "texto": "(raiz(1.62) ^ (h ^ 0.9881))",
+   "semente": 2
+  },
+  {
+   "pecas": 9,
+   "erro": 0.000261,
+   "texto": "(1.273 ^ (h ^ (0.9826 · (1.013 ^ h))))",
+   "semente": 2
+  },
+  {
+   "pecas": 11,
+   "erro": 0.000114,
+   "texto": "((h / (3.951 + (-0.2906 · (h ^ 1.684)))) - -0.9999)",
+   "semente": 2
+  },
+  {
+   "pecas": 12,
+   "erro": 0.000102,
+   "texto": "(0.9999 + (h / raiz((15.63 + (-2.233 · (h ^ 1.618))))))",
+   "semente": 1
+  },
+  {
+   "pecas": 14,
+   "erro": 0.0000886,
+   "texto": "raiz(((1.647 + (-0.03951 · (h + (-0.3484 · (h ^ 4.048))))) ^ h))",
+   "semente": 4
+  },
+  {
+   "pecas": 15,
+   "erro": 0.0000396,
+   "texto": "((h / (4.009 + (-0.2936 · (h + (0.1871 · (h ^ 4.691)))))) - -1)",
+   "semente": 2
+  },
+  {
+   "pecas": 17,
+   "erro": 0.0000278,
+   "texto": "((h / (4.001 + (-0.2925 · ((h ^ 1.063) + (0.1649 · (h ^ 5.018)))))) - -1)",
+   "semente": 2
+  },
+  {
+   "pecas": 19,
+   "erro": 0.0000144,
+   "texto": "((h / (4.001 - (h / ((h + -1.672) · ((-2.364 - (h ^ 2.643)) - h))))) - -1)",
+   "semente": 2
+  }
+ ],
+ "humanas": [
+  {
+   "quem": "Euler, 1773",
+   "pecas": 6,
+   "erro": 0.111
+  },
+  {
+   "quem": "Zafary",
+   "pecas": 3,
+   "erro": 0.00128
+  },
+  {
+   "quem": "Ramanujan, 1914, a primeira",
+   "pecas": 6,
+   "erro": 0.00416
+  },
+  {
+   "quem": "Ramanujan, 1914, a segunda",
+   "pecas": 14,
+   "erro": 0.000402
+  },
+  {
+   "quem": "Ramanujan com o remendo de Cantrell",
+   "pecas": 20,
+   "erro": 0.0000145
+  },
+  {
+   "quem": "ELIP curta, 2026 (arXiv 2610.28689), usa ln",
+   "pecas": 20,
+   "erro": 0.00000684
+  }
+ ]
+}

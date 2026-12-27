@@ -15,7 +15,9 @@ A turma achou **106 das 120 leis** do exame público SRSD-Feynman. O melhor prog
 | MOSAIC-SR (2026, publicado) | 25 | 22 | 17 | 65 |
 | PySR com medições normalizadas (publicado) | 27 | 25 | não mediram | — |
 | PySR (2022, publicado) | 18 | 12 | 2 | 32 |
-@OPERON@
+| Operon, nesta máquina, regra generosa para ele | 27 | 22 | 12 | 61 |
+
+Os números publicados são médias arredondadas, por isso 25 + 22 + 17 não dá 65 certinho.
 
 Pela regra corrigida (73 ou mais), é **vitória clara**. Ela também ganhou nos três grupos, contra o melhor programa de cada um.
 
@@ -37,15 +39,22 @@ Neste exame, sim. A turma só ganha ponto se a lei também acerta longe das medi
 
 ### Erros do exame
 
-Conferi nas 9000 linhas de cada uma. Pela regra, contam como erro meu.
+São quatro questões. Conferi as 9000 linhas de cada uma. Pela regra, contam como erro meu.
 
 - **i.34.14:** as medições foram feitas com a coluna `x1` no lugar da velocidade da luz. A lei da turma bate com as medições em 1e-16; o gabarito erra até 0,41.
 - **bonus.13:** as medições ignoram a coluna `x0`. A lei da turma bate com erro máximo de 3e-7.
+- **iii.15.12:** 7030 das 8000 medições de treino são zero, por arredondamento do computador de quem fez o exame. Ninguém conseguiria acertar.
 - **iii.9.52:** o gabarito não bate com as medições, e a parte do seno é pequena demais para aparecer nelas.
 
 ## 2. O rival na mesma máquina
 
-@RIVAL@
+O Operon recebeu as mesmas medições, um núcleo e 60 segundos por lei.
+
+- Resposta única: **59 de 120**. Pela regra generosa, em que vale qualquer fórmula da lista final dele: **61**.
+- A turma acertou 45 leis que ele errou. Ele não acertou nenhuma que ela tenha errado.
+- Ele foi julgado com régua mais frouxa que a dela (1e-4 e 1e-2).
+- Na lei iii.14.14 o programa dele quebrou, porque só aceita números até 1e38. Consertei a favor dele, depois do lacre, e rodei de novo: errou.
+- Comecei a rodar o rival uma vez, parei para usar a máquina e recomecei do zero. Não olhei as respostas antes de recomeçar.
 
 ## 3. A escada
 
@@ -88,8 +97,49 @@ O debate ganhou 5 disputas e perdeu 2 (acaso 23%). A escola ganhou 1 e perdeu 2.
 
 ## 5. Além dos livros: a beirada da elipse
 
-@ELIPSE@
+Não existe fórmula exata e curta para o tamanho da volta de uma elipse. Dei à turma a volta calculada com 14 casas e pedi a melhor fórmula de cada tamanho. "Peças" são números, letras e contas. Ganha o menor erro **no pior caso**. Não houve aposta lacrada aqui.
+
+| quem | peças | maior erro |
+|---|---|---|
+| Zafary: (4/π)^h | 3 | 0,13% |
+| **turma: 1,273^(h^0,9881)** | **5** | **0,044%** |
+| Ramanujan, 1914, a primeira | 6 | 0,42% |
+| Ramanujan, 1914, a segunda | 14 | 0,040% |
+| **turma** | **15** | **0,0040%** |
+| **turma** | **19** | **0,00144%** |
+| Ramanujan com o remendo de Cantrell | 20 | 0,00145% |
+| ELIP curta, 2026 (arXiv 2610.28689), usa ln | 20 | 0,00068% |
+
+Aqui, volta = π(a + b) · F, com h = ((a − b)/(a + b))². Todas as fórmulas estão em `resultado_elipse.json`.
+
+- **Ganha de Ramanujan no pior caso.** Com 5 peças ela erra 9 vezes menos que a primeira dele. Com 15, erra 10 vezes menos que a segunda.
+- **Perde para ele nas elipses quase redondas, e feio.** Num lado o dobro do outro, a segunda dele erra 0,00000005% e a de 15 peças da turma erra 0,003%.
+- **Não é recorde.** Perto de 20 peças ela só empata com Cantrell e perde da ELIP. Com mais peças, já há fórmulas publicadas milhares de vezes mais exatas.
+- **Não sei se é novidade.** A de 3 peças que ela achou (1,274^h) é quase a de Zafary. Procurei as outras em dois catálogos e em artigos recentes e não achei, mas isso não prova que ninguém as escreveu. A forma da fórmula de Zafary eu escrevi de memória; o catálogo que li só descreve o que ela faz nas pontas, e confere.
 
 ## 6. As apostas
 
-@APOSTAS@
+| aposta | confiança | deu |
+|---|---|---|
+| 33 ou mais no exame | 97% | sim: 106 |
+| 60 ou mais | 75% | sim |
+| 80 ou mais | 40% | sim |
+| 10 ou mais acima do Operon generoso | 85% | sim: 45 |
+| o debate ajuda nas 120 | 85% | **não**: 5 a 2, pode ser acaso |
+| a escola ajuda nas 120 | 30% | não: 1 a 2 |
+| a escola fecha uma lei na segunda chance que o controle não fecha | 50% | **não** |
+| os quatro degraus aprovados | 90% | sim |
+| terceira prova: a escola ajuda nas gêmeas | 85% | sim: 13 a 1 |
+| terceira prova: o debate ajuda nas gêmeas | 65% | sim: 12 a 1 |
+| terceira prova: a escola não atrapalha nas 120 | 80% | sim: 86 contra 84 |
+
+## 7. O que ainda está ruim
+
+- 14 leis do exame continuam sem resposta. Quatro delas são defeito do exame.
+- Na luz antiga do universo a turma às vezes pendura um enfeite, como `f^3,004` no lugar de `f³`. A regra conta como certo, mas não é bonito.
+- A escola só ajuda quando o desenho já é conhecido. Ela ainda não junta dois desenhos para fazer um novo.
+- Nada aqui é física nova. O próximo passo de verdade é uma pergunta sem resposta nos livros.
+
+## Como conferir
+
+As respostas estão em `provas2/`. O código do exame é o do commit 16109fd e o da terceira prova é o do 93156fa. O código de hoje, rodado de novo no exame, faz os mesmos 104 na primeira passada.

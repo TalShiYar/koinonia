@@ -12,16 +12,16 @@
   "hard": 36
  },
  "operonGeneroso": {
-  "total": 0,
-  "easy": 0,
-  "medium": 0,
-  "hard": 0
+  "total": 61,
+  "easy": 27,
+  "medium": 22,
+  "hard": 12
  },
  "operonUnica": {
-  "total": 0,
-  "easy": 0,
-  "medium": 0,
-  "hard": 0
+  "total": 59,
+  "easy": 27,
+  "medium": 22,
+  "hard": 10
  },
  "segundaChance": {
   "comEscola": [
@@ -47,6 +47,87 @@
   "perde": 2,
   "acaso": 0.875
  },
- "escada": {},
- "tabela": "<p>O exame público SRSD-Feynman tem 120 leis das aulas de física de Richard Feynman. Conta só a lei exata, conferida também longe das medições.</p><div class=\"tb\"><table><tr><th>quem</th><th>30 fáceis</th><th>40 médias</th><th>50 difíceis</th><th>total</th></tr><tr class=\"eu\"><td>Academia</td><td>30</td><td>39</td><td>37</td><td>106 de 120</td></tr><tr><td>MOSAIC-SR (2026)</td><td>25</td><td>22</td><td>17</td><td>65</td></tr><tr><td>PySR com medições normalizadas</td><td>27</td><td>25</td><td>?</td><td>?</td></tr><tr><td>PySR (2022)</td><td>18</td><td>12</td><td>2</td><td>32</td></tr></table></div><p class=\"s\">Os números dos outros vêm dos artigos deles, com juiz parecido, mas não igual. Quem desenhou a turma conhecia física de livro. Isto é redescobrir leis, não descobrir física nova.</p><p>Com umas 15 medições e 2% de erro, a turma descobre 83 de 120. Sem debate, 82. Sem escola, 84.</p>"
+ "escada": {
+  "kepler (sem escola)": [
+   4,
+   4
+  ],
+  "kepler": [
+   4,
+   4
+  ],
+  "hidrogenio (sem escola)": [
+   4,
+   4
+  ],
+  "planck (sem escola)": [
+   4,
+   4
+  ],
+  "planck": [
+   4,
+   4
+  ],
+  "einstein (sem escola)": [
+   0,
+   4
+  ],
+  "hidrogenio": [
+   4,
+   4
+  ],
+  "einstein": [
+   4,
+   4
+  ],
+  "doppler": [
+   2,
+   2
+  ],
+  "somavel": [
+   2,
+   2
+  ],
+  "compton": [
+   2,
+   2
+  ],
+  "bose": [
+   2,
+   2
+  ],
+  "fermi": [
+   2,
+   2
+  ],
+  "maxwell": [
+   2,
+   2
+  ],
+  "ressonancia": [
+   2,
+   2
+  ],
+  "relogio": [
+   2,
+   2
+  ],
+  "broglie": [
+   2,
+   2
+  ],
+  "yukawa": [
+   2,
+   2
+  ],
+  "saha": [
+   2,
+   2
+  ],
+  "calor": [
+   2,
+   2
+  ]
+ },
+ "tabela": "<p>O exame público SRSD-Feynman tem 120 leis das aulas de física de Richard Feynman. Conta só a lei exata, conferida também longe das medições.</p><div class=\"tb\"><table><tr><th>quem</th><th>30 fáceis</th><th>40 médias</th><th>50 difíceis</th><th>total</th></tr><tr class=\"eu\"><td>Academia</td><td>30</td><td>39</td><td>37</td><td>106</td></tr><tr><td>MOSAIC-SR (2026)</td><td>25</td><td>22</td><td>17</td><td>65</td></tr><tr><td>PySR com medições normalizadas</td><td>27</td><td>25</td><td>?</td><td>?</td></tr><tr><td>PySR (2022)</td><td>18</td><td>12</td><td>2</td><td>32</td></tr><tr><td>Operon, nesta mesma máquina</td><td>27</td><td>22</td><td>12</td><td>61</td></tr></table></div><p class=\"s\">Os números dos outros vêm dos artigos deles, com juiz parecido, mas não igual, e são médias arredondadas. Quem desenhou a turma conhecia física de livro. Isto é redescobrir leis, não descobrir física nova.</p><h3 style=\"margin-top:24px\">Debate e escola servem para alguma coisa?</h3><p>Prova com umas 15 medições, 2% de erro e 12 leis que têm o desenho de outras já estudadas, 4 turmas cada:</p><div class=\"tb\"><table><tr><th>de 48</th><th>com escola</th><th>sem escola</th></tr><tr class=\"eu\"><td>com debate</td><td>29</td><td>17</td></tr><tr><td>sem debate</td><td>21</td><td>14</td></tr></table></div><p class=\"s\">Em ciências que não se parecem com nada estudado, a escola não ajuda nem atrapalha.</p>"
 }
