@@ -251,3 +251,39 @@ No aparelho, cada criatura viva sorteia uma metade, uma pergunta e um ano, e faz
 ### Acrescentado à etapa 3 DEPOIS de ver o resultado da bancada (não muda a régua)
 
 No aparelho, as metades saem em duplas sorteadas, uma de cada, para chegarem juntas aos 30. E a L.U.P.A. não usa os motores que só o aparelho tem (A.P.E.X., O.S.I.R.I.S. e S.E.K.H.M.E.T.): usa o caminho simples do próprio hub, o mesmo da bancada. Refiz um mundo inteiro depois da mudança, e as 60 notas saíram iguais.
+
+## Etapa 5c e 5d: dinheiro no Brasil, no passado · escrita em 27/12/2026, antes de calcular qualquer carteira
+
+Dinheiro de papel; nada real. Pergunta: **seguir as criaturas teria rendido mais do que comprar um pouco de todas?**
+
+**Preço.** A B3 bloqueou meus downloads, e não contornei. Achei outra fonte pública: a CVM publica, todo mês, a carteira de cada fundo de investimento, com quantidade e valor. Valor dividido por quantidade dá o preço do fim do mês, **inclusive das empresas e dos FIIs que depois sumiram** (`precos_br.py`, 131 meses, de janeiro de 2016 a novembro de 2026). Desdobramento, grupamento e bonificação aparecem na quantidade, que muda igual em muitos fundos ao mesmo tempo.
+**Conferência com o Yahoo, já feita** (a régua era 95 em 100 rendimentos de 12 meses a até 5 pontos): ações com 10 fundos ou mais, **97,7** de 1.251; FIIs que entram na prova, com 3 fundos ou mais, **98,7** de 1.794. Só em papéis vivos. Ficaram fora 86 e 479 janelas em que o preço do Yahoo estava congelado. Na primeira conta deu 94,3 nas ações; melhorei o jeito de achar desdobramento até passar, sem olhar carteira nenhuma.
+
+**O que rende.** Preço mais dividendos, guardados em dinheiro. Ações: dividendos do Yahoo; empresa que não está lá recebe o rendimento do meio da fila daquele ano, e digo quantas são. FIIs: os rendimentos por cota da própria CVM.
+**Quem some** fica com o último preço, em dinheiro; perde tudo se ele já tinha caído mais da metade em três meses.
+
+### 5c: ações
+
+Palpites da prova com trimestres, feitos em 26/12 de cada ano só com o que estava publicado. Compra no fim de dezembro, de 2016 a 2024, e guarda 12 meses: **nove compras**, todas terminadas. Candidatas: preço de R$ 1 ou mais e 10 fundos ou mais. Mesmo valor em cada uma.
+
+| carteira | o que compra | custo por ano |
+|---|---|---|
+| **DIN-A** | os 10 % mais apontados em "o lucro vai subir" | 0,4 |
+| **DIN-B** | os 10 % menos apontados em "vai dar prejuízo" | 0,4 |
+| **DIN-AB** | os 10 % com melhor média das duas filas | 0,4 |
+| **FUGIR** | todas, menos o quinto mais apontado para prejuízo | 0,1 |
+
+**Vale** se a vantagem média sobre "um pouco de todas" do mesmo grupo for positiva, com t ≥ 3,2 (quatro carteiras, nove compras), em pelo menos 7 dos 9 anos, e ganhar de 95 em 100 de mil macacos.
+**O mérito é delas** só se também ganhar do ingênuo e do contador escolhendo do mesmo jeito.
+**Protege** se a pior compra e a maior queda entre trimestres forem menores que as do grupo.
+
+### 5d: FIIs
+
+Palpites da etapa 4b sobre o corte de rendimento. Compra no fim de fevereiro, maio, agosto e novembro, de 2020 a 2025, e guarda 12 meses. O ano é a média das quatro datas: **seis anos**. Candidatos: os da prova, com 3 fundos ou mais. **FUGIR**: todos, menos o quinto mais apontado para corte (custo 0,1). **FIRMES**: só o quinto menos apontado (custo 0,4).
+**Vale** com vantagem positiva, t ≥ 3,2, pelo menos 5 dos 6 anos e 95 em 100 macacos. **O mérito é delas** só se ganhar também do ingênuo, da regra da renda, do contador e de "rendimento alto demais para o preço".
+
+**Só para descrever:** o CDI e o Ibovespa nos mesmos períodos; quanto rendeu o grupo mais apontado para o mal.
+**Tentativas de derrubar:** quem some perde 30 %; comprar três meses depois; só papéis maiores (R$ 5 e 30 fundos; FIIs com 10 fundos); sem dividendos; só quem está vivo no Yahoo (mostra quanto a falta dos mortos enganaria); sem 2020; palpites embaralhados, que têm de dar perto de zero.
+
+**Minha aposta:** nenhuma das seis carteiras vale (85 %). FUGIR nas ações é a de maior chance.
+**Limite sabido:** nove e seis períodos só mostram diferença grande. "Não provou" não quer dizer "não existe".
