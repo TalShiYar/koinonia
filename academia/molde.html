@@ -15,17 +15,18 @@ button{font:inherit;min-height:48px;padding:10px 18px;border:0;border-radius:8px
 <button id="b">Começar a aula</button><p class="s" id="st">No celular, a aula inteira leva um ou dois minutos. Deixe esta página aberta.</p>
 <div id="provas"></div><div id="merc"></div>
 <h2>O placar</h2><div id="placar"></div>
+<div id="elipse"></div>
 <h2>Como elas trabalham</h2>
 <p>As <b>metódicas</b> experimentam todas as leis simples, uma por uma, antes de alguém ter o direito de chutar. As <b>casamenteiras</b> testam os pares. As <b>calculistas</b> acertam os números. As <b>simplificadoras</b> tiram o que sobra.</p>
 <p>No <b>debate</b>, as melhores leis dizem o que esperam de cada medição, e a turma compra aquela em que elas mais discordam.</p>
-<p>Na <b>escola</b>, cada lei resolvida vira um molde com casas vazias, para ser experimentado na próxima ciência.</p>
+<p>Na <b>escola</b>, cada lei resolvida vira um molde com casas vazias. Na próxima ciência, a turma põe as grandezas novas nas casas e vê se serve.</p>
 <details><summary>De onde vêm as medições</summary><p class="s">Luas de Júpiter: JPL, NASA. Luz do hidrogênio: NIST. Luz antiga do universo: satélite COBE, instrumento FIRAS (curva publicada de 2,725 K mais a sobra medida). Pulsares: catálogo ATNF 2.6.0. Estrela S2: colaboração GRAVITY, 2020. Exame: SRSD-Feynman, de Matsubara e outros, licença CC BY 4.0.</p></details>
 </main><script id="op" type="text/plain">/*OPERARIO*/</script><script>
 const D=/*DADOS*/null,$=s=>document.querySelector(s),pc=v=>v>=9?'mais de 100%':(v*100).toLocaleString('pt-BR',{maximumSignificantDigits:2})+'%';
 const bela=t=>t.replace(/\+ [−-]/g,'− ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\^(\([^()]*\)|-?[\d.]+)/g,(_,e)=>`<sup>${e.replace(/[()]/g,'').replace('-','−')}</sup>`).replace(/(\d)\.(\d)/g,'$1,$2').replace(/-/g,'−');
 const operario=()=>{const w=new Worker(URL.createObjectURL(new Blob([$('#op').textContent],{type:'text/javascript'})));return w};
 $('#provas').innerHTML=D.provas.map(p=>`<section class="prova" id="p-${p.id}"><h3>${p.nome}</h3><p class="s">${p.pergunta}</p><div class="lei">esperando a turma</div><div class="barra"><i></i></div><p class="s n"></p><p class="v" aria-live="polite"></p></section>`).join('');
-$('#placar').innerHTML=D.placar;
+$('#placar').innerHTML=D.placar;if(D.elipse)$('#elipse').innerHTML=`<h2>Além dos livros: a volta da elipse</h2><p>Não existe fórmula exata e curta para o tamanho da volta de uma elipse. Há séculos as pessoas disputam a melhor aproximação. Peças são os números, as letras e as contas da fórmula.</p>${D.elipse}<p class="s">Com mais peças, outras pessoas já chegaram a erros muito menores. Aqui a disputa é só entre fórmulas curtas.</p>`;
 for(const t of ['m·v^2/2','raiz(x^2+y^2)','a·exp(−b·t)·cos(c·t)','ln((x+y)/(z+y))','1/(1/a+1/b+1/c)']){const b=document.createElement('button');b.className='e';b.textContent=t;b.onclick=()=>{$('#f').value=t};$('#ex').append(b)}
 let oe,tic;$('#be').onclick=()=>{const formula=$('#f').value.trim();if(oe)oe.terminate();clearInterval(tic);const t0=Date.now(),R=$('#re');$('#be').disabled=true;const fim=h=>{clearInterval(tic);R.innerHTML=h;$('#be').disabled=false;oe.terminate()};
 R.innerHTML='<p id="tp">A turma está estudando os números.</p>';tic=setInterval(()=>{const e=$('#tp');if(e)e.textContent=`A turma está estudando os números há ${Math.round((Date.now()-t0)/1000)} s. Ela desiste depois de um minuto.`},1000);
