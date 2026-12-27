@@ -160,3 +160,35 @@ A cópia da SEC **não passou** na conferência: 80,5 em 100 a até 1 ponto do Y
 ### Acrescentado à etapa 5b DEPOIS de ver o resultado (não muda a régua)
 
 As tentativas de derrubar a renda (só quem não sumiu, SEC para todos, sem 2019, sem 2020, US$ 5 e 100 fundos, três meses depois), a renda das regras simples, o dinheiro recebido em cada 100 investidos e o rival "dividendo alto para o preço" na REIT-2.
+
+## Etapa 4b: FIIs · escrita em 27/12/2026, antes de calcular qualquer nota
+
+**Pergunta:** nos quatro trimestres seguintes, o fundo vai distribuir **por cota** pelo menos 10 % menos do que nos quatro que acabaram de fechar?
+
+**O que eu já sabia.** O estudo de 26/12 fez uma pergunta parecida, com menos sentidos, em 9 semestres: criaturas 64,5, contador 64,7. Os anos são quase os mesmos. Já vi quantos cortaram em cada trimestre (de 15 a 50 em 100) e a nota com as respostas embaralhadas (51,2). Não vi nenhuma nota de verdade com os sentidos novos.
+
+**Quem entra:** fundos em bolsa, com 100 cotistas ou mais e algum rendimento nos 12 meses. De 86 a 309 por trimestre. A decisão é dois meses depois do fim do trimestre. **Só entra quem já tinha entregado tudo** (12 mensais e 4 trimestrais) antes dessa data. Quem reentregou depois fica fora, porque a CVM só guarda a última versão.
+
+**A resposta certa.** Três campos da CVM dizem quanto foi distribuído, e nenhum é confiável sozinho. Vale o valor que dois confirmam (até 7 % de diferença); sem isso, o declarado no informe trimestral. Conferi com o Yahoo, só fundos vivos e desde o fim de 2022: **89,7 em 100** respostas iguais, e **92,6** quando o corte não está perto do limite de 10 %. Não chega a 90 na conta mais dura, por 0,3. Por isso há uma rodada só com as confirmadas por dois campos (91,4 e 95,0).
+
+**As criaturas:** 40, o mesmo aprendiz de sempre, sem nenhum ajuste. Mudam os sentidos: 50, no módulo S.Í.N.D.I.C.O. (`motor_fii.mjs`): dinheiro que entrou contra o que foi distribuído, reserva, vacância, atraso, contratos que vencem, inquilinos, dívida, papel ou tijolo, inflação e Selic. A cada trimestre estudam as respostas que acabaram de sair.
+
+**Rivais:**
+- **Contador:** regressão com seis números que um contador olharia: cobertura em 12 meses e no trimestre, reserva, crescimento em um ano, último trimestre e último mês contra a média.
+- **Ingênuo:** quem já está pagando menos no último trimestre vai cortar.
+- **Regra da renda:** quem distribui mais do que gera vai cortar.
+
+**FII-1 passa** se as criaturas ganham **dos três**, cada um com t ≥ 2 e em pelo menos 5 de 6 anos. Provas de 2020 a 2025, quatro datas por ano; a nota do ano é a média das quatro.
+**FII-2 passa** se, com as respostas embaralhadas, a nota fica entre 45 e 55.
+
+**Tentativas de derrubar:** só respostas confirmadas por dois campos; corte de 25 % ou mais; quem sumiu conta como corte, e depois como não corte; sem 2020; só as datas de junho, que não se sobrepõem; tijolo e papel separados; só fundos de R$ 100 milhões e 1.000 cotistas; outras sementes; apagar o futuro (os palpites não podem mudar); cada um dos 50 sentidos sozinho, escolhido depois de ver.
+
+**O que faço com o resultado:** se passar, lacro palpites de hoje e ponho na página. Se não passar, **não lacro nem mostro palpites**, só o resultado.
+
+**Dinheiro não entra nesta etapa.** O histórico de preços da B3, que tem os fundos que sumiram, bloqueou parte dos meus downloads. Não vou contornar.
+
+**Limites conhecidos:** são só seis anos, e um deles é o da pandemia. Em 2024 e 2025 sumiram de 44 a 57 fundos por trimestre, por fusões e pela saída dos Fiagros.
+
+### Acrescentado à etapa 4b DEPOIS de ver o resultado (não muda a régua)
+
+Os quintos da regra simples. E a rodada "meio ano": ela estava no programa enviado antes de calcular, mas esqueci de pôr na lista acima. Por isso conto como pista, e não como resultado.
