@@ -218,3 +218,32 @@ O operador disse sim a este lacre. Ele nasce de uma **pista**, a única de 13 ro
 **Ensaio:** fingi lacrar em quatro datas do passado, só com o que existia, e corrigi com o que veio depois. As notas são as mesmas da prova: 69,1 (cai), 79,6, 71,1 e 79,2 (passam).
 
 Acertar isto não é ganhar dinheiro: preço não entra.
+
+## Etapa 3: as entidades do hub leem balanços (L.U.P.A.) · escrita em 27/12/2026, antes de calcular qualquer nota
+
+O estudo mandava esperar as fotos do painel, porque o hub está congelado. O operador mandou fazer todas as etapas que faltam. Então a L.U.P.A. **não muda uma linha do hub**: ela vai dentro do `nunc.js`, que o hub já carrega, e usa palavras que ele já tem, oA a oH ("o que se vê").
+
+**O que a L.U.P.A. faz.** Uma criatura do hub escreve frases com o gerador e a mutação dela. A L.U.P.A. troca só as palavras do mundo (energia, campos) por palavras do balanço, mostra balanços já respondidos e guarda num caderno, de no máximo 20, as frases que acertam em duas amostras separadas. Depois as frases votam nas empresas de um ano que ela nunca viu. O programa é `hub/lupa.js`, e os números são: 240 frases por exame, 120 balanços na primeira amostra (corte 0,10), 600 na segunda (corte 0,04), 8 dos 28 sentidos por frase.
+
+**Dados.** 5.160 balanços brasileiros da CVM, os mesmos da página (`hub/dados.txt`, sha256 dos números `71ef6dc9503f7bd4…`). O ano da prova vai de 2016 a 2025, e a criatura só estuda o que já tinha resposta antes dele. Os 4 sentidos que nunca funcionaram ficam de fora.
+
+**As duas metades.** COM: o balanço certo. SEM: o balanço de outra empresa entregue no mesmo ano, no estudo e na prova.
+
+**Onde eu meço.** Na bancada: o arquivo real do hub, aberto num navegador, com criaturas recém-nascidas que vivem 60 quadros. **Não é a população do operador.** Ela só pode ser medida no aparelho dele. São 16 mundos (sementes 401 a 416). Em cada um, para cada pergunta e cada ano, uma criatura faz o exame COM e SEM, com o mesmo sorteio: 640 exames. Mais 320 do "dado".
+
+| critério | passa se |
+|---|---|
+| **LUPA-1** (a régua do estudo) | em cada pergunta, a média COM menos SEM dos 10 anos tem t ≥ 2, e COM ganha em 8 anos ou mais. Só numa pergunta: **PASSA EM PARTE**. Em nenhuma: **CAI** |
+| **LUPA-2** (o fiscal) | a nota média de SEM fica entre 47 e 53 nas duas. Fora disso há vazamento, e nada vale |
+| **LUPA-3** (não mexe na vida) | mundos com e sem a L.U.P.A. têm a mesma história até o último sorteio, em todas as sementes em que a bancada se repete sozinha (mínimo de 6) |
+| **LUPA-4** (não pesa) | nenhuma fatia passa de 50 ms no computador da bancada, e a mediana fica em até 4 ms |
+
+**Contra quem comparo (não decide o veredito):** o ingênuo (58,9 e 70,9), o contador (62,1 e 72,6), as criaturas da página (62,7 e 79,9) e o **dado**, que é a mesma L.U.P.A. com frases sorteadas ("A é maior que B") no lugar da mente da criatura. O dado responde à pergunta mais importante: **a mente delas ajuda, ou quem faz o trabalho é a escolha das frases?** Se COM não ganhar do dado (t ≥ 2 nos 10 anos), escrevo que a mente do hub não acrescentou nada aqui. Também conto o voto do bando, que é a soma das 16.
+
+**Minha aposta:** LUPA-1 passa nas duas (85 %). COM perde do dado (70 %): no ensaio com regra plantada, o dado fez 89 e elas 85. O bando não chega às criaturas da página (90 %).
+
+**O que eu já tinha visto ao escrever isto:** as notas da página, o ensaio com respostas inventadas (regra plantada: COM 85, SEM 49; respostas sorteadas: 50 e 51) e o custo por exame. Nenhuma nota do hub com resposta verdadeira.
+
+### P-LUPA-1: a população do operador
+
+No aparelho, cada criatura viva sorteia uma metade, uma pergunta e um ano, e faz um exame. O painel mostra a média das duas metades. **Passa** com pelo menos 30 exames em cada metade, COM acima de SEM com t ≥ 2, e SEM entre 45 e 55. **Cai** com 200 em cada metade e t < 2.

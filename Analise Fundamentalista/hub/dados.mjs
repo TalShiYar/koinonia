@@ -1,0 +1,10 @@
+// node hub/dados.mjs : mastiga dados/balancos.json para a L.U.P.A. (hub/dados.txt). Uma linha por balanço com resposta conhecida.
+// Cada sentido é o lugar da empresa, de −9 a 9, na régua dos balanços já entregues em 1º de janeiro do ano da entrega (os de antes de 2012 usam a de 2012, anterior a qualquer prova). 0 = meio ou sem dado.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import * as M from '../motor.mjs';
+const aqui = f => new URL(f, import.meta.url), D = JSON.parse(fs.readFileSync(aqui('../dados/balancos.json'))), A = M.acervo(D), S = M.SENTIDOS.map((s, i) => [i, s]).filter(([, s]) => !s.mudo), ano = d => +M.data(d).slice(0, 4), L = [];
+const todos = A.licoes('A', -1e9, 1e9), prox = i => { for (let k = i + 1; k < A.n && D.empresa[k] === D.empresa[i]; k++) if (D.fim[k] - D.fim[i] >= 330) return k; return -1; }, por = new Map();
+for (const i of todos) { const a = Math.max(2012, ano(D.entrega[i])); if (!por.has(a)) por.set(a, []); por.get(a).push(i); }
+for (const [a, l] of [...por].sort((x, y) => x[0] - y[0])) { const r = M.regua(A.X, A.entregues('A', -1e9, M.dia(a))), R = M.postos(A.X, r, l); l.forEach((i, k) => { const j = prox(i); L.push([ano(D.entrega[i]), ano(D.entrega[j]), A.resposta('A', i, 1e9) | (A.roa[i] > 0 ? 2 : 0) | (A.roa[j] < 0 ? 4 : 0), ...S.map(([s]) => Math.round(R[k * M.P + s] * 90))]); }); }
+const C = 3 + S.length, b = Buffer.alloc(L.length * C); L.forEach((l, i) => l.forEach((v, k) => b.writeInt8(k < 2 ? v - 2000 : v, i * C + k))); const nomes = S.map(([, s]) => s.nome);
+fs.writeFileSync(aqui('./dados.txt'), JSON.stringify({ coletado: D.coletado, linhas: L.length, nomes, b64: b.toString('base64') })); console.log(L.length, 'balanços', nomes.length, 'sentidos', Math.round(fs.statSync(aqui('./dados.txt')).size / 1024), 'KB', crypto.createHash('sha256').update(b).digest('hex').slice(0, 16));
+for (const Y of M.ANOS) console.log(Y, 'lições', L.filter(l => l[1] < Y).length, 'prova A', L.filter(l => l[0] === Y).length, 'prova B', L.filter(l => l[0] === Y && l[2] & 2).length);
