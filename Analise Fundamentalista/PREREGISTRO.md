@@ -247,3 +247,7 @@ O estudo mandava esperar as fotos do painel, porque o hub está congelado. O ope
 ### P-LUPA-1: a população do operador
 
 No aparelho, cada criatura viva sorteia uma metade, uma pergunta e um ano, e faz um exame. O painel mostra a média das duas metades. **Passa** com pelo menos 30 exames em cada metade, COM acima de SEM com t ≥ 2, e SEM entre 45 e 55. **Cai** com 200 em cada metade e t < 2.
+
+### Acrescentado à etapa 3 DEPOIS de ver o resultado da bancada (não muda a régua)
+
+No aparelho, as metades saem em duplas sorteadas, uma de cada, para chegarem juntas aos 30. E a L.U.P.A. não usa os motores que só o aparelho tem (A.P.E.X., O.S.I.R.I.S. e S.E.K.H.M.E.T.): usa o caminho simples do próprio hub, o mesmo da bancada. Refiz um mundo inteiro depois da mudança, e as 60 notas saíram iguais.

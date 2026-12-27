@@ -2,7 +2,12 @@
 
 | arquivo | o que é |
 |---|---|
-| `lupa.js` | o exame. Embutido em `platonia/pytronicos/nunc.js` por `node hub/embutir.mjs` |
+| `lupa.js` | o exame |
+| `lupa_hub.js` | no aparelho: quem faz o exame, quando, a soma guardada, o botão e o painel |
+| `embutir.mjs` | põe os dois e os dados no fim de `platonia/pytronicos/nunc.js` |
+| `resultado.json` | as 960 notas da bancada |
 | `dados.txt` | 5.160 balanços já respondidos, em lugares de −9 a 9. Feito por `node hub/dados.mjs` |
 
 Critérios em `../PREREGISTRO.md`, resultados em `../RESULTADOS.md`. A bancada usa o hub do operador, que é particular e não está aqui.
+
+No console do hub: `lupa.aparelho.abrir()`, `lupa.aparelho.leitura()`. Desligar: `window.lupaOff = true`, ou o botão Pausar do painel.

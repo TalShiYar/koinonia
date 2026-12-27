@@ -24,7 +24,7 @@ Na B, das empresas 10 % mais apontadas, 37 em 100 deram prejuízo; das 10 % meno
 
 **A etapa 1 está fechada**: fotos do celular do operador, 26/12/2026, 17:18 a 17:20.
 
-**Quem fez essa prova.** As 80 criaturas desta pasta, que nascem sem saber nada e estudam no próprio aparelho. **As entidades que vivem no hub dos Pytronicos ainda não leram balanço nenhum**: isso é a etapa 3.
+**Quem fez essa prova.** As 80 criaturas desta pasta, que nascem sem saber nada e estudam no próprio aparelho. As entidades que vivem no hub dos Pytronicos são a etapa 3, mais abaixo.
 
 **O que a rodada corrigiu no estudo de antes**
 - **Na pergunta A, estudando só o Brasil, as criaturas empatam com o contador.** A vitória sobre ele (+1,5, t 2,9) era de quem estudou também os Estados Unidos. Na B a vitória continua.
@@ -182,6 +182,33 @@ Pergunta: nos quatro trimestres seguintes, o fundo vai pagar **por cota** pelo m
 **O que fica:** como a régua mandava, não lacrei nem mostro palpites de FII. Para o rendimento do ano seguinte, comparar os últimos três meses com a média de 12 vale tanto quanto as criaturas.
 
 **O lacre do meio ano (P-FII-1):** `fii/palpites/2026-12-27.json`, 330 fundos, outubro de 2026 a março de 2027. sha256 `99b4283ce551dee0e8cf60d431bc274d4067f08951e2609f8a82e6ed9c1f15bf`. Corrige em 31/05/2027; passa nesta data com nota 65, na frente dos três rivais e 3 pontos acima do ingênuo. Uma data não prova: são precisas duas. Para corrigir: `python3 coletor_fii.py --cache PASTA_NOVA`, depois `node corrigir.mjs`.
+
+## Etapa 3: as entidades do hub (L.U.P.A.)
+
+27/12/2026. Bancada com o arquivo real do hub: 16 mundos de criaturas recém-nascidas, 960 exames (`hub/resultado.json`). **Não é a população do operador**: a dela sai no painel do aparelho (P-LUPA-1).
+
+| pergunta | balanço certo | balanço trocado | diferença | **dado** | ingênuo | contador | criaturas da página |
+|---|---|---|---|---|---|---|---|
+| **A.** O lucro sobre os ativos vai subir? | **59,1** | 49,7 | +9,4 · t 10,9 · 10 de 10 anos | 60,7 | 58,9 | 62,1 | 62,7 |
+| **B.** Quem lucrou vai dar prejuízo? | **73,5** | 50,5 | +23,0 · t 23,0 · 10 de 10 | 76,6 | 70,9 | 72,3 | 79,9 |
+
+| critério | resultado |
+|---|---|
+| **LUPA-1** a régua do estudo | **PASSA nas duas perguntas** |
+| **LUPA-2** o fiscal | **PASSA**: 49,7 e 50,5 |
+| **LUPA-3** não mexe na vida | **PASSA**: em 9 de 10 sementes a bancada se repete sozinha, e nas 9 a história é a mesma com e sem a L.U.P.A., de 416 a 465 mil sorteios |
+| **LUPA-4** não pesa | **PASSA**: mediana de 3,7 ms por fatia, a maior 12,7 ms |
+
+**O que isso quer dizer**
+- **As entidades do hub conseguem ler balanço.** As frases que elas escrevem acertam em empresas que nunca viram, e só quando o balanço é o certo.
+- **A mente delas não é o que acerta.** O dado, que sorteia frases do tipo "A é maior que B" no lugar da criatura, acerta mais: 1,6 a mais na A (t 5,0) e 3,1 a mais na B (t 5,3). Quem faz o trabalho é a L.U.P.A., ao guardar as frases que funcionam. A gramática delas gasta tentativas com frases compridas.
+- **Uma criatura sozinha não prova que ganha do ingênuo**: +0,2 na A (t 0,2) e +2,6 na B (t 1,7). Contra o contador, −3,0 na A (t −4,2) e +1,2 na B (t 1,0). O contador dá 72,3 na B, e não 72,6, porque aqui as empresas são só as que têm resposta conhecida nas duas contas.
+- **Juntas elas melhoram**: o voto das 16 dá 61,5 na A e 78,1 na B. O bando do dado dá 61,8 e 77,9, ou seja, empate. As criaturas da página seguem na frente.
+- As palavras que mais aparecem nos cadernos: na A, lucro sobre os ativos, margem de lucro, lucro que não virou dinheiro; na B, dividendos, lucro sobre os ativos, imposto sobre o lucro.
+
+Das minhas apostas, acertei as três: passa nas duas, perde do dado, o bando não chega às da página.
+
+**O que o ensaio consertou antes da prova:** três jeitos de a L.U.P.A. encostar no hub (o cache de frases, o filtro de lixo com os contadores, e o contexto do quadro). E o relógio de mentira da bancada, que andava a cada leitura e fazia duas vidas iguais parecerem diferentes.
 
 ## Limites
 
