@@ -1,0 +1,5 @@
+// Controle: séries inventadas em que uma leitura simples não basta (equação de Mackey-Glass, caos conhecido). Se a matéria do pensamento funciona, aqui ela tem que ganhar de "nenhum".
+import { mede } from './regua.mjs'; import { sorteador, DEGRAUS } from './motor.mjs';
+const [, , json] = process.argv, o = JSON.parse(json), T = 4320, series = [], nomes = [];
+for (let k = 0; k < 6; k++) { const r = sorteador(70 + k), tau = 17 + k, dt = 0.1, L = tau / dt, H = Array.from({ length: L + 1 }, () => 1.2 + 0.2 * (r() - 0.5)), s = []; for (let t = 0; s.length < T + 200; t++) { const x = H[H.length - 1], z = H[H.length - 1 - L]; H.push(x + dt * (0.2 * z / (1 + z ** 10) - 0.1 * x)); if (t % 60 === 0) s.push(H[H.length - 1]); if (H.length > 5000) H.splice(0, 5000 - L - 2); } series.push(s.slice(200)); nomes.push('X' + k); }
+const R = mede({ nomes, series, T, h0: 0 }, o); console.log(json.padEnd(48), DEGRAUS.map(h => { const l = R.linhas.filter(z => z.h === h); return h + 'h ' + (100 * (1 - l.reduce((a, z) => a + z.eM, 0) / l.reduce((a, z) => a + z.eS, 0))).toFixed(1) + '%'; }).join('  '), 'dose', R.dose.toFixed(2));

@@ -1,0 +1,5 @@
+// Treino: node treina.mjs <pasta> '{"forma":"fervura","tipo":"caos"}'  → uma linha com o erro por degrau
+import { carrega, mede } from './regua.mjs'; import { DEGRAUS } from './motor.mjs';
+const D = carrega(process.argv[2]), o = JSON.parse(process.argv[3] || '{}'), R = mede(D, o), nome = (o.tipo === 'nenhum' ? 'nenhum' : (o.forma || 'fervura') + ' ' + (o.tipo || 'caos')).padEnd(17);
+const g = (f, h) => { const l = R.linhas.filter(z => z.h === h && f(D.nomes[z.s])); return (100 * (1 - l.reduce((a, z) => a + z.eM, 0) / l.reduce((a, z) => a + z.eS, 0))).toFixed(1).padStart(6); };
+console.log(nome, 'ganho % sobre o palpite simples em 1/6/24/168h | escuridão', DEGRAUS.map(h => g(n => /escur/.test(n), h)).join(''), '| pulso', DEGRAUS.map(h => g(n => /pulso/.test(n), h)).join(''), '| sorteio', DEGRAUS.map(h => g(n => /sorteio/.test(n), h)).join(''), '| Lyap', R.lyap?.map(x => x.toFixed(2)).join('/') ?? '-', 'dose', R.dose.toFixed(2), 'nasc', R.nascidos, 'dev', R.devorados, R.seg.toFixed(0) + 's');
