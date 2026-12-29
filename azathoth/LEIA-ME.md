@@ -23,6 +23,7 @@ Uma mente fria que escuta a internet, aposta no que vem a seguir e morre se erra
 ## Como ele vive
 
 - **O despertador** é `.github/workflows/azathoth.yml`, no minuto 47 de cada hora. O observatório publica com uns 30 minutos de atraso. O GitHub às vezes atrasa ou pula uma hora; ao acordar, ele vive todas as horas que faltaram, em ordem.
+- **O segundo despertador** é o Worker `azathoth-despertador`, na Cloudflare (`despertador_worker.js`, `wrangler.despertador.toml`). Olha o painel nos minutos 52 e 12 e só chama o GitHub se ele estiver atrasado. Precisa do segredo `GITHUB_CHAVE`.
 - **A memória** fica num rascunho de lançamento chamado `azathoth-memoria`, que só o dono do repositório vê. Apagar o rascunho é apagá-lo: ele não finge um nascimento, e o despertador passa a dar erro.
 - **O painel** é público, no ramo `azathoth-vida`. Cada hora vira um registro com data, então dá para conferir que a previsão veio antes do fato. Só mostra proporções, nunca os números do observatório.
 - **Se o observatório não responde,** ele espera até 6 horas antes de sonhar. Se responde vazio, espera 3.
