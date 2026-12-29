@@ -47,7 +47,7 @@ export class Caos {
 }
 
 // ───────────── A LEITURA: mínimos quadrados que se atualizam a cada hora e esquecem devagar.
-class Leitura {
+export class Leitura {
   constructor(D, crista, esquece) { this.D = D; this.w = new Float64Array(D); this.P = new Float64Array(D * D); for (let i = 0; i < D; i++) this.P[i * D + i] = 1 / crista; this.f = esquece; this.k = new Float64Array(D); this.max = 1 / crista; }
   diz(x) { let s = 0; const w = this.w; for (let i = 0; i < this.D; i++) s += w[i] * x[i]; return s; }
   aprende(x, y) {

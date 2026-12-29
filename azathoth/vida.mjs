@@ -35,6 +35,7 @@ export class Azathoth {
     const rG = this.gemeo.hora(v, quando), rM = this.mente.hora(v, quando), ouvido = veio.slice(0, this.redes).filter(Boolean).length / this.redes; const tw = new Map(rG.map(z => [this.gemeo.alvos.indexOf(z.a) * 1e6 + z.f.t, z.eM]));
     this.sonhos.horas += 1 - ouvido;                      // série calada: ele segue com o que sonha. Quando ela volta, o sonho é conferido contra o palpite "continua como estava"
     veio.forEach((ok, s) => { if (!ok) { this.mudo[s]++; return; } if (this.mudo[s] && sonhado[s] !== undefined && this.ultimo[s] !== null && Math.abs(v[s] - this.ultimo[s]) > 1e-9) { if (Math.abs(v[s] - sonhado[s]) < Math.abs(v[s] - this.ultimo[s])) this.sonhos.melhor++; else this.sonhos.pior++; } this.mudo[s] = 0; this.ultimo[s] = v[s]; });
+    this.venceu = rM;                                      // o que se cumpriu nesta hora (o painel lê e apaga)
     let G = 0, T = 0; const paga = [0, 0, 0, 0]; let nv = 0;
     for (const { a, eM, eS, f } of rM) {
       const i = A.indexOf(a), g = eS - eM, F = this.fe[i], p = f.aposta; F.n++; const w = 1 / Math.min(F.n, 336); F.m += (g - F.m) * w; F.q += (g * g - F.q) * w;

@@ -1,0 +1,23 @@
+# O despertador do Azathoth. Só acorda: nada aqui o ajuda, o salva ou muda o que ele pensa.
+name: Azathoth
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: azathoth
+  cancel-in-progress: false
+jobs:
+  hora:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Uma hora de vida
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" casa
+          node casa/azathoth/vivo.mjs
