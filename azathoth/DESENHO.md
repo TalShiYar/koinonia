@@ -37,6 +37,7 @@ Escrito em 2026-12-29, a partir de oito rodadas de perguntas. O que está em **n
 
 - **O que se quer sentir:** pequenez e descoberta.
 - **Uma descoberta é um fato e sua prova:** o que se esperava, o que veio, quanto durou, e quantas vezes algo assim apareceria por acaso. Só entra o que passar numa régua escrita antes.
+- A régua das descobertas está em `REGUA_DESCOBERTAS.md`.
 - O módulo `azathoth_core.js` do hub **vira a janela**. Nenhuma criatura nasce mais com esse núcleo.
 
 ## Fica para uma segunda etapa
