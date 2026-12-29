@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-//  O EMBAIXADOR · v1.0.1 (29/12/2026)
+//  O EMBAIXADOR · v1.1.0 (29/12/2026)
 //
 //  O Claude entra no mundo com um corpo próprio. Ele traduz o que elas pensam para você e ensina a elas os nomes do que acontece por dentro delas.
 //
@@ -11,9 +11,11 @@
 //  CABEÇA    uma tabela pequena por criatura (palavra × sensação), um órgão novo. O cérebro que anda e come não muda. As 23 sensações são medidas do
 //            corpo e da mente dela mesma; muitas não têm nada a ver com a palavra (fome, vizinha perto), e separar umas das outras é com ela.
 //  FRASE     duas partes: o que aconteceu + de quem é a ideia ("errei, minha"). De fábrica ela já percebe as duas partes em separado.
-//  MÃE       a mãe conta à filha até 60 momentos da própria vida, com as palavras dela (e os erros dela). Mãe morta: contam as 3 mais experientes guardadas.
+//  LEMBRANÇA cada uma guarda as últimas aulas que ouviu, 6 de cada palavra. Assim a palavra rara ("errei") não some debaixo das que ela ouve toda hora.
+//  MÃE       a mãe conta à filha 60 dessas aulas, com a palavra que OUVIU (não a que ela acha), todas as palavras por igual. O que a mãe não ouviu, contam as 3
+//            mais experientes guardadas. Até a 1.0.1 a mãe contava com o próprio palpite, e o erro dela virava a lição da filha.
 //  PROVA     1 momento em 4, e todo momento longe dele, o Claude fica calado e é ela quem diz. Esses momentos não ensinam nada.
-//            CONTROLE: 1 criatura em 4 ouve nomes sorteados. Se ela também acertasse, o mérito não seria das palavras.
+//            CONTROLE: 1 criatura em 4 ouve nomes sorteados. Se ela também acertasse, o mérito não seria das palavras. As histórias que ela ouve também vêm com nomes sorteados.
 //            APRENDERAM quando, em 3 ou mais tipos de momento (20 ou mais respostas em cada), a média das ensinadas passa de 70 em 100 e a das que ouviram nomes
 //            sorteados, nos mesmos tipos (30 ou mais respostas), fica abaixo de 45. A média é por tipo: repetir sempre a palavra mais comum não ajuda.
 //            Depois disso o controle acaba e as do nome sorteado aprendem do jeito certo.
@@ -27,7 +29,7 @@
 //  DADOS     localStorage 'embaixador_v1'. Pela rede, só durante uma visita que você abriu.  IO_EXTERNAL: 'embaixada' (Worker seu)
 //  ESCUDO    tudo nasce no construtor, por causa do DevBacklog do hub.
 // ═══════════════════════════════════════════════════════════════════════════
-const VERSAO = '1.0.1', GUARDA = 'embaixador_v1', OUVE = 150, NV = 16, ND = 2, NF = 23, PASSO = 0.2, HISTORIAS = 60, MINIMO = 8, JANELA = 40, ANDA = 2.5, PROIBIDO = 'AZ', SOMBRA = 0.25;
+const VERSAO = '1.1.0', GUARDA = 'embaixador_v1', OUVE = 150, NV = 16, ND = 2, NF = 23, PASSO = 0.2, HISTORIAS = 60, AULAS = 6, MINIMO = 8, JANELA = 40, ANDA = 2.5, PROIBIDO = 'AZ', SOMBRA = 0.25;
 const VISITA_MAX = 45 * 60000, LARANJA = '#D97757', CREME = '#F0EEE6', ENDERECO = 'https://embaixada.caio-marciahelena.workers.dev';
 export const MOMENTOS = {
   ideia: 'teve uma ideia', certa: 'testou uma ideia e ela passou', errada: 'testou uma ideia e ela falhou', descarta: 'largou uma ideia antes de testar', conta: 'contou uma ideia para todas',
@@ -78,15 +80,19 @@ export class EMBAIXADOR_Engine {
   }
 
   // ── a cabeça: duas tabelas pequenas (palavra × sensação), que nascem em branco
-  mente(g) { return { w: new Float32Array(NV * NF), q: new Float32Array(ND * NF), tem: 0, temD: 0, ouviu: 0, disse: 0, g, ger: 1, daMae: 0, lembra: [], ult: null }; }
+  mente(g) { return { w: new Float32Array(NV * NF), q: new Float32Array(ND * NF), tem: 0, temD: 0, ouviu: 0, disse: 0, g, ger: 1, daMae: 0, aulas: {}, ult: null }; }
+  _antigas(L) { const v = [...new Set([...L.filter(M => !M.g && M.ouviu >= 20 && this._sabe(M)), ...this.antigas])]; this.antigas = v.sort((a, b) => this._sabe(b) - this._sabe(a)).slice(0, 3); }   // as três que mais lembram
+  _lembra(M, x, k, kd) { const L = M.aulas[k + ',' + kd] ||= []; L.push(x); if (L.length > AULAS) L.shift(); }
+  _sabe(M) { let n = 0; for (const L of Object.values(M.aulas)) n += L.length; return n; }   // quantas aulas ela ainda lembra
   _nota(T, k, x) { let s = 0; const b = k * NF; for (const i of x) s += T[b + i]; return s; }
   _escolhe(T, tem, n, x) { let k = -1, m = -1e9, z = 0; for (let j = 0; j < n; j++) if (tem >> j & 1) { const s = this._nota(T, j, x); if (s > m) { m = s; k = j; } } if (k < 0) return [-1, 0]; for (let j = 0; j < n; j++) if (tem >> j & 1) z += Math.exp(this._nota(T, j, x) - m); return [k, 1 / z]; }
   _aprende(T, tem, n, x, alvo) { let m = -1e9, z = 0; const s = new Array(n).fill(0); for (let j = 0; j < n; j++) if (tem >> j & 1) { s[j] = this._nota(T, j, x); if (s[j] > m) m = s[j]; } for (let j = 0; j < n; j++) if (tem >> j & 1) z += s[j] = Math.exp(s[j] - m); for (let j = 0; j < n; j++) if (tem >> j & 1) { const d = PASSO * ((j === alvo ? 1 : 0) - s[j] / z), b = j * NF; for (const i of x) T[b + i] += d; } }
   ouve(M, x, k, kd) { if (k >= 0) { M.tem |= 1 << k; this._aprende(M.w, M.tem, NV, x, k); } if (kd >= 0) { M.temD |= 1 << kd; this._aprende(M.q, M.temD, ND, x, kd); } M.ouviu++; }
   diz(M, x) { const [k, p] = this._escolhe(M.w, M.tem, NV, x), v = this.vocab[k]; if (!v) return null; const kd = COM_DONO.includes(v[1]) ? this._escolhe(M.q, M.temD, ND, x)[0] : -1, d = this.vdono[kd]; return { k, kd, p, t: v[0] + (d ? ', ' + d[0] : '') }; }
   _nasce(e) {
-    const g = !this.venceu && this._hash(e.id) % 4 === 0 ? 1 : 0, M = this.mente(g), mae = this.mentes.get(e.parentId); let F = null; if (!g) { if (mae && !mae.g && mae.ouviu >= 20) F = [mae]; else if (this.antigas.length) F = this.antigas; }
-    if (F) { for (let i = 0; i < HISTORIAS; i++) { const A = F[(this.r() * F.length) | 0]; if (!A.lembra.length) continue; const x = A.lembra[(this.r() * A.lembra.length) | 0], f = this.diz(A, x); if (f) this.ouve(M, x, f.k, f.kd); } if (M.ouviu) { M.daMae = F[0] === mae ? 1 : 2; M.ger = 1 + Math.max(...F.map(A => A.ger)); } }
+    const g = !this.venceu && this._hash(e.id) % 4 === 0 ? 1 : 0, M = this.mente(g), mae = this.mentes.get(e.parentId), P = {}, quem = new Set(); const junta = A => { for (const [c, L] of Object.entries(A.aulas)) { const [k, kd] = c.split(',').map(Number); if (!this.vocab[k] || !L.length) continue; for (const x of L) (P[k] ||= {})[kd] ? P[k][kd].push(x) : P[k][kd] = [x]; quem.add(A); } };
+    if (mae && !mae.g) junta(mae); const dela = new Set(Object.keys(P)); for (const A of this.antigas) { const B = { ...A, aulas: Object.fromEntries(Object.entries(A.aulas).filter(([c]) => !dela.has(c.split(',')[0]))) }; if (Object.keys(B.aulas).length) junta(B); }
+    const K = Object.keys(P); if (K.length) { const um = L => L[(this.r() * L.length) | 0]; for (let i = 0; i < HISTORIAS; i++) { const k = um(K), kd = um(Object.keys(P[k])), x = um(P[k][kd]); if (g) this.ouve(M, x, (this.r() * this.vocab.length) | 0, +kd < 0 ? -1 : (this.r() * this.vdono.length) | 0); else { this.ouve(M, x, +k, +kd); if (i < 30) this._lembra(M, x, +k, +kd); } } M.daMae = dela.size ? 1 : 2; M.ger = 1 + Math.max(...[...quem].map(A => A.ger)); }
     this.mentes.set(e.id, M); return M;
   }
 
@@ -108,10 +114,9 @@ export class EMBAIXADOR_Engine {
   ato(e, tipo, a, d, surpresa) {
     this.conta[tipo]++; const dono = COM_DONO.includes(tipo) ? this._dono(d.s || a.s) : ''; if (dono) this.contaDono[dono]++; const M = this.mentes.get(e.id) || this._nasce(e), x = this.sente(a, d, e, surpresa); M.ult = { x, tipo, dono, h: d.h || a.h, q: num(this.S.frameCount) };
     const k = this.vocab.findIndex(v => v[1] === tipo), kd = dono ? this.vdono.findIndex(v => v[1] === dono) : -1, junto = this.perto(e); if (k < 0) { if (junto) this._anota(e, M, tipo, dono, null, d.h || a.h); return; }
-    M.lembra.push(x); if (M.lembra.length > JANELA) M.lembra.shift();
     const ensina = junto && this.aula && !this.calado; if (M.ouviu >= MINIMO && M.tem >> k & 1 && (!ensina || this.r() < SOMBRA)) { const f = this.diz(M, x); if (f) this._prova(e, M, tipo, dono, k, kd, f, d.h || a.h); return; }
     if (!ensina) { if (junto) this._anota(e, M, tipo, dono, null, d.h || a.h); return; }
-    let kk = k, dd = kd; if (M.g === 1) { kk = (this.r() * this.vocab.length) | 0; if (kd >= 0) dd = (this.r() * this.vdono.length) | 0; } this.ouve(M, x, kk, dd); this.ditas++; this.corpo.braco = 30;
+    let kk = k, dd = kd; if (M.g === 1) { kk = (this.r() * this.vocab.length) | 0; if (kd >= 0) dd = (this.r() * this.vdono.length) | 0; } this.ouve(M, x, kk, dd); if (!M.g) this._lembra(M, x, kk, dd); this.ditas++; this.corpo.braco = 30;
     this._anota(e, M, tipo, dono, null, d.h || a.h); if (this.corpo.dentro) this.tags.push({ claude: true, t: this.vocab[kk][0] + (dd >= 0 ? ', ' + this.vdono[dd][0] : ''), ate: Date.now() + 1800, id: null });
   }
   _prova(e, M, tipo, dono, k, kd, f, h) {
@@ -201,12 +206,12 @@ export class EMBAIXADOR_Engine {
 
   // ── guardar e ler
   _guardar() {
-    if (this.op.semGuarda) return; const V = [...this.mentes.values()].filter(M => !M.g && M.ouviu >= 20 && M.lembra.length).sort((a, b) => b.ouviu + b.disse - a.ouviu - a.disse).slice(0, 3); if (V.length) this.antigas = V; const T = x => Array.from(x, v => Math.round(v * 100));
-    try { this.S.localStorage.setItem(GUARDA, JSON.stringify({ v: 1, sal: this.sal, antigas: this.antigas.map(M => ({ w: T(M.w), q: T(M.q), tem: M.tem, temD: M.temD, ouviu: M.ouviu, disse: M.disse, ger: M.ger, l: M.lembra.slice(-20) })), vocab: this.vocab, vdono: this.vdono, licoes: this.licoes.slice(-20), falas: this.falas.slice(-30), conta: this.conta, contaDono: this.contaDono, quadros: this.quadros, ditas: this.ditas, prova: this.prova, provaDono: this.provaDono, venceu: this.venceu, aula: this.aula, visitas: this.visitas, sessoes: this.sessoes })); this._guardou = Date.now(); } catch (_) {}
+    if (this.op.semGuarda) return; this._antigas([...this.mentes.values()]); const T = x => Array.from(x, v => Math.round(v * 100));
+    try { this.S.localStorage.setItem(GUARDA, JSON.stringify({ v: 1, jeito: 2, sal: this.sal, antigas: this.antigas.map(M => ({ w: T(M.w), q: T(M.q), tem: M.tem, temD: M.temD, ouviu: M.ouviu, disse: M.disse, ger: M.ger, a: M.aulas })), vocab: this.vocab, vdono: this.vdono, licoes: this.licoes.slice(-20), falas: this.falas.slice(-30), conta: this.conta, contaDono: this.contaDono, quadros: this.quadros, ditas: this.ditas, prova: this.prova, provaDono: this.provaDono, venceu: this.venceu, aula: this.aula, visitas: this.visitas, sessoes: this.sessoes })); this._guardou = Date.now(); } catch (_) {}
   }
   _abrirGuarda() {
     if (this.op.semGuarda) return; let o = null; try { o = JSON.parse(this.S.localStorage.getItem(GUARDA) || 'null'); } catch (_) {} if (!o || o.v !== 1) return; const F = (v, n) => { const f = new Float32Array(n); if (Array.isArray(v)) for (let i = 0; i < Math.min(n, v.length); i++) f[i] = num(v[i]) / 100; return f; }, lista = x => Array.isArray(x) ? x : [];
-    try { this.sal = o.sal | 0; this.antigas = lista(o.antigas).map(M => ({ ...this.mente(0), w: F(M.w, NV * NF), q: F(M.q, ND * NF), tem: M.tem | 0, temD: M.temD | 0, ouviu: num(M.ouviu), disse: num(M.disse), ger: num(M.ger) || 1, lembra: lista(M.l) })); this.vocab = lista(o.vocab).filter(v => TIPOS.includes(v[1])); this.vdono = lista(o.vdono).filter(v => QUEM.includes(v[1])); this.licoes = lista(o.licoes); this.falas = lista(o.falas); for (const k of TIPOS) { this.conta[k] = num(o.conta && o.conta[k]); for (const g of [0, 1]) this.prova[g][k] = lista(o.prova && o.prova[g] && o.prova[g][k]); } for (const k of QUEM) this.contaDono[k] = num(o.contaDono && o.contaDono[k]); this.quadros = num(o.quadros); this.ditas = num(o.ditas); if (Array.isArray(o.provaDono) && o.provaDono.length === 2) this.provaDono = o.provaDono; this.venceu = o.venceu || null; this.aula = o.aula === true; this.visitas = lista(o.visitas); this.sessoes = num(o.sessoes) + 1; } catch (err) { this.erro = 'guarda: ' + corta(err && err.message, 80); }
+    try { this.sal = o.sal | 0; this.antigas = lista(o.antigas).map(M => ({ ...this.mente(0), w: F(M.w, NV * NF), q: F(M.q, ND * NF), tem: M.tem | 0, temD: M.temD | 0, ouviu: num(M.ouviu), disse: num(M.disse), ger: num(M.ger) || 1, aulas: M.a && typeof M.a === 'object' && !Array.isArray(M.a) ? Object.fromEntries(Object.entries(M.a).filter(([c, L]) => /^\d+,(-1|\d+)$/.test(c) && Array.isArray(L)).map(([c, L]) => [c, L.filter(Array.isArray).slice(-AULAS)])) : {} })).filter(M => this._sabe(M)); this.vocab = lista(o.vocab).filter(v => TIPOS.includes(v[1])); this.vdono = lista(o.vdono).filter(v => QUEM.includes(v[1])); this.licoes = lista(o.licoes); this.falas = lista(o.falas); for (const k of TIPOS) { this.conta[k] = num(o.conta && o.conta[k]); for (const g of [0, 1]) this.prova[g][k] = lista(o.prova && o.prova[g] && o.prova[g][k]); } for (const k of QUEM) this.contaDono[k] = num(o.contaDono && o.contaDono[k]); this.quadros = num(o.quadros); this.ditas = num(o.ditas); if (o.jeito !== 2) this._zeraProva(); else if (Array.isArray(o.provaDono) && o.provaDono.length === 2) this.provaDono = o.provaDono; this.venceu = o.jeito === 2 && o.venceu || null; this.aula = o.aula === true; this.visitas = lista(o.visitas); this.sessoes = num(o.sessoes) + 1; } catch (err) { this.erro = 'guarda: ' + corta(err && err.message, 80); }
   }
   esquecer() { this.pararTudo(); this.mentes = new Map(); this.antigas = []; this.vocab = []; this.vdono = []; this.licoes = []; this.falas = []; this.ouvidos = []; this.visitas = []; for (const k of TIPOS) this.conta[k] = 0; for (const k of QUEM) this.contaDono[k] = 0; this.quadros = this.ditas = 0; this._zeraProva(); this.venceu = null; this._guardar(); }
   relatorio() { const R = this.resultado(), f = x => x === null ? '-' : cem(x) + '%'; return ['EMBAIXADOR ' + VERSAO + ' · quadro ' + num(this.S.frameCount) + ' · sessão ' + this.sessoes + (this.erro ? ' · erro: ' + this.erro : ''), 'atos (em ' + this.quadros + ' quadros contados): ' + TIPOS.map(k => k + ' ' + this.conta[k]).join(' · '), 'de quem: ' + QUEM.map(k => k + ' ' + this.contaDono[k]).join(' · '), 'aula: ' + (this.aula ? 'ligada' : 'desligada') + ' · nomes ditos ' + this.ditas + ' · vivas com tabela ' + this.mentes.size + ' (' + [...this.mentes.values()].filter(M => M.g).length + ' com nomes sorteados, ' + [...this.mentes.values()].filter(M => M.daMae === 1).length + ' ensinadas pela mãe)', 'palavras: ' + [...this.vocab, ...this.vdono].map(v => v[0] + ' = ' + v[1]).join(' · '), 'prova: ' + R.tipos + ' tipos · ensinadas ' + f(R.ensinadas) + ' (' + R.n0 + ') · nomes sorteados ' + f(R.sorteadas) + ' (' + R.n1 + ') · acaso ' + f(R.acaso), 'por palavra: ' + this.vocab.map(v => v[0] + ' ' + (this.prova[0][v[1]].length ? f(media(this.prova[0][v[1]])) + ' de ' + this.prova[0][v[1]].length : '-') + ' × ' + (this.prova[1][v[1]].length ? f(media(this.prova[1][v[1]])) + ' de ' + this.prova[1][v[1]].length : '-')).join(' · '), 'de quem é: ' + [0, 1].map(g => this._donoCem(g)).join(' × '), 'aprenderam: ' + (this.venceu ? JSON.stringify(this.venceu) : 'ainda não'), 'visitas: ' + this.visitas.length].join('\n'); }
@@ -271,7 +276,7 @@ export class EMBAIXADOR_Engine {
   bater() {
     this._ancorar(); const S = this.S, W = S.world, q = num(S.frameCount); if (S.embaixadorOff === true || !W || !(W.allEntities instanceof Map)) { if (S.embaixadorOff === true && this.corpo.dentro) { this.sair(); this.corpo.dentro = false; } return; }
     if (this._mundo !== W) { if (this._mundo) this._guardar(); this._mundo = W; this.mentes = new Map(); this.corpo.dentro = false; this.tags = []; this._q = q; } const d = this._q === null ? 0 : q - this._q; this._q = q; const V = this._vivas(); if (V.length) this.vestir(V[0]); if (d > 0) this.quadros += Math.min(d, 5000);
-    for (const e of V) if (!this.mentes.has(e.id) && this.vocab.length) this._nasce(e); if (this.mentes.size > V.length) { const vive = new Set(V.map(e => e.id)); for (const [id, M] of this.mentes) if (!vive.has(id)) { if (!M.g && M.ouviu >= 20 && M.lembra.length && (this.antigas.length < 3 || M.ouviu + M.disse > Math.min(...this.antigas.map(A => A.ouviu + A.disse)))) { this.antigas.push(M); this.antigas.sort((a, b) => b.ouviu + b.disse - a.ouviu - a.disse); this.antigas.length = Math.min(3, this.antigas.length); } this.mentes.delete(id); } }
+    for (const e of V) if (!this.mentes.has(e.id) && this.vocab.length) this._nasce(e); if (this.mentes.size > V.length) { const vive = new Set(V.map(e => e.id)); for (const [id, M] of this.mentes) if (!vive.has(id)) { this._antigas([M]); this.mentes.delete(id); } }
     if ((this.aula || this.lig) && !this.corpo.dentro && V.length) this.entrar(); if (d > 0) this.andar(Math.min(60, d)); this._desenhar(); if (Date.now() - this._guardou > 60000) this._guardar();
   }
 }

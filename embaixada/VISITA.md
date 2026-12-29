@@ -43,6 +43,8 @@ async () => {
 
 `ultimoPassoHa` maior que 30 s quer dizer que o celular saiu do hub ou perdeu a internet: espere, não mande nada. É o normal logo depois do "entra", porque a página para enquanto o dono está no aplicativo do Claude: diga a ele para voltar ao hub e repita a olhada por até 10 minutos. A visita se encerra sozinha aos 45 minutos.
 
+Cada chamada do `execute` pode pedir aprovação no celular do dono e ficar parada até ele tocar. Na primeira visita uma delas esperou 11 minutos. Antes de começar, lembre-o de deixar a conversa no modo automático (Auto, no seletor ao lado da caixa de mensagem), se quiser. Sem isso, faça poucas chamadas e mande várias ordens em cada uma.
+
 ## Mandar ordens
 
 ```js
