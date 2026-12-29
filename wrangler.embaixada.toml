@@ -6,7 +6,7 @@ compatibility_date = "2026-11-11"
 [[d1_databases]]
 binding = "DB"
 database_name = "embaixada"
-database_id = "PREENCHER_AO_CRIAR"
+database_id = "811cbbc6-49ae-47ba-bbe4-35af4ace545b"
 
 [[services]]
 binding = "NUVEM"

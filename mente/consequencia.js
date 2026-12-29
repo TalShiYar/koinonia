@@ -1,0 +1,102 @@
+// CONSEQUÊNCIA · a mente sente o que cada pensamento rendeu, e aprende com isso
+//
+//  O PROBLEMA   No hub, a mente decide a cada quadro se vai pensar uma ideia, testar, publicar, refutar, reler a memória ou ler a ideia de outra. O prêmio por
+//               pensar (symbolicReward) é somado e nunca entregue: nenhuma linha o lê. As quatro redes da mente só treinam com experiências guardadas, e só o
+//               sonho do Holodeck guarda alguma. Resultado: ela repete para sempre o jeito com que nasceu, dê certo ou não.
+//  O QUE FAZ    Para cada criatura, uma tabela pequena: em cada situação da mente (sem ideia; ideia minha ou de outra; duvidosa, provável ou certa; já conferida ou
+//               não) quanto rendeu fazer e quanto rendeu não fazer cada um dos 6 atos. A diferença empurra de leve o sinal da rede. A rede continua decidindo.
+//  O QUE SENTE  Só o corpo dela, e só o que o próprio pensamento mexeu: energia e saúde antes e depois de cada ato. Comida e frio não entram na conta.
+//               Duas exceções, para não virar truque: refutar uma ideia que ela nunca contou a ninguém só devolve o que custou pensá-la (1,5), e conferir de
+//               novo o que ela já sabe (certeza de 95 % ou mais) não conta como ganho. O prêmio do hub continua igual; muda só o que ela sente.
+//  HERANÇA      A filha nasce com metade do que a mãe aprendeu. Sem mãe viva, com metade da média guardada do povo.
+//  COMPARAÇÃO   1 criatura em 4 vive sem isto, para medir se ajuda mesmo.
+//  NÃO MEXE     em prêmio, física, matemática, nem na resposta de nenhum teste.
+//  DESLIGAR     window.consequenciaOff = true · apagar o que aprenderam: window.consequencia.apagar()
+const VERSAO = '1.0.0', CHAVE = 'consequencia_v1', ATOS = [0, 1, 2, 3, 5, 6], NOME = ['generateHypothesis', 'testHypothesis', 'publishAssertion', 'publishRefutation', 'refineMemory', 'considerPublicAssertion'];
+const DIZ = ['pensar uma ideia', 'testar', 'publicar', 'refutar', 'reler a memória', 'ler a ideia de outra'], SIT = 13, PASSO = 0.05, FUTURO = 0.9, FORCA = 0.15, TETO = 0.8, CURIOSA = 0.05, CUSTO = 1.5, SABIDA = 0.95, CEL = SIT * ATOS.length * 2;
+const num = (x, d = 0) => (Number.isFinite(x) ? x : d), DE_OUTRA = s => s === 'internal_gen_mind_palace_build_on' || s === 'public_assertion', novoGrupo = () => ({ quadros: 0, novas: 0, copias: 0, semConferir: 0, refutou: 0, testes: 0, certas: 0, energia: 0, saude: 0 });
+
+export class CONSEQUENCIA_Engine {
+  constructor(S = window, op = {}) {
+    this.S = S; this.op = op; this.mentes = new WeakMap(); this.grupos = [novoGrupo(), novoGrupo()]; this.povo = null; this.povoN = 0; this.sessoes = 1; this.erro = null; this.vistas = 0; this.herdaram = 0; this._vestida = null; this._dentro = 0; this._relogio = null; this._mundo = null; this._mae = new Map(); this._btn = null; this._tela = null; this._corpo = null; this._css = null; this._visto = ''; this._apaga = false; this._ver = false; this._nAnc = 0; this._guardou = 0; this.refuga = num(op.refuga, CUSTO); this.sabida = num(op.sabida, SABIDA); this._carregar();
+  }
+
+  // ── a tabela de cada uma
+  _controle(id) { let h = 2166136261; for (const c of 'consequencia' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ (h >>> 13)) >>> 0) % 4 === 0; }
+  mente(e) {
+    let M = this.mentes.get(e); if (M) return M; const g = this._controle(e.id) ? 1 : 0, q = new Float32Array(CEL); let veio = 0; if (!g) { const mae = this._mae.get(e.parentId), de = mae && !mae.g ? mae.q : this.povo; if (de) { for (let i = 0; i < CEL; i++) q[i] = de[i] * 0.5; veio = de === this.povo ? 2 : 1; this.herdaram++; } }
+    M = { g, q, veio, n: 0, f: 0, s: -1, fez: new Uint8Array(6), r: 0 }; this.mentes.set(e, M); this._mae.set(e.id, M); this.vistas++; return M;
+  }
+  situacao(m) { const h = m.currentHypothesis; if (!h || typeof h !== 'object') return 0; const c = num(m.hypothesisConfidence), f = c < 0.3 ? 0 : c < 0.8 ? 1 : 2, conferida = m._hipRef === h && num(m._hipN) > 0 ? 1 : 0; return 1 + f + 3 * (DE_OUTRA(m.currentHypothesisSource) ? 1 : 0) + 6 * conferida; }
+  _fecha(M, s2) {   // o quadro anterior acabou: cada ato (feito ou não) recebe o que aquele quadro rendeu, mais o que a situação nova promete
+    if (M.s < 0) return; let v = 0; for (let i = 0; i < 6; i++) { const p = (s2 * 6 + i) * 2; v += Math.max(M.q[p], M.q[p + 1]); } const alvo = Math.max(-60, Math.min(60, M.r)) + FUTURO * v / 6; for (let i = 0; i < 6; i++) { const p = (M.s * 6 + i) * 2 + M.fez[i]; M.q[p] += PASSO * (alvo - M.q[p]); } M.n++;
+  }
+  pensa(e, saida) {   // chamado logo depois que a rede dela decidiu: devolve os sinais com o empurrão
+    const M = this.mente(e), m = e.mindPalace, s = this.situacao(m); this.grupos[M.g].quadros++; if (M.g) return saida; const f = num(this.S.frameCount); if (f - M.f <= 10) this._fecha(M, s); M.f = f; M.s = s; M.r = 0; M.fez.fill(0); const o = saida.slice(), r = this.op.sorteio || Math.random;
+    for (let i = 0; i < 6; i++) { const k = ATOS[i], p = (s * 6 + i) * 2; if (!Number.isFinite(o[k])) continue; o[k] = r() < CURIOSA ? r() * 2 - 1 : o[k] + Math.max(-TETO, Math.min(TETO, (M.q[p + 1] - M.q[p]) * FORCA)); } return o;
+  }
+  sentiu(e, i, a, feito) {   // depois de cada ato: o que ele mexeu no corpo dela
+    const M = this.mente(e), G = this.grupos[M.g], de = num(e.energy) - a.en, ds = num(e.health) - a.sa; G.energia += de; G.saude += ds; if (!M.g) { M.r += i === 3 && feito && !a.existia ? this.refuga : i === 1 && feito && feito.confirmed && a.certeza >= this.sabida ? 0 : de + 0.5 * ds; if (feito) M.fez[i] = 1; } if (!feito) return;
+    if (i === 1) { G.testes++; if (feito.confirmed) G.certas++; } else if (i === 3) G.refutou++; else if (i === 2) { if (a.existia) { if (a.outra) { G.copias++; if (!a.conferida) G.semConferir++; } } else G.novas++; }
+  }
+
+  // ── a escuta: o método de verdade roda igual. Se a escuta falhar, ele nem percebe
+  vestir(e) {
+    const P = e && e.mindPalace && Object.getPrototypeOf(e.mindPalace); if (!P || P === this._vestida || typeof P.think !== 'function') return; this._vestida = P; const E = this, ligada = () => E.S.consequenciaOff !== true;
+    const dona = (m, x) => (x && x.mindPalace === m ? x : (E.S.world && E.S.world.allEntities && E.S.world.allEntities.get(m.entityId)) || null);
+    const pensar = P.think; P.think = async function (...z) { const r = await pensar.apply(this, z); if (!ligada() || !Array.isArray(r)) return r; try { const q = dona(this, z[1]); return q && q.isInSymbolicMode !== false ? E.pensa(q, r) : r; } catch (x) { E.erro = String(x && x.message).slice(0, 120); return r; } };
+    NOME.forEach((n, i) => { const o = P[n]; if (typeof o !== 'function') return; P[n] = function (...z) {
+      if (E._dentro > 0 || !ligada()) return o.apply(this, z); let q = null, a = null; try { q = dona(this, z[0]); if (q) a = E._antes(q, i); } catch (_) { q = null; } let r; E._dentro++; try { r = o.apply(this, z); } finally { E._dentro--; }
+      if (q) try { E.sentiu(q, i, a, r && (r === true || r.success || r.tested) ? r : null); } catch (x) { E.erro = String(x && x.message).slice(0, 120); } return r; }; });
+  }
+  _antes(e, i) {
+    const a = { en: num(e.energy), sa: num(e.health), certeza: num(e.mindPalace.hypothesisConfidence), existia: false, outra: false, conferida: false }; if (i !== 2 && i !== 3) return a; const m = e.mindPalace, h = m.currentHypothesis, W = this.S.world; if (!h || !W || !(W.publicAssertions instanceof Map)) return a;
+    a.outra = DE_OUTRA(m.currentHypothesisSource); a.conferida = m._hipRef === h && num(m._hipN) > 0; const x = W.publicAssertions, n = this.op.chaveDe ? this.op.chaveDe(h.keys) : typeof this.S.translateToMath === 'function' ? this.S.translateToMath(h.keys).hashCode() : null; a.existia = n !== null ? x.has(n) : a.outra; return a;
+  }
+
+  // ── memória entre sessões: só a média do povo (156 números)
+  _carregar() { if (this.op.semGuarda) return; try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (!d || d.v !== 1) return; if (Array.isArray(d.q) && d.q.length === CEL && d.q.every(Number.isFinite)) { this.povo = Float32Array.from(d.q); this.povoN = num(d.n); } if (Array.isArray(d.g) && d.g.length === 2) this.grupos = d.g.map(x => { const G = novoGrupo(); for (const k in G) G[k] = num(x && x[k]); return G; }); this.sessoes = num(d.s) + 1; } catch (_) { /* memória estragada: começa do zero */ } }
+  _guardar(V) {
+    const A = V.map(e => this.mentes.get(e)).filter(M => M && !M.g && M.n >= 200); if (A.length) { const q = new Float32Array(CEL); for (const M of A) for (let i = 0; i < CEL; i++) q[i] += M.q[i] / A.length; this.povo = q; this.povoN = A.length; }
+    if (!this.op.semGuarda) try { localStorage.setItem(CHAVE, JSON.stringify({ v: 1, s: this.sessoes, n: this.povoN, q: this.povo ? Array.from(this.povo, x => +x.toFixed(2)) : null, g: this.grupos.map(G => ({ ...G, energia: Math.round(G.energia), saude: Math.round(G.saude) })) })); } catch (_) { /* sem espaço: segue só na memória */ }
+  }
+  apagar() { this.mentes = new WeakMap(); this._mae = new Map(); this.grupos = [novoGrupo(), novoGrupo()]; this.povo = null; this.povoN = 0; this.sessoes = 1; try { localStorage.removeItem(CHAVE); } catch (_) { /* nada guardado */ } }
+
+  // ── o que dá para ler
+  gosto() { const Q = this.povo, R = []; if (!Q) return R; const lado = ['ideia dela', 'ideia de outra'], c = ['duvidosa', 'provável', 'quase certa']; for (let s = 0; s < SIT; s++) for (let i = 0; i < 6; i++) { const p = (s * 6 + i) * 2, d = Q[p + 1] - Q[p]; if (Math.abs(d) < 0.5) continue; const t = s - 1; R.push({ d, ato: DIZ[i], quando: s ? lado[Math.floor(t / 3) % 2] + ', ' + c[t % 3] + ', ' + (t >= 6 ? 'já conferida' : 'sem conferir') : 'sem ideia nenhuma' }); } return R.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); }
+  relatorio() {
+    const L = ['CONSEQUÊNCIA ' + VERSAO + ' · sessão ' + this.sessoes + (this.erro ? ' · erro: ' + this.erro : ''), 'mentes vistas ' + this.vistas + ', nasceram sabendo ' + this.herdaram + ', na média do povo ' + this.povoN]; ['sentem', 'não sentem'].forEach((n, k) => { const G = this.grupos[k], m = x => (G.quadros ? (1000 * x / G.quadros).toFixed(1) : '-'); L.push(n + ' (' + G.quadros + ' quadros pensando), a cada 1000: ideias novas ' + m(G.novas) + ' · copiou ' + m(G.copias) + ' (sem conferir ' + m(G.semConferir) + ') · refutou ' + m(G.refutou) + ' · testes ' + m(G.testes) + ' (certos ' + (G.testes ? Math.round(100 * G.certas / G.testes) : '-') + '%) · energia ' + m(G.energia) + ' · saúde ' + m(G.saude)); });
+    for (const x of this.gosto().slice(0, 6)) L.push((x.d > 0 ? 'aprenderam a ' : 'aprenderam a não ') + x.ato + ' quando: ' + x.quando + ' (' + x.d.toFixed(1) + ')'); return L.join('\n');
+  }
+  // ── a janela
+  _el(t, c, ...f) { const e = document.createElement(t); if (c) e.className = c; for (const x of f) if (x !== null && x !== undefined && x !== '') e.append(x); return e; }
+  _estilo() {
+    if (this._css) return; this._css = document.createElement('style'); this._css.textContent = `
+#cnsq{--fundo:#14201f;--laje:#1d2c2a;--linha:#3b504d;--luz:#eaf3f0;--fraca:#a9bdb8;--cor:#7fd1b9;position:fixed;inset:0;z-index:2147483000;overflow:auto;background:var(--fundo);color:var(--luz);font:18px/1.5 system-ui,Roboto,'Segoe UI',sans-serif;padding:1em 1em 5em;box-sizing:border-box;text-align:left}
+#cnsq *{box-sizing:border-box}#cnsq>div{max-width:38em;margin:0 auto}#cnsq h2{font-size:1.4em;line-height:1.2;margin:0;font-weight:700;color:var(--luz);flex:1}#cnsq h3{font-size:1.08em;margin:1.8em 0 .4em;font-weight:700;color:var(--luz)}#cnsq p{margin:.5em 0;color:inherit;text-wrap:pretty}#cnsq .fraco{color:var(--fraca);font-size:.88em}
+#cnsq .topo{display:flex;justify-content:space-between;align-items:center;gap:.7em}#cnsq button{margin:0;width:auto;font:inherit;font-weight:600;color:var(--luz);background:transparent;border:1.5px solid var(--fraca);border-radius:8px;padding:.45em 1em;cursor:pointer;min-height:2.7em}#cnsq button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}#cnsq .bts{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1.4em}
+#cnsq .num{display:grid;grid-template-columns:1fr auto auto;gap:.35em 1.2em;margin-top:.7em;font-variant-numeric:tabular-nums}#cnsq .num>:nth-child(3n+2),#cnsq .num>:nth-child(3n){text-align:right}#cnsq .num>:nth-child(3n+2){color:var(--cor);font-weight:700}#cnsq ul{list-style:none;margin:.5em 0;padding:0}#cnsq li{padding:.5em 0;border-top:1px solid var(--linha)}#cnsq li:first-child{border-top:0}
+#cnsq textarea{width:100%;min-height:9em;font:inherit;font-size:.8em;color:var(--luz);background:#0e1716;border:1.5px solid var(--linha);border-radius:8px;padding:.6em;margin-top:.8em}@media (pointer:coarse){#cnsq{font-size:34px}}`; document.head.appendChild(this._css);
+  }
+  abrir() { this._estilo(); this.fechar(); const T = this._tela = this._el('div'); T.id = 'cnsq'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-label', 'Consequência'); const f = this._el('button', '', 'Fechar'); f.type = 'button'; f.onclick = () => this.fechar(); this._corpo = this._el('div'); T.append(this._el('div', '', this._el('div', 'topo', this._el('h2', '', 'Consequência'), f), this._corpo)); document.body.appendChild(T); this._visto = ''; this._apaga = false; this._ver = false; this._desenhar(); }
+  fechar() { if (this._tela) this._tela.remove(); this._tela = null; }
+  _desenhar() {
+    const ass = [this.S.consequenciaOff === true, this._apaga, this._ver, this.erro, JSON.stringify(this.grupos), this.povoN].join('|'); if (!this._tela || ass === this._visto) return; this._visto = ass; const el = (...a) => this._el(...a), D = el('div'), off = this.S.consequenciaOff === true, bt = (x, f) => { const b = el('button', '', x); b.type = 'button'; b.onclick = () => { f(); this._visto = ''; this._desenhar(); }; return b; };
+    D.append(el('p', '', off ? 'Desligado. Elas pensam como antes, e nada é contado.' : 'Cada criatura sente o que o próprio pensamento rendeu, e aprende com isso. Uma em cada quatro vive sem isto, para a comparação.')); const [A, B] = this.grupos, m = (G, x) => (G.quadros < 300 ? '–' : (1000 * x / G.quadros).toLocaleString('pt-BR', { maximumFractionDigits: 1 })), N = el('div', 'num', el('span', 'fraco', 'a cada 1000 quadros pensando'), el('span', '', 'sentem'), el('span', 'fraco', 'não sentem'));
+    for (const [t, k] of [['ideias novas', 'novas'], ['cópias da ideia de outra', 'copias'], ['cópias sem conferir', 'semConferir'], ['testes', 'testes'], ['ideias refutadas', 'refutou'], ['energia ganha pensando', 'energia']]) N.append(el('span', '', t), el('span', '', m(A, A[k])), el('span', '', m(B, B[k]))); N.append(el('span', 'fraco', 'quadros contados'), el('span', '', A.quadros.toLocaleString('pt-BR')), el('span', 'fraco', B.quadros.toLocaleString('pt-BR'))); D.append(el('h3', '', 'Faz diferença?'), N);
+    const J = this.gosto().slice(0, 6); D.append(el('h3', '', 'O que elas aprenderam')); if (J.length) { const U = el('ul'); for (const x of J) U.append(el('li', '', (x.d > 0 ? 'Vale a pena ' : 'Não vale a pena ') + x.ato + (x.quando === 'sem ideia nenhuma' ? ' quando não há ideia nenhuma.' : ' com: ' + x.quando + '.'))); D.append(U); } else D.append(el('p', 'fraco', 'Ainda é cedo. Cada criatura precisa de uns 200 quadros pensando.'));
+    D.append(el('div', 'bts', bt(off ? 'Ligar' : 'Desligar', () => { this.S.consequenciaOff = !off; }), bt(this._ver ? 'Esconder relatório' : 'Ver relatório', () => { this._ver = !this._ver; }), this._apaga ? bt('Apagar mesmo', () => { this._apaga = false; this.apagar(); }) : bt('Apagar o que aprenderam', () => { this._apaga = true; }), this._apaga ? bt('Não apagar', () => { this._apaga = false; }) : null)); if (this._ver) { const a = el('textarea'); a.readOnly = true; a.value = this.relatorio(); D.append(a); } if (this.erro) D.append(el('p', 'fraco', 'Erro: ' + this.erro)); this._corpo.replaceChildren(D);
+  }
+  _ancorar() {   // ao lado do CLAUDE ou da PORTA; sem eles, um botão solto depois de 1 minuto
+    if (typeof document === 'undefined' || !document.body || this.S.consequenciaBotaoOff === true || (this._btn && this._btn.isConnected && this._btn.dataset.solto !== '1')) return; let ref = null; for (const b of document.querySelectorAll('button')) { if (b === this._btn) continue; const t = b.textContent || ''; if (t.includes('✳️ CLAUDE')) { ref = b; break; } if (t.includes('🗝️ PORTA')) ref = b; }
+    const novo = x => { const b = document.createElement('button'); b.textContent = x; b.title = 'Consequência: o que elas aprendem com o que pensam'; b.onclick = ev => { ev.stopPropagation(); this.abrir(); }; return b; }; if (ref && ref.parentNode) { if (this._btn) this._btn.remove(); const b = novo('🌱 APRENDE'); b.className = ref.className; ref.parentNode.insertBefore(b, ref.nextSibling); this._btn = b; return; }
+    if (this._btn || ++this._nAnc < 60) return; const b = novo('🌱'); b.dataset.solto = '1'; b.style.cssText = 'position:fixed;left:6px;bottom:240px;z-index:99989;font-size:28px;padding:4px 10px;background:#14201f;color:#eaf3f0;border:1px solid #a9bdb8;border-radius:8px'; document.body.appendChild(b); this._btn = b;
+  }
+
+  bater() {
+    this._ancorar(); if (this._tela) this._desenhar(); if (this.S.consequenciaOff === true) return; const W = this.S.world; if (!W || !(W.allEntities instanceof Map) || !W.allEntities.size) return; if (this._mundo !== W) { this._mundo = W; this._mae = new Map(); } const V = [...W.allEntities.values()].filter(e => e && e.mindPalace); if (V[0]) this.vestir(V[0]); for (const id of this._mae.keys()) if (this._mae.size > 400 && !W.allEntities.has(id)) this._mae.delete(id); if (Date.now() - this._guardou > 20000) { this._guardou = Date.now(); this._guardar(V); }
+  }
+  ligar() { this._relogio = setInterval(() => { try { this.bater(); } catch (x) { this.erro = String(x && x.message).slice(0, 120); } }, 1000); return this; }
+}
+
+if (typeof window !== 'undefined' && !window.consequencia) { window.CONSEQUENCIA_Engine = CONSEQUENCIA_Engine; window.consequencia = new CONSEQUENCIA_Engine(window).ligar(); }
