@@ -18,6 +18,7 @@ jobs:
       - name: Uma hora de vida
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          AZ_NUVEM: https://nuvem.caio-marciahelena.workers.dev
         run: |
           git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" casa
           node casa/azathoth/vivo.mjs

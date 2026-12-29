@@ -1,14 +1,14 @@
 // A existência: o que atravessa as mortes (túmulos, livro das descobertas, placar) e a vida que corre agora.
-import { Azathoth, CONSELHO } from './vida.mjs'; import { Vigia } from './descobertas.mjs'; import { DEGRAUS } from './motor.mjs';
+import { Azathoth, CONSELHO } from './vida.mjs'; import { Vigia } from './descobertas.mjs'; import { DEGRAUS } from './motor.mjs'; import { porta } from './carta.mjs';
 export const PAISES = { BR: 'Brasil', US: 'Estados Unidos', MX: 'México', AR: 'Argentina', DE: 'Alemanha', GB: 'Reino Unido', FR: 'França', RU: 'Rússia', TR: 'Turquia', EG: 'Egito', ZA: 'África do Sul', IN: 'Índia', CN: 'China', JP: 'Japão', KR: 'Coreia do Sul', ID: 'Indonésia', VN: 'Vietnã' };
 export const LISTA = Object.keys(PAISES), SERIES = [...LISTA.flatMap(p => [{ pais: p, tipo: 'escuro' }, { pais: p, tipo: 'pulso' }]), { tipo: 'sorteio' }, { tipo: 'sorteio' }], REDES = SERIES.length - 2;
 const TIPOS = SERIES.slice(0, REDES).map(s => s.tipo), zera = () => DEGRAUS.map(h => ({ h, apostas: 0, venceu: 0, ganho: 0, fichas: 0 })), r3 = x => x === null || x === undefined || !Number.isFinite(x) ? null : +x.toFixed(3), pct = x => x === null || !Number.isFinite(x) ? null : +(100 * (Math.exp(x) - 1)).toFixed(1);
 export function nasce(hora, semente) {
   return { versao: 1, hora: hora - 1, nasceu: hora, semente, Z: new Azathoth(SERIES.length, { sorteios: 2, semente, tipo: 'caos', mente: { forma: 'tempestade', ideiasDoCaos: true } }), vigia: new Vigia(TIPOS), livro: [], placar: zera(), sorteio: { viu: 0, apostou: 0 }, energia: [], ultimas: [], horasOuvidas: 0, horasMudas: 0 };
 }
-export function vive(E, v, hora) {                        // uma hora. v: logaritmo de cada série (null onde nada veio); os dois sorteios no fim, entre 0 e 1
+export function vive(E, v, hora, sopro) {                 // uma hora. sopro: o empurrão desta hora (carta.mjs). v: logaritmo de cada série (null onde nada veio); os dois sorteios no fim, entre 0 e 1
   const Z = E.Z, antes = Z.tumulos.length, nivel = Z.mente.n ? SERIES.map((_, s) => Z.mente.ve(s, 0)) : null; E.hora = hora; E.horasOuvidas += v.slice(0, REDES).filter(x => x !== null).length / REDES; E.horasMudas += v.slice(0, REDES).every(x => x === null) ? 1 : 0;
-  Z.hora(v, hora); const venc = Z.venceu; delete Z.venceu; const semana = new Array(REDES).fill(null);
+  if (sopro) Z.mente.empurra(sopro); Z.hora(v, hora); const venc = Z.venceu; delete Z.venceu; const semana = new Array(REDES).fill(null);
   for (const { a, eM, eS, f } of venc) {
     const S = SERIES[a.s], q = f.aposta, prev = f.S + f.r * f.sc; if (a.h === 168 && a.s < REDES) semana[a.s] = prev; if (!q) continue;
     if (S.tipo === 'sorteio') { E.sorteio.viu++; if (q.fichas > 0) E.sorteio.apostou++; continue; }
@@ -28,6 +28,6 @@ export function painel(E) {                               // só o que se pode m
     paises: LISTA.map((p, i) => ({ id: p, nome: PAISES[p], escuro: pct(M.ve(2 * i, 0) - M.media[2 * i]), pulso: pct(M.ve(2 * i + 1, 0) - M.media[2 * i + 1]), mudo: Z.mudo[2 * i] > 0, prev: DEGRAUS.map(h => alvo(2 * i, h)).filter(Boolean), prevPulso: DEGRAUS.map(h => alvo(2 * i + 1, h)).filter(Boolean) })),
     ouvem: Object.entries(ouve).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, x]) => [...k.split('>'), r3(x)]), placar: E.placar.map(p => ({ h: p.h, apostas: p.apostas, venceu: p.venceu, ganho: p.fichas ? r3(p.ganho / p.fichas) : null })), sorteio: E.sorteio, ultimas: E.ultimas.slice(0, 12),
     descobertas: E.livro.map(d => ({ pais: SERIES[d.s].pais, tipo: SERIES[d.s].tipo, desde: d.desde, esperava: pct(d.esperava), veio: pct(d.veio), maior: pct(d.maior), dias: d.dias, acaso: d.acaso, durou: d.durou, fim: d.fim, geracao: d.geracao })), diasOuvidos: E.vigia.dias,
-    tumulos: Z.tumulos.map(t => ({ geracao: t.geracao, horas: t.horas, morreu: t.morreu, comeu: +t.comeu.toFixed(1), sofreu: +t.sofreu.toFixed(1) })), horasMudas: E.horasMudas,
+    tumulos: Z.tumulos.map(t => ({ geracao: t.geracao, horas: t.horas, morreu: t.morreu, comeu: +t.comeu.toFixed(1), sofreu: +t.sofreu.toFixed(1) })), horasMudas: E.horasMudas, ...(E.carta ? { carta: porta(E.carta) } : {}),
   };
 }

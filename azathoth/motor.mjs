@@ -58,7 +58,7 @@ export class Leitura {
 }
 
 // ───────────── A MENTE. ops: { forma, tipo:'caos'|'calmo'|'nenhum', N, porAlvo, semente }
-const BASE = 19, K_ESC = 3;
+const BASE = 19, K_ESC = 3, EMPURRAO = 1e-6;
 export class Mente {
   constructor(nSeries, ops = {}) {
     const o = this.o = { forma: 'fervura', tipo: 'caos', N: 24, porAlvo: 2, crista: 200, cristaC: 20, portao: 40, esquece: 0.9995, frio: 30, freio: 1, meia: 0.997, provaH: 336, forca: 1, ideiasDoCaos: false, semente: 1, ...ops };
@@ -66,6 +66,7 @@ export class Mente {
     this.alvos = []; for (let s = 0; s < nSeries; s++) for (const h of DEGRAUS) this.alvos.push({ s, h, err: new Float64Array(4).fill(1), sc: 0, fila: [], mundos: [], pesos: [0], eMente: 0, eSimples: 0 });
   }
   ve(s, atras) { return this.x[s][(this.n - 1 - atras + 10 * VOLTA) % VOLTA]; }
+  empurra(r) { for (const a of this.alvos) for (const m of a.mundos) if (m.caos) for (let i = 0; i < m.caos.N; i++) m.caos.h[i] += EMPURRAO * (2 * r() - 1); }   // um toque de um milionésimo: não estraga conta nenhuma, e o caos faz dele outra vida
   ideia(a) {                                            // um mundo novo: a quem escuta e como é por dentro. Na prova, o k-ésimo mundo de cada alvo é igual para ele e para o gêmeo; na vida (ideiasDoCaos) a proposta sai da órbita do mundo mais velho
     const { o, S } = this, esc = [], velho = a.mundos[0]?.caos, grao = o.ideiasDoCaos && velho ? Math.floor((Math.abs(velho.saida[0]) * 1e6 % 1) * 2 ** 31) : 0, r = sorteador(Math.imul(o.semente * 1009 + a.s * 131 + a.h, 2654435761) + (a.k = (a.k | 0) + 1) * 7919 + grao); while (esc.length < Math.min(K_ESC, S - 1)) { const j = Math.floor(r() * S); if (j !== a.s && !esc.includes(j)) esc.push(j); }
     this.nascidos++; const N = o.tipo === 'nenhum' ? 0 : o.N, sr = sorteador(Math.floor(r() * 2 ** 31));

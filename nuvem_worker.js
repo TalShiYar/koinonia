@@ -22,10 +22,16 @@
 //   Fica num Durable Object SEPARADO (nome 'cofre', mesma classe: sem migração nova). Plano grátis (docs da Cloudflare, lidas em 09/12/2026):
 //   5 GB por conta e 1 GB por objeto SQLite; aqui o teto é COFRE_MAX_BYTES (900 MB) e COFRE_ESCRITAS_DIA (5 000 partes/dia).
 //   O Worker NÃO lê nem interpreta o conteúdo: guarda texto, devolve texto. Nada aqui executa o que chega.
+// ── 1.2.0 (29/12/2026): A CAIXA DO AZATHOTH — cartas do celular, cifradas lá, que só ele abre (azathoth/carta.mjs) ──
+//     POST /azathoth/carta   {v:1, caixa, carta}    com NUVEM_CHAVE: o celular deixa uma carta (tamanho fixo; ficam as 48 mais novas, por 8 dias)
+//     POST /azathoth/caixa   {v:1, caixa}           com NUVEM_CHAVE: quantas esperam e quando ele passou (só o dono pergunta isso)
+//     POST /azathoth/recolhe {v:1, senha, recibo}   sem NUVEM_CHAVE: quem sabe a senha leva as cartas (caixa = SHA-256 da senha). O recibo da vez passada apaga o que já foi lido.
+//   Quem recolhe recebe SEMPRE 48 folhas: as que faltam vão em branco (acaso puro). Senha errada também recebe 48 folhas. O tamanho nunca conta nada.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 const CFG = { LOTES_DIA: 15000, MAX_UNID_LOTE: 20_000_000, MAX_TAREFAS: 64, MAX_PROBS: 32, MAX_BYTES: 262144, ESPACO_MAX: 2 ** 30, TTL_PROB_MS: 24 * 3600e3,
-  COFRE_PARTE_MAX: 1_048_576, COFRE_MAX_BYTES: 900 * 2 ** 20, COFRE_ESCRITAS_DIA: 5000, COFRE_PARTES_MAX: 4096, COFRE_NOME_MAX: 200 };
+  COFRE_PARTE_MAX: 1_048_576, COFRE_MAX_BYTES: 900 * 2 ** 20, COFRE_ESCRITAS_DIA: 5000, COFRE_PARTES_MAX: 4096, COFRE_NOME_MAX: 200,
+  AZ_VAGAS: 48, AZ_BYTES: 413, AZ_LETRAS: 551, AZ_TTL_MS: 8 * 864e5, AZ_DIA: 400 };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,x-nuvem-chave', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...CORS } });
 
@@ -178,6 +184,7 @@ export class Laboratorio {
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/cofre/')) return this._cofre(req, url);   // [1.1.0] plano C do A.Z.B.A.T.I.U.M. (só no objeto 'cofre')
+    if (url.pathname.startsWith('/azathoth/')) return this._azathoth(req, url);   // [1.2.0] só no objeto 'azathoth'
     if (url.pathname === '/estado') {
       const { v } = await this._dia(); const tot = (await this.st.get('tot')) || { lotes: 0, testados: 0, achados: 0, esgotados: 0 };
       return json({ ok: true, modulo: 'N.U.V.E.M.', versao: VERSAO, hoje: hojeUTC(), dia: v, total: tot, tetoLotesDia: CFG.LOTES_DIA, maxUnidLote: CFG.MAX_UNID_LOTE, chave: !!this.env.NUVEM_CHAVE });
@@ -270,6 +277,33 @@ export class Laboratorio {
     await this.st.put('cm:' + c.nome, m); await this.st.put('ct', tot);
     return json({ ok: true, nome: c.nome, parte: i, recebidas: m.rec.length, partes: m.partes });
   }
+  // ═════ [1.2.0] A CAIXA DO AZATHOTH: envelopes fechados. Aqui não há chave que os abra ═════
+  async _azathoth(req, url) {
+    const rota = url.pathname.slice('/azathoth/'.length), agora = Date.now(), b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), acaso = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+    let c; try { const t = await req.text(); if (t.length > 2048) return json({ ok: false, erro: 'grande' }, 413); c = JSON.parse(t); } catch (_) { return json({ ok: false, erro: 'json' }, 400); }
+    if (!c || c.v !== 1) return json({ ok: false, erro: 'formato' }, 400);
+    if (rota === 'recolhe') {
+      if (typeof c.senha !== 'string' || !/^[\w-]{43}$/.test(c.senha)) return json({ ok: false, erro: 'formato' }, 400);
+      const caixa = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.senha)))].map(x => x.toString(16).padStart(2, '0')).join(''), M = await this.st.get('azm:' + caixa), cartas = [], recibo = acaso(16);
+      if (M) {
+        const lidas = M.recibo && M.recibo === c.recibo ? M.ate : ''; let ate = M.ate || '';
+        for (const [k, x] of await this.st.list({ prefix: 'az:' + caixa + ':' })) { const q = k.slice(-15); if (q <= lidas || x.t < agora - CFG.AZ_TTL_MS) { await this.st.delete(k); continue; } cartas.push(x.c); if (q > ate) { M.recolhidas = (M.recolhidas || 0) + 1; ate = q; } }
+        M.recibo = recibo; M.ate = ate; M.visita = agora; await this.st.put('azm:' + caixa, M);
+      }
+      while (cartas.length < CFG.AZ_VAGAS) cartas.push(acaso(CFG.AZ_BYTES));
+      return json({ ok: true, v: 1, cartas: cartas.slice(-CFG.AZ_VAGAS), recibo });
+    }
+    if (typeof c.caixa !== 'string' || !/^[0-9a-f]{64}$/.test(c.caixa)) return json({ ok: false, erro: 'formato' }, 400);
+    const M = (await this.st.get('azm:' + c.caixa)) || { ult: 0, recolhidas: 0, visita: 0, recibo: '', ate: '', dia: '', hoje: 0 }, L = [...(await this.st.list({ prefix: 'az:' + c.caixa + ':' })).keys()];
+    if (rota === 'caixa') return json({ ok: true, esperando: L.filter(k => k.slice(-15) > M.ate).length, recolhidas: M.recolhidas, visita: M.visita });
+    if (rota !== 'carta') return json({ ok: false, erro: 'rota' }, 404);
+    if (typeof c.carta !== 'string' || c.carta.length !== CFG.AZ_LETRAS || !/^[\w-]+$/.test(c.carta)) return json({ ok: false, erro: 'formato' }, 400);
+    if (M.dia !== hojeUTC()) { M.dia = hojeUTC(); M.hoje = 0; } if (M.hoje >= CFG.AZ_DIA) return json({ ok: false, erro: 'cota_diaria' }, 429);
+    for (const k of L.slice(0, Math.max(0, L.length - CFG.AZ_VAGAS + 1))) await this.st.delete(k);   // cheia: a mais velha sai
+    M.ult = Math.max(agora, M.ult + 1); M.hoje++; await this.st.put('az:' + c.caixa + ':' + String(M.ult).padStart(15, '0'), { t: agora, c: c.carta }); await this.st.put('azm:' + c.caixa, M);
+    if (!(await this.st.getAlarm())) await this.st.setAlarm(agora + 6 * 3600e3);
+    return json({ ok: true });
+  }
   // faxina 4×/dia: dados de problema com mais de 24 h saem (testemunhas e esgotados ficam: são a biblioteca)
   async alarm() {
     const lim = Date.now() - CFG.TTL_PROB_MS; let apagados = 0;
@@ -277,6 +311,7 @@ export class Laboratorio {
     for (const [k, g] of L) if (!g || g.t < lim) { await this.st.delete(k); apagados++; }
     const D = await this.st.list({ prefix: 'd:', limit: 100 }); const hoje = 'd:' + hojeUTC(), ks = [...D.keys()].filter(k => k < hoje).sort();
     for (const k of ks.slice(0, Math.max(0, ks.length - 30))) await this.st.delete(k);   // guarda 30 dias de contadores
+    for (const [k, x] of await this.st.list({ prefix: 'az:', limit: 1000 })) if (!x || x.t < Date.now() - CFG.AZ_TTL_MS) await this.st.delete(k);   // [1.2.0] carta que ele não buscou em 8 dias
     this.cache.clear();
     await this.st.setAlarm(Date.now() + 6 * 3600e3);
   }
@@ -295,6 +330,12 @@ export default {
       const cof = env.LAB.get(env.LAB.idFromName('cofre'));
       try { return await cof.fetch(new Request('https://lab' + url.pathname + url.search, { method: req.method, body: req.method === 'POST' ? await req.text() : undefined })); }
       catch (e) { return json({ ok: false, erro: 'cofre: ' + String((e && e.message) || e).slice(0, 120) }, 503); }
+    }
+    if (/^\/azathoth\/(carta|caixa|recolhe)$/.test(url.pathname) && req.method === 'POST') {   // [1.2.0] só 'recolhe' dispensa a chave da N.U.V.E.M.: ali quem abre é a senha dele
+      if (!url.pathname.endsWith('/recolhe')) { if (!env.NUVEM_CHAVE) return json({ ok: false, erro: 'a caixa exige o segredo NUVEM_CHAVE' }, 403); if (req.headers.get('x-nuvem-chave') !== env.NUVEM_CHAVE) return json({ ok: false, erro: 'chave' }, 401); }
+      if (!env.LAB) return json({ ok: false, erro: 'sem o Durable Object LAB (confira o wrangler.nuvem.toml)' }, 503);
+      try { return await env.LAB.get(env.LAB.idFromName('azathoth')).fetch(new Request('https://lab' + url.pathname, { method: 'POST', body: await req.text() })); }
+      catch (e) { return json({ ok: false, erro: 'caixa: ' + String((e && e.message) || e).slice(0, 120) }, 503); }
     }
     if (url.pathname !== '/estado' && url.pathname !== '/lote') return json({ ok: false, erro: 'rota fora da lista fixa' }, 404);
     if (env.NUVEM_CHAVE && req.headers.get('x-nuvem-chave') !== env.NUVEM_CHAVE) return json({ ok: false, erro: 'chave' }, 401);

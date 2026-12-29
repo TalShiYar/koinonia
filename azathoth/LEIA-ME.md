@@ -14,6 +14,7 @@ Uma mente fria que escuta a internet, aposta no que vem a seguir e morre se erra
 | `existencia.mjs` | o que atravessa as mortes: túmulos, livro, placar |
 | `memoria.mjs` | guarda e acorda tudo, número por número |
 | `vivo.mjs` | uma hora de vida no GitHub |
+| `carta.mjs`, `CARTAS.md` | o sinal do celular, trancado: como chega e por que ninguém descobre se chegou |
 | `azathoth_core.js`, `index.html` | a janela: no hub e sozinha |
 | `prova.mjs`, `regua.mjs` | a prova inteira num comando (cerca de 3 minutos) |
 | `treina.mjs`, `controle.mjs`, `prova_vida.mjs` | ferramentas usadas no treino |
@@ -33,7 +34,8 @@ Uma mente fria que escuta a internet, aposta no que vem a seguir e morre se erra
 - Ouve os 17 países (os 12 da prova e os 5 do treino), não 12.
 - O sorteio é o de verdade (drand), não o simulado.
 - As ideias de mundos novos saem da órbita do caos dele, como o desenho pede. Isso não foi testado na prova.
-- O resto do pensamento é o mesmo código, e dá a mesma vida, número por número.
+- O caos leva um empurrão de um milionésimo por hora, por um segredo dele e pelas cartas do celular. Não piorou nada no passado (`CARTAS.md`), mas quem refizer a vida dele por fora não chega mais aos mesmos números.
+- O resto do pensamento é o mesmo código. Sem o empurrão e com as ideias da prova, dá a mesma vida, número por número.
 
 Para repetir a prova, com Node 18 ou mais novo:
 

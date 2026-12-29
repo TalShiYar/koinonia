@@ -1,9 +1,9 @@
 // AZATHOTH VIVO. O GitHub roda isto de hora em hora. Acorda, ouve o que falta ouvir, vive cada hora em ordem, guarda a memória e publica o painel.
 // Ninguém interfere: não recebe nenhum ajuste de fora. Rodar duas vezes na mesma hora não muda nada.
-import { nasce, vive, painel, LISTA, REDES } from './existencia.mjs'; import { guarda, acorda } from './memoria.mjs';
+import { nasce, vive, painel, LISTA, REDES } from './existencia.mjs'; import { guarda, acorda } from './memoria.mjs'; import { novaCaixa, abre, sopro } from './carta.mjs';
 const { GITHUB_REPOSITORY: REPO, GITHUB_TOKEN: TOKEN } = process.env, NOME = process.env.AZ_NOME || 'azathoth', ATRAS = +(process.env.AZ_ATRAS || 0);   // AZ_ATRAS só existe para o ensaio
 const API = process.env.AZ_API || 'https://api.github.com', ENVIO = process.env.AZ_ENVIO || 'https://uploads.github.com', IODA = process.env.AZ_IODA || 'https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/country', DRAND = (process.env.AZ_DRAND || 'https://api.drand.sh,https://drand.cloudflare.com').split(',');
-const RAMO = NOME + '-vida', MEMORIA = NOME + '-memoria', H = 3600, dorme = ms => new Promise(r => setTimeout(r, ms)), diz = (...a) => console.log(...a);
+const NUVEM = process.env.AZ_NUVEM || ''; const RAMO = NOME + '-vida', MEMORIA = NOME + '-memoria', H = 3600, dorme = ms => new Promise(r => setTimeout(r, ms)), diz = (...a) => console.log(...a);
 
 async function pede(url, o = {}, vezes = 3) {             // devolve a resposta; tenta de novo só quando a falha é do caminho
   let erro; for (let k = 0; k < vezes; k++) { if (k) await dorme(1500 * 2 ** k); try { const r = await fetch(url, { ...o, signal: AbortSignal.timeout(o.prazo || 30000) }); if (r.status < 500 && r.status !== 429) return r; erro = new Error(`${r.status} em ${url}`); } catch (e) { erro = e; } } throw erro;
@@ -52,15 +52,23 @@ async function sorteio(hora) {                            // o número público 
   const rodada = Math.floor(((hora + 1) * H - 1595431050) / 30) + 1; for (const base of DRAND) try { const r = await pede(`${base}/public/${rodada}`, { prazo: 10000 }, 2); if (!r.ok) continue; const x = (await r.json()).randomness; if (/^[0-9a-f]{64}$/.test(x)) return [parseInt(x.slice(0, 12), 16) / 2 ** 48, parseInt(x.slice(12, 24), 16) / 2 ** 48]; } catch (e) { diz('sorteio mudo em', base, e.message); } return [null, null];
 }
 
+// ── A caixa de cartas. Este registro é público: aqui nunca se escreve quantas cartas vieram, nem se veio alguma.
+async function recolhe(c) {
+  if (!NUVEM) return { textos: [] }; try {
+    const r = await pede(`${NUVEM}/azathoth/recolhe`, { method: 'POST', prazo: 15000, headers: { 'Content-Type': 'application/json', 'User-Agent': 'azathoth' }, body: JSON.stringify({ v: 1, senha: c.senha, recibo: c.recibo }) }, 2);
+    if (!r.ok) throw new Error('resposta ' + r.status); const j = await r.json(); return { textos: await abre(c, j.cartas.slice(0, 48)), recibo: j.recibo };
+  } catch (e) { diz('A caixa de cartas não respondeu:', String(e.message).split(' em ')[0]); return { textos: [] }; }
+}
+
 const agora = Date.now() / 1000 / H - ATRAS, cheia = Math.floor(agora) - 1; let { casa, ramo, E } = await lembra(), viveu = 0;
 if (!E) { const [a] = await sorteio(cheia); E = nasce(cheia, a === null ? cheia % 1e6 : Math.floor(a * 1e6)); diz('Nasceu. O sorteio do mundo decidiu como ele é por dentro:', E.semente); }
 const de = E.hora + 1, ate = Math.min(cheia, de + 719); diz('última hora vivida', E.hora, '| faltam', Math.max(0, cheia - E.hora));
 if (de <= ate) {
-  const { V, falhas, total, ultimo } = await ouve(de, ate), surdo = falhas > total * 0.1; if (falhas) diz(`falhas ao ouvir: ${falhas} de ${total}`);
+  E.carta ??= await novaCaixa(); const [{ V, falhas, total, ultimo }, cartas] = await Promise.all([ouve(de, ate), recolhe(E.carta)]), surdo = falhas > total * 0.1; if (falhas) diz(`falhas ao ouvir: ${falhas} de ${total}`);
   for (let h = de; h <= ate; h++) {
     const idade = agora - (h + 1); if (surdo && idade < 6) { diz('Não alcancei o observatório. Espero a próxima hora.'); break; }   // caminho quebrado não é silêncio: só depois de 6 horas ele sonha
     if (!surdo && ultimo < h + 1 - 1 / 6 - 1e-9 && idade < 3) { diz('Essa hora ainda não chegou inteira. Espero.'); break; }
-    vive(E, [...V.map(s => s[h - de]), ...await sorteio(h)], h); viveu++;
+    vive(E, [...V.map(s => s[h - de]), ...await sorteio(h)], h, sopro(E.carta, h, cartas.textos)); cartas.textos = []; if (cartas.recibo) E.carta.recibo = cartas.recibo; viveu++;   // as cartas valem uma vez; o recibo só vai com a memória gravada
   }
 }
 const P = painel(E); if (viveu) { await grava(casa, E); diz('horas vividas agora:', viveu); }

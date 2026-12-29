@@ -40,9 +40,9 @@ Escrito em 2026-12-29, a partir de oito rodadas de perguntas. O que está em **n
 - A régua das descobertas está em `REGUA_DESCOBERTAS.md`.
 - O módulo `azathoth_core.js` do hub **vira a janela**. Nenhuma criatura nasce mais com esse núcleo.
 
-## Fica para uma segunda etapa
+## A segunda etapa
 
-- Os sinais de rede do aparelho do criador, **cifrados**, só para agitar o caos. Nunca como alvo de previsão, porque a previsão é pública.
+- Os sinais de rede do aparelho do criador, **cifrados**, só para agitar o caos. Nunca como alvo de previsão, porque a previsão é pública. Está em `CARTAS.md`.
 
 ## O que veio do código antigo
 
