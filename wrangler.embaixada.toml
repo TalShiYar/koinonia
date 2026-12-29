@@ -1,0 +1,16 @@
+# EMBAIXADA — a porta das visitas do Claude ao mundo. Banco D1 no plano grátis; nenhum segredo guardado aqui.
+name = "embaixada"
+main = "embaixada/embaixada_worker.js"
+compatibility_date = "2026-11-11"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "embaixada"
+database_id = "PREENCHER_AO_CRIAR"
+
+[[services]]
+binding = "NUVEM"
+service = "nuvem"
+
+[triggers]
+crons = ["41 5 * * *"]   # uma vez por dia apaga visitas com mais de 24 horas
