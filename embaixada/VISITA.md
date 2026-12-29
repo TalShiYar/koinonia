@@ -41,7 +41,7 @@ async () => {
 }
 ```
 
-`ultimoPassoHa` maior que 30 s quer dizer que o celular saiu do hub ou perdeu a internet: espere, não mande nada.
+`ultimoPassoHa` maior que 30 s quer dizer que o celular saiu do hub ou perdeu a internet: espere, não mande nada. É o normal logo depois do "entra", porque a página para enquanto o dono está no aplicativo do Claude: diga a ele para voltar ao hub e repita a olhada por até 10 minutos. A visita se encerra sozinha aos 45 minutos.
 
 ## Mandar ordens
 
