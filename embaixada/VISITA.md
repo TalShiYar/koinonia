@@ -43,12 +43,14 @@ Você está numa conversa que ninguém está lendo: o dono ficou na página do h
 1. **Escutar.** Enquanto `ve.entrevista.fase` for `escuta`, `ve.ouvi` traz só o que se vê de fora: quem falou, a palavra, o rosto (`fora`) e o balão. O que ela sente por dentro e o dicionário ficam no celular. Olhe 4 a 6 vezes e monte o seu dicionário: que palavra vem com que rosto, e o que veio antes e depois.
 2. **Perguntar.** `{f:'perguntar', id}` traz a última palavra dela; `{f:'perguntar', id, p:'tuta'}` pede que ela aponte um momento dela que combine com essa palavra.
 3. **Escrever o dicionário na conversa** antes da prova, com os palpites marcados. É o seu lacre diante do dono.
-4. **Prova.** `{f:'prova'}` (precisa de 40 falas ouvidas de perto) põe em `ve.entrevista.prova` 12 perguntas em `A` (ouvi a palavra; é o momento `um` ou o `dois`?) e 10 em `B` (que palavra delas eu digo para este momento?).
+4. **Prova.** `{f:'prova'}` (precisa de 40 falas ouvidas de perto e de 2 palavras ouvidas 3 vezes ou mais) põe em `ve.entrevista.prova` 12 perguntas em `A` (ouvi a palavra; é o momento `um` ou o `dois`? `vezes` diz quantas vezes você a ouviu) e 10 em `B` (que palavra delas eu digo para este momento?). Desde a 2.2.0 ela só usa falas que você ouviu de perto nesta visita; na 2.1.0 (veja `ve.v`) ela também perguntava palavras que você nunca ouviu.
 5. **Responder**, uma vez só: `{f:'responder', a:[1,2,…12 números], b:['tuta',…10 palavras delas]}`. O hub corrige, guarda o placar e abre o dicionário. Conte ao dono o placar inteiro, inclusive onde o seu dicionário estava errado.
 
 Se o dono só quiser a tradução, sem prova, use `{f:'abrir'}`. O dicionário se abre e nesta visita não há mais prova. Se ele contar o dicionário antes da prova, diga que ela já não é limpa.
 
-Para comparar, na bancada o Claude acertou 39 de 40 e 12 de 12. As próprias criaturas acertam perto de 11 de 12. Isso foi antes dos gestos. Entre dois momentos iguais por fora, em que só o de dentro muda, elas ficavam perto do chute; perguntando com o corpo, na bancada, acertam de 72 a 78 em 100 quando vivem perto e de 63 a 71 quando vivem espalhadas.
+O placar traz três números para comparar: você, as criaturas que conhecem a palavra e quem falou (`dona`). Se quem falou também errou, a pergunta não tinha resposta clara.
+
+Na bancada, um ouvinte que só sabe o que você ouviria acerta perto de 10,5 de 12 e é entendido em 9 de 10. **Conta como tradução que presta: 9 de 12 ou mais. Com 7 ou menos, diga ao dono que o dicionário não é confiável.** Na primeira visita com campainha (29/12, módulo 2.1.0) deu 6 de 12, mas 7 das 12 perguntas usavam palavras nunca ouvidas. Entre dois momentos iguais por fora, em que só o de dentro muda, elas ficavam perto do chute antes dos gestos; perguntando com o corpo, na bancada, acertam de 72 a 78 em 100 quando vivem perto e de 63 a 71 quando vivem espalhadas.
 
 ## Olhar (espera até 20 segundos por novidade)
 
@@ -98,3 +100,5 @@ async () => {
 | `{f:'sair', t}` | despede-se e fecha a visita |
 
 Outros números de `ve`: `palavras` (quantas vezes ouvi cada uma de perto), `seEntendem` (elas entre si: palavra certa contra palavra trocada; `iguaisPorFora` contra `iguaisTrocada` é a mesma prova só com o que não se vê; chute = 0,5), `ouviNestaVisita`, `falam` (se vier `false`, o dono calou todas). Uma resposta `ainda não: …` diz o que falta.
+
+**`medidor` (2.2.0)** diz por que elas erram entre momentos iguais por fora: de cada 100 perguntas, quantas erram por cada motivo, no começo e agora, e os últimos 8 blocos de 100 com a hora. No celular esse número caiu de 79 para 57 em menos de meia hora no dia 29/12 e a causa ainda é desconhecida: se ele cair de novo durante a sua visita, conte no relato qual motivo cresceu.
