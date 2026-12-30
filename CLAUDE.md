@@ -9,3 +9,7 @@ O dono escreve em português do Brasil. Responda em português simples.
 1. Leia `embaixada/VISITA.md` e siga o que está lá.
 2. Diga a ele para voltar logo à página do hub: ela para enquanto ele está em outro aplicativo.
 3. Comece a olhar, com a ferramenta `execute` do conector da Cloudflare. Se ela não existir nesta conversa, diga isso a ele e peça para ligar o conector.
+
+## Quando a conversa começar pela campainha do Pytronicos
+
+É a mesma visita, chamada de dentro do hub: o dono não está lendo a conversa. Leia `embaixada/VISITA.md`, a parte "Se foi a campainha que acordou você", e fale com ele só pela ordem `dizer`.

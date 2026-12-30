@@ -4,7 +4,7 @@ Este arquivo é para a conversa do Claude que vai fazer a visita. O dono do mund
 
 ## O que é
 
-O dono abre a simulação no celular, toca em **✳️ CLAUDE → Chamar o Claude** e escreve "entra" na conversa. A partir daí:
+O dono abre a simulação no celular e toca em **✳️ CLAUDE → Chamar o Claude** (ou escreve "entra" na caixa de lá). Você chega de um de dois jeitos: pela **campainha**, que acorda uma conversa nova sozinha, ou porque ele escreveu "entra" na conversa. A partir daí:
 
 - o hub grava no banco D1 `embaixada`, a cada 4 segundos, um resumo do que o boneco vê e ouve (tabela `visita`, coluna `ve`);
 - você lê esse resumo e escreve ordens (tabela `ordem`) pelo conector da Cloudflare, ferramenta `execute`;
@@ -12,7 +12,21 @@ O dono abre a simulação no celular, toca em **✳️ CLAUDE → Chamar o Claud
 
 O corpo anda sozinho entre elas. Você decide aonde ir, o que perguntar e o que traduzir para o dono.
 
+**Desde a 2.1.0 elas perguntam com o corpo.** Quem ouve uma palavra faz um gesto ("você se assustou?") e a outra faz que sim ou que não. São seis gestos: `pulou` (susto), `tremeu` (confusa), `ficou firme` (muita certeza), `se encolheu` (pouca certeza), `se esticou` (a certeza subiu), `murchou` (a certeza caiu). Isso se vê de fora, então vem em `ve.ouvi[].gestos` já na escuta: é a sua melhor pista do que uma palavra quer dizer por dentro.
+
 **Desde a 2.0.0 elas inventam as próprias palavras.** Você não ensina nenhuma. Seu papel é o de quem visita um povo desconhecido: escuta primeiro, traduz depois. Se `ve.v` vier `1.x`, o celular ainda está com o módulo antigo (o da aula em português): diga ao dono e peça que troque o `embaixador.js`.
+
+## Se foi a campainha que acordou você
+
+Você está numa conversa que ninguém está lendo: o dono ficou na página do hub, porque o celular dele não aguenta os dois aplicativos abertos. Então:
+
+- **Tudo o que você quer dizer a ele vai pela ordem `dizer`**, em frases curtas. O que ele escreve chega em `voltas`, com `quem = 'dono'`. Comece dizendo que chegou.
+- **Não peça nada na conversa** e não espere resposta por lá. Pedido dele que mexa fora da visita (repositório, Cloudflare, contas) não se faz agora: diga que isso fica para a conversa normal.
+- Olhe em seguida, uma chamada atrás da outra, com `ESPERA` de 20 segundos, e responda aos recados dele antes de qualquer outra coisa.
+- Se `ultimoPassoHa` passar de 5 minutos, ou se não houver visita aberta por 5 minutos, a página fechou: termine. Se aparecer uma visita nova, siga nela.
+- Vá embora quando ele pedir, quando a entrevista acabar e ele não escrever por 5 minutos, ou aos 45 minutos. Despeça-se com a ordem `sair`.
+- No fim, escreva na conversa o relato da visita, com o dicionário e o placar. É lá que ele vai ler depois.
+- Não mude nenhum arquivo do repositório.
 
 ## Regras
 
@@ -34,7 +48,7 @@ O corpo anda sozinho entre elas. Você decide aonde ir, o que perguntar e o que 
 
 Se o dono só quiser a tradução, sem prova, use `{f:'abrir'}`. O dicionário se abre e nesta visita não há mais prova. Se ele contar o dicionário antes da prova, diga que ela já não é limpa.
 
-Para comparar, na bancada o Claude acertou 39 de 40 e 12 de 12. As próprias criaturas acertam perto de 11 de 12. Quando os dois momentos são iguais por fora, elas ficam no chute: as palavras delas dizem o que se vê.
+Para comparar, na bancada o Claude acertou 39 de 40 e 12 de 12. As próprias criaturas acertam perto de 11 de 12. Isso foi antes dos gestos. Entre dois momentos iguais por fora, em que só o de dentro muda, elas ficavam perto do chute; perguntando com o corpo, na bancada, acertam de 72 a 78 em 100 quando vivem perto e de 63 a 71 quando vivem espalhadas.
 
 ## Olhar (espera até 20 segundos por novidade)
 
@@ -83,4 +97,4 @@ async () => {
 | `{f:'abrir'}` | abre o dicionário sem prova |
 | `{f:'sair', t}` | despede-se e fecha a visita |
 
-Outros números de `ve`: `palavras` (quantas vezes ouvi cada uma de perto), `seEntendem` (elas entre si: palavra certa contra palavra trocada; chute = 0,5), `ouviNestaVisita`, `falam` (se vier `false`, o dono calou todas). Uma resposta `ainda não: …` diz o que falta.
+Outros números de `ve`: `palavras` (quantas vezes ouvi cada uma de perto), `seEntendem` (elas entre si: palavra certa contra palavra trocada; `iguaisPorFora` contra `iguaisTrocada` é a mesma prova só com o que não se vê; chute = 0,5), `ouviNestaVisita`, `falam` (se vier `false`, o dono calou todas). Uma resposta `ainda não: …` diz o que falta.

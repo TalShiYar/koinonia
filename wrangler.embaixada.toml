@@ -1,7 +1,8 @@
-# EMBAIXADA — a porta das visitas do Claude ao mundo. Banco D1 no plano grátis; nenhum segredo guardado aqui.
+# EMBAIXADA — a porta das visitas do Claude ao mundo. Banco D1 no plano grátis. O segredo da campainha (CHAMA_TOKEN) fica só no painel da Cloudflare, nunca aqui.
 name = "embaixada"
 main = "embaixada/embaixada_worker.js"
 compatibility_date = "2026-11-11"
+keep_vars = true
 
 [[d1_databases]]
 binding = "DB"
@@ -14,3 +15,6 @@ service = "nuvem"
 
 [triggers]
 crons = ["41 5 * * *"]   # uma vez por dia apaga visitas com mais de 24 horas
+
+# Campainha: CHAMA_URL (endereço da tarefa) e CHAMA_TOKEN (segredo) são postos no Worker. Sem eles a porta abre e só não toca.
+# Banco criado antes da 1.1.0: ALTER TABLE visita ADD COLUMN tocou INTEGER;
