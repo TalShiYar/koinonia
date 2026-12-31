@@ -226,3 +226,11 @@ O pedido: "Eu quero essas 3 coisas grandes, faça seu melhor, não aceito menos"
 - `logica.mm` e `cume.mm`: a lógica da `set.mm` (2 688 teoremas) e, no cume, a Hipótese de Riemann escrita e bem formada.
 - `provador.js` e `provas.js`: as provadoras e a janela 🧩 Provas, com o juiz.
 - Placar lacrado: 3 de 6. Detalhes em `provas/RESULTADOS_PROVAS.md`.
+
+## 3ª rodada (MILENIO-R3): a régua dos mantenedores e a comida trancada
+
+O operador disse "Sim e sim": mandar as vitórias para a `set.mm` e ligar a escada à vida das criaturas.
+- **A régua.** O juiz (`metamath.js` 1.1.0) mede a prova comprimida do jeito do `metamath.exe`. Pela régua certa, a bancada achou 52 provas menores na lógica proposicional.
+- **O pacote para a `set.mm`.** Está em `provas/setmm/`, com 53 provas conferidas pelo `metamath.exe` e pelo `metamath-knife`. Falta o nome de quem assina e o fork.
+- **A comida trancada.** As criaturas provam, pagam o pensar e comem o degrau que provam (`provas.js` 1.1.0). A biblioteca do povo dobrou o acerto no mundo de brinquedo; a herança da mãe não ajudou.
+- Detalhes em `provas/RESULTADOS_PROVAS.md`, seção 7, e na entrada D-2026-12-31-07.

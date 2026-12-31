@@ -1,0 +1,387 @@
+[
+ {
+  "rotulo": "imim12i",
+  "prova_normal": "wph wps wps wch wi wch wth imim12i.1 wps wch wi id imim12i.2 syl56",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": [
+   "(Proof shortened by Mel L. O'Cat, 29-Oct-2011.)"
+  ]
+ },
+ {
+  "rotulo": "com35",
+  "prova_normal": "wph wps wta wch wth wet wph wps wch wta wth wet wi wph wps wch wth wta wet com5.1 com45 com34 com45",
+  "letras_antes": 43,
+  "letras_depois": 42,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "pm2.86i",
+  "prova_normal": "wph wps wi wph wch wps pm2.86i.1 wps wph ax-1 syl11",
+  "letras_antes": 30,
+  "letras_depois": 29,
+  "selos_antes": [
+   "(Proof shortened by Wolf Lammen, 3-Apr-2013.)"
+  ]
+ },
+ {
+  "rotulo": "pm2.24ii",
+  "prova_normal": "wph wps pm2.24ii.1 wph wn wps wn pm2.24ii.2 a1i mt4",
+  "letras_antes": 26,
+  "letras_depois": 25,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "notnotd",
+  "prova_normal": "wps wn wps wph wps wn id notnotd.1 nsyl3",
+  "letras_antes": 27,
+  "letras_depois": 25,
+  "selos_antes": [
+   "(Revised by Wolf Lammen, 27-Mar-2021.)"
+  ]
+ },
+ {
+  "rotulo": "conax1k",
+  "prova_normal": "wch wps wph wps wi wch wps wph ax1w con3rr3",
+  "letras_antes": 32,
+  "letras_depois": 30,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "pm2.521g",
+  "prova_normal": "wph wps wi wch wps wch wi wph wps wch jarr jarli",
+  "letras_antes": 35,
+  "letras_depois": 30,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "pm2.01i",
+  "prova_normal": "wph wph wn pm2.01i.1 wph wn id pm2.61i",
+  "letras_antes": 33,
+  "letras_depois": 26,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "peirce",
+  "prova_normal": "wph wps wi wph wi wph wph wps wph jarl pm2.18d",
+  "letras_antes": 32,
+  "letras_depois": 31,
+  "selos_antes": [
+   "(Proof shortened by Wolf Lammen, 9-Oct-2012.)"
+  ]
+ },
+ {
+  "rotulo": "looinv",
+  "prova_normal": "wph wps wi wps wps wph wi wph wi wph wps wps wph wi pm2.521g2 wps wph pm2.27 ja",
+  "letras_antes": 46,
+  "letras_depois": 45,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "ibir",
+  "prova_normal": "wph wps wph wph id ibir.1 mpbird",
+  "letras_antes": 23,
+  "letras_depois": 21,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "3bitr4i",
+  "prova_normal": "wch wph wth 3bitr4i.2 wth wps wph 3bitr4i.3 3bitr4i.1 bitr4i bitr4i",
+  "letras_antes": 28,
+  "letras_depois": 22,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "imp5d",
+  "prova_normal": "wph wps wa wch wth wta wet wph wps wch wth wta wet wi wi wi imp5.1 imp imp4b",
+  "letras_antes": 40,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "ancoms",
+  "prova_normal": "wph wps wch wph wps wch ancoms.1 ex impcom",
+  "letras_antes": 24,
+  "letras_depois": 23,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "pm3.41",
+  "prova_normal": "wph wch wi wph wch wps wph wch wi id adantrd",
+  "letras_antes": 29,
+  "letras_depois": 28,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "pm3.42",
+  "prova_normal": "wps wch wi wps wch wph wps wch wi id adantld",
+  "letras_antes": 29,
+  "letras_depois": 28,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simplbi",
+  "prova_normal": "wph wps wch wa wps simplbi.1 wps wch simpl sylbi",
+  "letras_antes": 31,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simprbi",
+  "prova_normal": "wph wps wch wa wch simprbi.1 wps wch simpr sylbi",
+  "letras_antes": 31,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "ancrd",
+  "prova_normal": "wph wps wch wps ancrd.1 wps id jca2",
+  "letras_antes": 22,
+  "letras_depois": 20,
+  "selos_antes": [
+   "(Proof shortened by Wolf Lammen, 1-Nov-2012.)"
+  ]
+ },
+ {
+  "rotulo": "anim1d",
+  "prova_normal": "wph wps wch wth wth anim1d.1 wth id anim12d1",
+  "letras_antes": 26,
+  "letras_depois": 25,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "anim12ci",
+  "prova_normal": "wch wth wps wth wps wa wph anim12i.2 anim12i.1 wth wps wa id syl2anr",
+  "letras_antes": 35,
+  "letras_depois": 31,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "mpan",
+  "prova_normal": "wps wph wps wch mpan.1 wps id mpan.2 sylancr",
+  "letras_antes": 25,
+  "letras_depois": 24,
+  "selos_antes": [
+   "(Proof shortened by Wolf Lammen, 7-Apr-2013.)"
+  ]
+ },
+ {
+  "rotulo": "biantr",
+  "prova_normal": "wph wps wb wph wps wch wps wb wch wph wps wb id wch wps bicom1 sylan9bb",
+  "letras_antes": 44,
+  "letras_depois": 42,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "abab",
+  "prova_normal": "wph wps wph wps wb wph wps pm5.501 pm5.32i",
+  "letras_antes": 102,
+  "letras_depois": 32,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "exmidd",
+  "prova_normal": "wph wps wps wn wph wps wn idd orrd",
+  "letras_antes": 28,
+  "letras_depois": 25,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "orsild",
+  "prova_normal": "wph wps wps wch wo orsild.1 wph wps wch animorrl mtand",
+  "letras_antes": 53,
+  "letras_depois": 33,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "orsird",
+  "prova_normal": "wph wch wps wch wo orsild.1 wph wch wps animorr mtand",
+  "letras_antes": 53,
+  "letras_depois": 32,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "bianir",
+  "prova_normal": "wps wph wb wps wph wps wph wb id biimparc",
+  "letras_antes": 30,
+  "letras_depois": 28,
+  "selos_antes": [
+   "(Proof shortened by Roger Witte, 17-Aug-2020.)"
+  ]
+ },
+ {
+  "rotulo": "simp1l",
+  "prova_normal": "wph wch wth wph wps wph wch wth simp1 3adant1r",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1r",
+  "prova_normal": "wps wch wth wps wph wps wch wth simp1 3adant1l",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2l",
+  "prova_normal": "wph wps wth wps wch wph wps wth simp2 3adant2r",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2r",
+  "prova_normal": "wph wch wth wch wps wph wch wth simp2 3adant2l",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3l",
+  "prova_normal": "wph wps wch wch wth wph wps wch simp3 3adant3r",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3r",
+  "prova_normal": "wph wps wth wth wch wph wps wth simp3 3adant3l",
+  "letras_antes": 32,
+  "letras_depois": 29,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1l1",
+  "prova_normal": "wph wps wch w3a wta wet wph wth wph wps wch wta wet simp11 3adant1r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1l2",
+  "prova_normal": "wph wps wch w3a wta wet wps wth wph wps wch wta wet simp12 3adant1r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1l3",
+  "prova_normal": "wph wps wch w3a wta wet wch wth wph wps wch wta wet simp13 3adant1r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1r1",
+  "prova_normal": "wph wps wch w3a wta wet wph wth wph wps wch wta wet simp11 3adant1l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1r2",
+  "prova_normal": "wph wps wch w3a wta wet wps wth wph wps wch wta wet simp12 3adant1l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp1r3",
+  "prova_normal": "wph wps wch w3a wta wet wch wth wph wps wch wta wet simp13 3adant1l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2l1",
+  "prova_normal": "wta wph wps wch w3a wet wph wth wta wph wps wch wet simp21 3adant2r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2l2",
+  "prova_normal": "wta wph wps wch w3a wet wps wth wta wph wps wch wet simp22 3adant2r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2l3",
+  "prova_normal": "wta wph wps wch w3a wet wch wth wta wph wps wch wet simp23 3adant2r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2r1",
+  "prova_normal": "wta wph wps wch w3a wet wph wth wta wph wps wch wet simp21 3adant2l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2r2",
+  "prova_normal": "wta wph wps wch w3a wet wps wth wta wph wps wch wet simp22 3adant2l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp2r3",
+  "prova_normal": "wta wph wps wch w3a wet wch wth wta wph wps wch wet simp23 3adant2l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3l1",
+  "prova_normal": "wta wet wph wps wch w3a wph wth wta wet wph wps wch simp31 3adant3r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3l2",
+  "prova_normal": "wta wet wph wps wch w3a wps wth wta wet wph wps wch simp32 3adant3r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3l3",
+  "prova_normal": "wta wet wph wps wch w3a wch wth wta wet wph wps wch simp33 3adant3r",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3r1",
+  "prova_normal": "wta wet wph wps wch w3a wph wth wta wet wph wps wch simp31 3adant3l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3r2",
+  "prova_normal": "wta wet wph wps wch w3a wps wth wta wet wph wps wch simp32 3adant3l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "simp3r3",
+  "prova_normal": "wta wet wph wps wch w3a wch wth wta wet wph wps wch simp33 3adant3l",
+  "letras_antes": 42,
+  "letras_depois": 39,
+  "selos_antes": []
+ },
+ {
+  "rotulo": "3albii",
+  "prova_normal": "wph vz wal wps vz wal vx vy wph wps vz albii.1 albii 2albii",
+  "letras_antes": 39,
+  "letras_depois": 35,
+  "selos_antes": []
+ }
+]

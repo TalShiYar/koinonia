@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/metamath.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  O NÚCLEO DE PROVAS — um verificador Metamath completo, em JavaScript, sem dependências (31/12/2026) · v1.0.0
+//  O NÚCLEO DE PROVAS — um verificador Metamath completo, em JavaScript, sem dependências (31/12/2026) · v1.1.0
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Um fiscal de dominó. Cada peça é um axioma ou um teorema já aceito. Uma prova é uma fila de peças; o fiscal só olha
@@ -24,10 +24,17 @@
 //   b.verificar(rotulo)                              // { ok, erro, passos, tamanho } · tamanho = passos distintos
 //   b.verificarTudo()                                // { teoremas, ok, falhas: [[rótulo, erro]], incompletas }
 //   b.checarProva(alvo, rotulos)                     // o JUIZ: confere uma prova nova (lista de rótulos) do teorema alvo
+//   b.tamanhoComprimido(n, passos)                   // a régua dos mantenedores: letras da prova comprimida canônica
+//
+//  1.1.0 (31/12/2026, MILENIO-R3): a vitória passa a usar a régua dos mantenedores da set.mm. A 1.0.0 contava os passos do
+//   formato normal, com os passos que só escrevem fórmulas (wph, wi…). Medido com o metamath.exe oficial, 11 das 23 "vitórias"
+//   ficavam iguais ou MAIORES na prova comprimida que a set.mm guarda. Agora vence quem tem a prova comprimida canônica
+//   (a mesma conta do MINIMIZE_WITH do metamath.exe) estritamente menor, sem axioma nem definição a mais. A conta bate
+//   letra por letra com o metamath.exe (veja RESULTADOS_PROVAS.md).
 //   b.texto(rotulo)                                  // o enunciado em texto
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-export const MM_VERSAO = '1.0.0';
+export const MM_VERSAO = '1.1.0';
 
 export class BaseMM {
   constructor() {
@@ -234,9 +241,13 @@ export class BaseMM {
     const r = this._rodar(n, passos, false, s.expr, s.dvAtivos);
     const h = this.verificar(n); r.humano = h.ok ? h.tamanho : null; r.humanoPassos = h.ok ? this._arvoreHumana(n) : null;
     if (r.ok) { const hu = this.fundamentos(n), meu = this.fundamentosDe(rotulos); r.fundamentosAMais = [...meu].filter(a => !hu.has(a)); }
-    // vence o humano: prova certa, ESTRITAMENTE menor no formato normal (todos os passos, sem guardar nenhum), não maior
-    // contando os passos repetidos uma vez só, e sem axioma ou definição que a humana não usa
-    r.venceHumano = !!(r.ok && r.humanoPassos && r.passos < r.humanoPassos && r.tamanho <= r.humano && !r.fundamentosAMais.length);
+    // a régua dos mantenedores: letras da prova comprimida canônica, a nova e a humana medidas do mesmo jeito
+    if (h.ok) { this._compHum ??= new Map(); if (!this._compHum.has(n)) this._compHum.set(n, this.tamanhoComprimido(n, this._decodificar(s).passos)); r.humanaComprimida = this._compHum.get(n); }
+    if (r.ok) r.comprimida = this.tamanhoComprimido(n, passos);
+    // a régua da 1.0.0 (só informação): menor no formato normal e não maior contando os repetidos uma vez
+    r.menorNoNormal = !!(r.ok && r.humanoPassos && r.passos < r.humanoPassos && r.tamanho <= r.humano);
+    // vence o humano: prova certa, prova comprimida ESTRITAMENTE menor que a humana, sem axioma ou definição que a humana não usa
+    r.venceHumano = !!(r.ok && r.humanaComprimida && r.comprimida < r.humanaComprimida && !r.fundamentosAMais.length);
     return r;
   }
 }
@@ -306,6 +317,47 @@ BaseMM.prototype._arvoreHumana = function (n) {
     let soma = 1; for (let j = 0; j < t.hyps.length; j++) soma += pilha.pop(); pilha.push(soma);
   }
   return pilha[0];
+};
+
+// A RÉGUA DOS MANTENEDORES: o tamanho, em letras, da prova comprimida canônica que o metamath.exe escreveria
+// (nmbrSquishProof + compressProof do metamath-exe; é o número de "bytes" que o MINIMIZE_WITH compara).
+// passos: como _decodificar devolve (números, 'Z', guardados negativos) ou uma lista normal de índices.
+// 1) a árvore vira um DAG; 2) cada subárvore com filhos que já apareceu vira uma referência à 1ª vez (que ganha um Z);
+// 3) os rótulos explícitos são ordenados por uso (mais usados ganham as letras curtas); 4) soma-se tudo.
+BaseMM.prototype.tamanhoComprimido = function (n, passos) {
+  const s = this.st[n], nos = [], chave = new Map(), pilha = [], guard = [];
+  for (const p of passos) {
+    if (p === 'Z') { guard.push(pilha[pilha.length - 1]); continue; }
+    if (p < 0) { pilha.push(guard[-p - 1]); continue; }
+    const t = this.st[p], k = (t.tipo === 'f' || t.tipo === 'e') ? 0 : t.hyps.length;
+    const filhos = k ? pilha.splice(pilha.length - k, k) : null;
+    const ch = k ? p + ':' + filhos.join(',') : '' + p;
+    let id = chave.get(ch); if (id === undefined) { id = nos.length; nos.push({ p, filhos }); chave.set(ch, id); }
+    pilha.push(id);
+  }
+  if (pilha.length !== 1) return null;
+  // emissão em pós-ordem; def: nó → passo da 1ª vez; ref: passos citados depois
+  const saida = [], def = new Map(), citados = new Set(), P = [[pilha[0], 0]];
+  while (P.length) {
+    const top = P[P.length - 1], no = nos[top[0]];
+    if (top[1] === 0) {
+      if (no.filhos && def.has(top[0])) { const d = def.get(top[0]); saida.push(-1 - d); citados.add(d); P.pop(); continue; }
+      if (no.filhos) { top[1] = 1; for (let i = no.filhos.length - 1; i >= 0; i--) P.push([no.filhos[i], 0]); continue; }
+    }
+    saida.push(no.p); if (no.filhos) def.set(top[0], saida.length - 1); P.pop();
+  }
+  const hyps = s.hyps, obrig = new Map(); for (let i = 0; i < hyps.length; i++) obrig.set(hyps[i], i);
+  const ordem = [], usos = new Map();
+  for (const x of saida) { if (x < 0) continue; if (!usos.has(x)) { usos.set(x, 0); if (!obrig.has(x)) ordem.push(x); } usos.set(x, usos.get(x) + 1); }
+  const ehHip = x => { const t = this.st[x].tipo; return t === 'f' || t === 'e'; };
+  const expl = ordem.filter(ehHip).concat(ordem.filter(x => !ehHip(x)));
+  const pos = new Map(); expl.map((x, i) => [x, i]).sort((a, b) => usos.get(b[0]) - usos.get(a[0]) || a[1] - b[1]).forEach(([x], i) => pos.set(x, hyps.length + i));
+  const locais = [...citados].sort((a, b) => a - b), posLocal = new Map(); locais.forEach((d, i) => posLocal.set(d, hyps.length + expl.length + i));
+  const nCar = lab => { let c = 1, i = Math.floor(lab / 20); while (i) { c++; i = Math.floor((i - 1) / 5); } return c; };
+  let letras = locais.length;   // um Z por passo citado
+  for (const x of saida) letras += nCar(x < 0 ? posLocal.get(-1 - x) : (obrig.has(x) ? obrig.get(x) : pos.get(x)));
+  let lista = 0; for (const x of expl) lista += this.st[x].rot.length; lista += Math.max(0, expl.length - 1);
+  return 2 + lista + 3 + letras;   // "( " + rótulos + " ) " + letras
 };
 
 function igual(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }

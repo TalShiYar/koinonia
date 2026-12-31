@@ -1,4 +1,4 @@
-// a bancada da escada de provas: node bancada_provas.mjs <set.mm> <de> <ate> <orcamento> <saida.json> [orcamentoTeste]
+// a bancada da escada de provas (desde a 1.1.0 do núcleo, vence quem tem a prova COMPRIMIDA menor): node bancada_provas.mjs <set.mm> <de> <ate> <orcamento> <saida.json> [orcamentoTeste]
 // · confere a base inteira com o núcleo
 // · trecho [de, ate): todo teorema não desencorajado é uma meta; 60% vistas, 40% guardadas (pelo mesmo hash do museu)
 // · prova cada meta com genes neutros (orçamento cheio) e registra provadas, vitórias estritas sobre a prova humana
@@ -25,7 +25,7 @@ for (const s of metas) {
   let j = null; if (r.prova) { j = b.checarProva(s.n, r.prova); if (!j.ok) recusas++; }
   const ok = !!(j && j.ok); linhas.push({ rot: s.rot, vista: vista(s), ok, enc: r.encaixes });
   if (ok && vista(s)) for (const t of new Set(r.prova)) { const k = b.rot.get(t), x = b.st[k]; if (x.tipo === 'a' || x.tipo === 'p') usados.set(t, (usados.get(t) || 0) + 1); }
-  if (ok && j.venceHumano) vencem.push({ rot: s.rot, prova: r.prova, passos: j.passos, humanoPassos: j.humanoPassos, tam: j.tamanho, hum: j.humano });
+  if (ok && j.venceHumano) vencem.push({ rot: s.rot, prova: r.prova, passos: j.passos, humanoPassos: j.humanoPassos, tam: j.tamanho, hum: j.humano, letras: j.comprimida, humana: j.humanaComprimida });
 }
 const tProva = (Date.now() - t0) / 1000;
 // o peso aprendido: a chance de a peça entrar na prova quando a ponta encaixa (Laplace), nas metas VISTAS
@@ -44,4 +44,4 @@ const res = { conf, trecho: [de, ate], metas: n, provadas: prov, taxa: +(prov / 
   duelo: { orcamento: ORC_T, neutro, aprendido: aprend, soNeutro: soN, soAprendido: soA, z: (soA + soN) ? +((soA - soN) / Math.sqrt(soA + soN)).toFixed(2) : 0 },
   segundos: tProva, vencedoras: vencem };
 fs.writeFileSync(saida, JSON.stringify(res, null, 1));
-console.log(JSON.stringify({ ...res, vencedoras: vencem.map(v => v.rot + ' ' + v.passos + '/' + v.humanoPassos) }));
+console.log(JSON.stringify({ ...res, vencedoras: vencem.map(v => v.rot + ' ' + v.letras + '/' + v.humana) }));

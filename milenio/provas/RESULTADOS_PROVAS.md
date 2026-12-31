@@ -1,4 +1,6 @@
-# Resultados: a escada de provas (MILENIO-R2, 31/12/2026)
+# Resultados: a escada de provas (MILENIO-R2 e R3, 31/12/2026)
+
+> **Aviso (R3).** As "vitórias" das seções 3 a 5 usavam a régua da 1.0.0: passos do formato normal, inclusive os que só escrevem fórmulas. Medidas no `metamath.exe` oficial, 11 das 23 ficavam iguais ou maiores na prova comprimida que a `set.mm` guarda. A régua certa e as 53 provas que passam nela estão na seção 7.
 
 O pedido: "Eu quero essas 3 coisas grandes, faça seu melhor, não aceito menos". As três coisas eram:
 1. uma linguagem de provas checada por máquina;
@@ -108,3 +110,68 @@ No celular, cada era é seguida de 30 s de descanso, e 400 eras levam umas 3 hor
 - **O-PROV-3**: mandar as vitórias para a `set.mm`? Elas são provas reais e menores de teoremas que já existem. Os mantenedores aceitam encurtamentos, mas têm regras de estilo que eu não conferi todas. Isso é decisão sua.
 - **O-PROV-4**: a escada não liga as provas à vida das criaturas (energia, comida). Ficou para você decidir.
 - **O-PROV-5**: uma confirmação nova do provador corrigido, num trecho ainda não rodado (a teoria dos conjuntos, depois do `ax-ext`), com pré-registro novo.
+
+## 7. Rodada 3 (MILENIO-R3): a régua dos mantenedores, as provas para a `set.mm` e a comida trancada
+
+O operador respondeu "Sim e sim" às duas decisões: mandar as vitórias aos mantenedores e ligar a escada à vida das criaturas.
+
+### 7.1 A régua dos mantenedores
+- **O que muda.** O juiz (`metamath.js` 1.1.0) passa a medir o tamanho da prova comprimida canônica: `nmbrSquishProof` mais `compressProof` do `metamath-exe`, o mesmo número de "bytes" que o `MINIMIZE_WITH` compara. Vence quem tem essa prova estritamente menor, sem axioma nem definição a mais.
+- **Conferência.** A conta em JavaScript bateu letra por letra com o `metamath.exe` em:
+  - 3 000 teoremas sorteados da `set.mm`, regravados com `save proof /compressed`: 3 000 iguais;
+  - as 46 provas medidas à mão (as 23 humanas e as 23 das criaturas).
+- **O núcleo depois da mudança:** 48 697 de 48 697 na `set.mm`, e o arquivo de mutações m11 continua com as mesmas 1 145 recusas que o `metamath-knife`.
+
+### 7.2 A bancada de novo, com a régua nova
+| trecho | provadas | vitórias (régua antiga) | vitórias (régua nova) |
+|---|---|---|---|
+| lógica proposicional (1 614 metas, 300 000 encaixes) | 837 | 21 | **52** |
+| lógica de predicados (671 metas) | 118 | 0 | 0 |
+
+A régua nova acha vitórias que a antiga não via: provas que não encurtam o formato normal, mas comprimem melhor. O `3albii` (14 contra 18) veio da confirmação de R2, antes da correção do provador, e também passa na régua nova (35 contra 39).
+
+### 7.3 O pacote para a `set.mm` (`setmm/`)
+53 provas: 52 proposicionais e o `3albii`. Todas passaram por:
+| teste | resultado |
+|---|---|
+| `metamath.exe`, receita do CONTRIBUTING.md (`/rewrap`, `save proof */compressed/fast`, `verify markup */file_skip/top_date_skip`, `verify proof *`) | 0 avisos; todas as provas passam |
+| `metamath-knife` 0.3.9 | 0 diagnósticos |
+| tamanho no arquivo, antes e depois | as 53 menores; 1 976 para 1 734 letras (−242) |
+| `show trace_back /axioms` | mesmos axiomas e definições nas 53 |
+| arquivo `discouraged` regenerado | idêntico |
+| "(Proof modification is discouraged.)" | em nenhuma |
+
+A maior é o `abab`, de 102 para 32 letras. Da régua antiga, 12 das 23 entraram; as outras 11 ficaram de fora porque não eram menores na prova comprimida.
+
+### 7.4 A comida trancada (`provas.js` 1.1.0)
+- As criaturas do mundo provam. Treinar custa 1 de energia, e acertar devolve 3.
+- Tentar um degrau custa 4. Provar dá a ração trancada (40), e vencer a prova humana dá um banquete (150).
+- Ninguém é chamado nem levado abaixo de 50, e ninguém passa do teto.
+- A filha herda os genes e metade do caderno da mãe. A **biblioteca do povo** junta as tentativas de todas.
+- 1 criatura em 4 não herda nem lê a biblioteca (comparação).
+
+**Bancada (exploração), num mundo de brinquedo** (12 criaturas no começo, metabolismo, comida ao acaso, parto com 45 % do teto, teto de 40 criaturas), 6 sementes de 400 eras. Cada linha é a média das 6.
+
+| versão | população | nascimentos | mortes | energia ganha na escada | gasta | degraus provados | acerto no treino: lê e herda / comparação | z na 2ª metade |
+|---|---|---|---|---|---|---|---|---|
+| sem a comida (as provadoras do módulo) | 9,1 | 42 | 73 | — | — | 149 | — | — |
+| comida e herança de metade | 9,7 | 97 | 135 | 4 699 | 3 214 | 110 | 9,3 % / 9,5 % | −2,0; 0,7; −1,0; −0,5; 1,4; 0,4 |
+| comida e herança inteira | 10,1 | 102 | 143 | 4 725 | 3 181 | 110 | 8,6 % / 8,6 % | −0,2; −0,2; −2,3; 0,2; −0,3; 0,4 |
+| **comida, metade e biblioteca do povo (a entregue)** | **10,6** | **104** | **136** | **5 594** | **3 374** | **127** | **20,2 % / 8,7 %** | **2,8; 3,7; 3,1; 2,0; 3,9; 2,4** |
+
+**Leitura:**
+- **A biblioteca funciona e a herança não.** Herdar o caderno da mãe, pela metade ou inteiro, não mudou o acerto, porque cada criatura vive pouco e tenta poucas vezes. A biblioteca do povo mais que dobrou o acerto, com z de 2,0 a 3,9 nas 6 sementes. Foi isto que entrou.
+- **Com a comida, o mundo gira mais rápido.** Os nascimentos foram 2,5 vezes os do mundo sem ela, a população média subiu de 9,1 para 10,6, e as mortes subiram também. Quem prova come, e quem come pare.
+- **As criaturas são piores matemáticas que as provadoras do módulo:** 127 degraus contra 149. As 8 do módulo nunca morrem e escolhem sempre a melhor. As criaturas morrem e recomeçam, mas comem o que provam.
+- **Nenhuma criatura foi levada abaixo de 50 pela escada:** 0 violações em todas as rodadas, contadas a cada mexida na energia.
+- **Custo.** A maior fatia foi de 14,5 ms (Node, máquina livre), e o que fica guardado no aparelho ocupa 206 KB.
+
+Isto é um mundo de brinquedo: ele não tem o cérebro, a física e os 500 módulos do hub. O que vale é o celular (seção 7.5).
+
+### 7.5 Previsões para o celular (MILENIO-R3)
+| id | bate se | não bate se |
+|---|---|---|
+| P-VIDA-1 | em 60 eras com criaturas, pelo menos 1 linha "COMIDA" nos eventos | nenhuma |
+| P-VIDA-2 | depois de 300 tentativas de treino de cada lado, o grupo com a biblioteca acerta mais que o de comparação, com z ≥ 2 | z < 2 |
+| P-VIDA-3 | a escada alimenta mais do que cobra: "energia ganha" maior que "gasta" depois de 100 eras com criaturas | menor ou igual |
+| P-VIDA-4 | a maior fatia continua ≤ 40 ms no celular | acima |

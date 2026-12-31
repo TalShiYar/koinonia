@@ -1,0 +1,467 @@
+1240c1240,1241
+<        12-Mar-1993.)  (Proof shortened by Mel L. O'Cat, 29-Oct-2011.) $)
+---
+>        12-Mar-1993.)  (Proof shortened by Mel L. O'Cat, 29-Oct-2011.)  (Proof
+>        shortened by NOME, 31-Dec-2026.) $)
+1242c1243
+<       ( wi imim2i syl5 ) ABBCGDECDBFHI $.
+---
+>       ( wi id syl56 ) ABBCGZCDEJHFI $.
+1543c1544,1545
+<        by Jeff Hankins, 28-Jun-2009.) $)
+---
+>        by Jeff Hankins, 28-Jun-2009.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+1545c1547
+<       ( wi com34 com45 ) ABDECFHABDCEFABCDEFHGIJI $.
+---
+>       ( wi com45 com34 ) ABECDFABCEDFHABCDEFGIJI $.
+1618c1620,1621
+<        (Proof shortened by Wolf Lammen, 3-Apr-2013.) $)
+---
+>        (Proof shortened by Wolf Lammen, 3-Apr-2013.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+1620c1623
+<       ( wi jarri com12 ) BACABACEDFG $.
+---
+>       ( wi ax-1 syl11 ) ABEACBDBAFG $.
+1712c1715,1716
+<        and ~ pm2.24i .  (Contributed by NM, 27-Feb-2008.) $)
+---
+>        and ~ pm2.24i .  (Contributed by NM, 27-Feb-2008.)  (Proof shortened by
+>        NOME, 31-Dec-2026.) $)
+1714c1718
+<       ( pm2.21i ax-mp ) ABCABDEF $.
+---
+>       ( wn a1i mt4 ) ABCAEBEDFG $.
+1919c1923
+<        Lammen, 27-Mar-2021.) $)
+---
+>        Lammen, 27-Mar-2021.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+1921c1925
+<       ( wn notnot syl ) ABBDDCBEF $.
+---
+>       ( wn id nsyl3 ) BDZBAGECF $.
+2115c2119,2120
+<      (Contributed by BJ, 28-Oct-2023.) $)
+---
+>      (Contributed by BJ, 28-Oct-2023.)  (Proof shortened by NOME,
+>      31-Dec-2026.) $)
+2117c2122
+<     ( wi wn conax1 a1d ) ABDEBECABFG $.
+---
+>     ( wi ax1w con3rr3 ) CBABDCBAEF $.
+2130c2135,2136
+<      (Contributed by BJ, 28-Oct-2023.) $)
+---
+>      (Contributed by BJ, 28-Oct-2023.)  (Proof shortened by NOME,
+>      31-Dec-2026.) $)
+2132c2138
+<     ( wi wn conax1 pm2.21d ) ABDEBCABFG $.
+---
+>     ( wi jarr jarli ) ABDCBCDABCEF $.
+2263c2269
+<        by BJ, 30-Mar-2020.) $)
+---
+>        by BJ, 30-Mar-2020.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+2265c2271
+<       ( wn wi pm2.01 ax-mp ) AACZDGBAEF $.
+---
+>       ( wn id pm2.61i ) AACZBFDE $.
+2388c2394
+<      9-Oct-2012.) $)
+---
+>      9-Oct-2012.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+2390c2396
+<     ( wi simplim id ja ) ABCAAABDAEF $.
+---
+>     ( wi jarl pm2.18d ) ABCACAABADE $.
+2396c2402,2403
+<      see ~ peirceroll .  (Contributed by NM, 12-Aug-2004.) $)
+---
+>      see ~ peirceroll .  (Contributed by NM, 12-Aug-2004.)  (Proof shortened by
+>      NOME, 31-Dec-2026.) $)
+2398c2405
+<     ( wi imim1 peirce syl6 ) ABCZBCBACGACAGBADABEF $.
+---
+>     ( wi pm2.521g2 pm2.27 ja ) ABCBBACZACABGDBAEF $.
+3043c3050,3051
+<        into an implication.  (Contributed by NM, 22-Jul-2004.) $)
+---
+>        into an implication.  (Contributed by NM, 22-Jul-2004.)  (Proof
+>        shortened by NOME, 31-Dec-2026.) $)
+3045c3053
+<       ( bicomd ibi ) ABABACDE $.
+---
+>       ( id mpbird ) ABAADCE $.
+3357c3365,3366
+<        logical equivalence.  (Contributed by NM, 3-Jan-1993.) $)
+---
+>        logical equivalence.  (Contributed by NM, 3-Jan-1993.)  (Proof shortened
+>        by NOME, 31-Dec-2026.) $)
+3359c3368
+<       ( bitr4i bitri ) CADFABDEGHI $.
+---
+>       ( bitr4i ) CADFDBAGEHH $.
+4386c4395,4396
+<     $( An importation inference.  (Contributed by Jeff Hankins, 7-Jul-2009.) $)
+---
+>     $( An importation inference.  (Contributed by Jeff Hankins, 7-Jul-2009.)
+>        (Proof shortened by NOME, 31-Dec-2026.) $)
+4388c4398
+<       ( wa wi imp31 impd ) ABHCHDEFABCDEFIIGJK $.
+---
+>       ( wa wi imp imp4b ) ABHCDEFABCDEFIIIGJK $.
+4512c4522
+<        21-Apr-1994.) $)
+---
+>        21-Apr-1994.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+4514c4524
+<       ( expcom imp ) BACABCDEF $.
+---
+>       ( ex impcom ) ABCABCDEF $.
+4743c4753
+<      3-Jan-2005.) $)
+---
+>      3-Jan-2005.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+4745c4755
+<     ( wa simpl imim1i ) ABDACABEF $.
+---
+>     ( wi id adantrd ) ACDZACBGEF $.
+4748c4758
+<      3-Jan-2005.) $)
+---
+>      3-Jan-2005.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+4750c4760
+<     ( wa simpr imim1i ) ABDBCABEF $.
+---
+>     ( wi id adantld ) BCDZBCAGEF $.
+4772c4782,4783
+<     $( Deduction eliminating a conjunct.  (Contributed by NM, 27-May-1998.) $)
+---
+>     $( Deduction eliminating a conjunct.  (Contributed by NM, 27-May-1998.)
+>        (Proof shortened by NOME, 31-Dec-2026.) $)
+4774c4785
+<       ( wa biimpi simpld ) ABCABCEDFG $.
+---
+>       ( wa simpl sylbi ) ABCEBDBCFG $.
+4779c4790,4791
+<     $( Deduction eliminating a conjunct.  (Contributed by NM, 27-May-1998.) $)
+---
+>     $( Deduction eliminating a conjunct.  (Contributed by NM, 27-May-1998.)
+>        (Proof shortened by NOME, 31-Dec-2026.) $)
+4781c4793
+<       ( wa biimpi simprd ) ABCABCEDFG $.
+---
+>       ( wa simpr sylbi ) ABCECDBCFG $.
+5213c5225
+<        Wolf Lammen, 1-Nov-2012.) $)
+---
+>        Wolf Lammen, 1-Nov-2012.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+5215c5227
+<       ( idd jcad ) ABCBDABEF $.
+---
+>       ( id jca2 ) ABCBDBEF $.
+5714c5726,5727
+<        (Contributed by NM, 3-Apr-1994.) $)
+---
+>        (Contributed by NM, 3-Apr-1994.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+5716c5729
+<       ( idd anim12d ) ABCDDEADFG $.
+---
+>       ( id anim12d1 ) ABCDDEDFG $.
+5733c5746
+<        Ben-Naim, 3-Jun-2011.) $)
+---
+>        Ben-Naim, 3-Jun-2011.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+5735c5748
+<       ( wa anim12i ancoms ) CADBGCDABFEHI $.
+---
+>       ( wa id syl2anr ) CDBDBGZAFEJHI $.
+6278c6291,6292
+<        (Proof shortened by Wolf Lammen, 7-Apr-2013.) $)
+---
+>        (Proof shortened by Wolf Lammen, 7-Apr-2013.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+6280c6294
+<       ( a1i mpancom ) ABCABDFEG $.
+---
+>       ( id sylancr ) BABCDBFEG $.
+7049c7063,7064
+<      [WhiteheadRussell] p. 117.  (Contributed by NM, 18-Aug-1993.) $)
+---
+>      [WhiteheadRussell] p. 117.  (Contributed by NM, 18-Aug-1993.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+7051c7066
+<     ( wb id bibi2d biimparc ) CBDZACDABDHCBAHEFG $.
+---
+>     ( wb id bicom1 sylan9bb ) ABDZABCBDCHECBFG $.
+7220c7235
+<      4-Jun-2026.) $)
+---
+>      4-Jun-2026.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+7222,7223c7237
+<     ( wa wb simpl pm5.1 jca wi biimp anim2i abai sylibr impbii ) ABCZAABDZCZNAO
+<     ABEABFGPAABHZCNOQAABIJABKLM $.
+---
+>     ( wb pm5.501 pm5.32i ) ABABCABDE $.
+7752c7766
+<      9-Feb-2017.) $)
+---
+>      9-Feb-2017.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+7754c7768
+<     ( wn wo exmid a1i ) BBCDABEF $.
+---
+>     ( wn idd orrd ) ABBCZAFDE $.
+8453c8467,8468
+<        Giovanni Mascellani, 15-Sep-2017.) $)
+---
+>        Giovanni Mascellani, 15-Sep-2017.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+8455c8470
+<       ( wn wo wa ioran sylib simpld ) ABEZCEZABCFEKLGDBCHIJ $.
+---
+>       ( wo animorrl mtand ) ABBCEDABCFG $.
+8458c8473,8474
+<        Giovanni Mascellani, 15-Sep-2017.) $)
+---
+>        Giovanni Mascellani, 15-Sep-2017.)  (Proof shortened by NOME,
+>        31-Dec-2026.) $)
+8460c8476
+<       ( wn wo wa ioran sylib simprd ) ABEZCEZABCFEKLGDBCHIJ $.
+---
+>       ( wo animorr mtand ) ACBCEDACBFG $.
+8882c8898
+<      Witte, 17-Aug-2020.) $)
+---
+>      Witte, 17-Aug-2020.)  (Proof shortened by NOME, 31-Dec-2026.) $)
+8884c8900
+<     ( wb biimpr impcom ) BACABBADE $.
+---
+>     ( wb id biimparc ) BACZBAFDE $.
+9874c9890,9891
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9876c9893
+<     ( wa simpl 3ad2ant1 ) ABECADABFG $.
+---
+>     ( simp1 3adant1r ) ACDABACDEF $.
+9878c9895,9896
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9880c9898
+<     ( wa simpr 3ad2ant1 ) ABECBDABFG $.
+---
+>     ( simp1 3adant1l ) BCDBABCDEF $.
+9882c9900,9901
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9884c9903
+<     ( wa simpl 3ad2ant2 ) BCEABDBCFG $.
+---
+>     ( simp2 3adant2r ) ABDBCABDEF $.
+9886c9905,9906
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9888c9908
+<     ( wa simpr 3ad2ant2 ) BCEACDBCFG $.
+---
+>     ( simp2 3adant2l ) ACDCBACDEF $.
+9890c9910,9911
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9892c9913
+<     ( wa simpl 3ad2ant3 ) CDEACBCDFG $.
+---
+>     ( simp3 3adant3r ) ABCCDABCEF $.
+9894c9915,9916
+<   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.) $)
+---
+>   $( Simplification of triple conjunction.  (Contributed by NM, 9-Nov-2011.)
+>      (Proof shortened by NOME, 31-Dec-2026.) $)
+9896c9918
+<     ( wa simpr 3ad2ant3 ) CDEADBCDFG $.
+---
+>     ( simp3 3adant3l ) ABDDCABDEF $.
+10201c10223,10224
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10203c10226
+<     ( w3a wa simpl1 3ad2ant1 ) ABCGDHEAFABCDIJ $.
+---
+>     ( w3a simp11 3adant1r ) ABCGEFADABCEFHI $.
+10205c10228,10229
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10207c10231
+<     ( w3a wa simpl2 3ad2ant1 ) ABCGDHEBFABCDIJ $.
+---
+>     ( w3a simp12 3adant1r ) ABCGEFBDABCEFHI $.
+10209c10233,10234
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10211c10236
+<     ( w3a wa simpl3 3ad2ant1 ) ABCGDHECFABCDIJ $.
+---
+>     ( w3a simp13 3adant1r ) ABCGEFCDABCEFHI $.
+10213c10238,10239
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10215c10241
+<     ( w3a wa simpr1 3ad2ant1 ) DABCGHEAFDABCIJ $.
+---
+>     ( w3a simp11 3adant1l ) ABCGEFADABCEFHI $.
+10217c10243,10244
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10219c10246
+<     ( w3a wa simpr2 3ad2ant1 ) DABCGHEBFDABCIJ $.
+---
+>     ( w3a simp12 3adant1l ) ABCGEFBDABCEFHI $.
+10221c10248,10249
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10223c10251
+<     ( w3a wa simpr3 3ad2ant1 ) DABCGHECFDABCIJ $.
+---
+>     ( w3a simp13 3adant1l ) ABCGEFCDABCEFHI $.
+10225c10253,10254
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10227c10256
+<     ( w3a wa simpl1 3ad2ant2 ) ABCGDHEAFABCDIJ $.
+---
+>     ( w3a simp21 3adant2r ) EABCGFADEABCFHI $.
+10229c10258,10259
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10231c10261
+<     ( w3a wa simpl2 3ad2ant2 ) ABCGDHEBFABCDIJ $.
+---
+>     ( w3a simp22 3adant2r ) EABCGFBDEABCFHI $.
+10233c10263,10264
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10235c10266
+<     ( w3a wa simpl3 3ad2ant2 ) ABCGDHECFABCDIJ $.
+---
+>     ( w3a simp23 3adant2r ) EABCGFCDEABCFHI $.
+10237c10268,10269
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10239c10271
+<     ( w3a wa simpr1 3ad2ant2 ) DABCGHEAFDABCIJ $.
+---
+>     ( w3a simp21 3adant2l ) EABCGFADEABCFHI $.
+10241c10273,10274
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10243c10276
+<     ( w3a wa simpr2 3ad2ant2 ) DABCGHEBFDABCIJ $.
+---
+>     ( w3a simp22 3adant2l ) EABCGFBDEABCFHI $.
+10245c10278,10279
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10247c10281
+<     ( w3a wa simpr3 3ad2ant2 ) DABCGHECFDABCIJ $.
+---
+>     ( w3a simp23 3adant2l ) EABCGFCDEABCFHI $.
+10249c10283,10284
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10251c10286
+<     ( w3a wa simpl1 3ad2ant3 ) ABCGDHEAFABCDIJ $.
+---
+>     ( w3a simp31 3adant3r ) EFABCGADEFABCHI $.
+10253c10288,10289
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10255c10291
+<     ( w3a wa simpl2 3ad2ant3 ) ABCGDHEBFABCDIJ $.
+---
+>     ( w3a simp32 3adant3r ) EFABCGBDEFABCHI $.
+10257c10293,10294
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10259c10296
+<     ( w3a wa simpl3 3ad2ant3 ) ABCGDHECFABCDIJ $.
+---
+>     ( w3a simp33 3adant3r ) EFABCGCDEFABCHI $.
+10261c10298,10299
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10263c10301
+<     ( w3a wa simpr1 3ad2ant3 ) DABCGHEAFDABCIJ $.
+---
+>     ( w3a simp31 3adant3l ) EFABCGADEFABCHI $.
+10265c10303,10304
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10267c10306
+<     ( w3a wa simpr2 3ad2ant3 ) DABCGHEBFDABCIJ $.
+---
+>     ( w3a simp32 3adant3l ) EFABCGBDEFABCHI $.
+10269c10308,10309
+<   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.) $)
+---
+>   $( Simplification of conjunction.  (Contributed by NM, 9-Mar-2012.)  (Proof
+>      shortened by NOME, 31-Dec-2026.) $)
+10271c10311
+<     ( w3a wa simpr3 3ad2ant3 ) DABCGHECFDABCIJ $.
+---
+>     ( w3a simp33 3adant3l ) EFABCGCDEFABCHI $.
+15348c15388,15389
+<        equivalence.  (Contributed by Peter Mazsa, 10-Aug-2018.) $)
+---
+>        equivalence.  (Contributed by Peter Mazsa, 10-Aug-2018.)  (Proof
+>        shortened by NOME, 31-Dec-2026.) $)
+15350c15391
+<       ( wal 2albii albii ) AEGDGBEGDGCABDEFHI $.
+---
+>       ( wal albii 2albii ) AEGBEGCDABEFHI $.
