@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/milenio.js
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.0
+//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.1
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Em 1960, Birch e Swinnerton-Dyer contaram pontos de curvas num computador (o EDSAC) mais fraco que este celular e viram
@@ -34,7 +34,8 @@
 //   errou; o placebo SHA-256 do museu continua sendo o controle de falsa descoberta).
 //
 //  DE ONDE VÊM OS DADOS
-//   curvas: a base de Cremona (a mesma que o LMFDB usa), pelo Worker do operador (parazeta-gateway v6, rota /curvas?de=N).
+//   curvas: a base de Cremona (a mesma que o LMFDB usa), em blocos prontos no repositório do operador (milenio/curvas/); se faltar
+//           algum, pelo Worker do operador (parazeta-gateway v6, rota /curvas?de=N).
 //           O LMFDB pede "não sou um robô" a programas; o Worker lê o espelho da base no Hugging Face. Conferido em 31/12 contra
 //           conta própria: em 300 curvas sorteadas, o sinal da equação funcional, calculado na bancada, bate com a paridade do posto da tabela (milenio/bancada/).
 //           Os blocos de condutor são sorteados UMA vez por aparelho (semente guardada): o celular vê curvas que a bancada não usou
@@ -50,7 +51,8 @@
 //  GLASS_BOX: window.milenio.getStats() · window.milenio.relatorio() (o texto do botão "Copiar relatório").
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-const MIL_VERSAO = '1.0.0';
+const MIL_VERSAO = '1.0.1', MIL_ZETA_V = '1.0.0';   // a conta da zeta não mudou: o que o aparelho já calculou continua valendo
+const MIL_REPO = 'https://raw.githubusercontent.com/TalShiYar/koinonia/main/milenio/curvas/';   // [1.0.1] os 300 blocos, prontos: o Hugging Face adormece e responde 503
 const MIL_LS = 'milenio_v1', MIL_DB = 'pytronicos_milenio';
 const MIL_GW_PADRAO = 'https://parazeta-gateway.caio-marciahelena.workers.dev';
 const MIL_FAIXA = [10000, 40000], MIL_BLOCO = 100, MIL_BLOCOS = 22;   // condutores [de, de + 100); 22 blocos ≈ 9 600 curvas
@@ -317,7 +319,7 @@ class MILENIO {
       const n = Object.keys(this._curvas).length; if (n) { this._evento('CURVAS', n + ' blocos de curvas guardados neste aparelho (' + this._nCurvas() + ' curvas)'); if (n >= MIL_BLOCOS || Array.isArray(this._m.congelados)) this._montarCurvas(); }
     }
     if (!window.milenioSemZeta) {
-      const Z = await _db.get('zeta'); if (Z && Z.versao === MIL_VERSAO && Array.isArray(Z.reais) && Array.isArray(Z.goe) && Array.isArray(Z.gue)) { this._zetaDados = Z; this._zeta = Object.assign(this._zeta, Z.resumo || {}, { estado: 'guardada' }); this._montarZeta(); }
+      const Z = await _db.get('zeta'); if (Z && Z.versao === MIL_ZETA_V && Array.isArray(Z.reais) && Array.isArray(Z.goe) && Array.isArray(Z.gue)) { this._zetaDados = Z; this._zeta = Object.assign(this._zeta, Z.resumo || {}, { estado: 'guardada' }); this._montarZeta(); }
     }
   }
   _nCurvas() { let n = 0; for (const k in this._curvas) n += this._curvas[k].length; return n; }
@@ -356,7 +358,7 @@ class MILENIO {
     }
     const red = x => +x.toFixed(4);
     this._zeta.ms = Date.now() - t0;
-    this._zetaDados = { versao: MIL_VERSAO, reais: reais.map(red), goe: goe.slice(0, precisa).map(red), gue: gue.slice(0, precisa).map(red), resumo: { zeros: this._zeta.zeros, previstos, goe: precisa, gue: precisa, ms: this._zeta.ms } };
+    this._zetaDados = { versao: MIL_ZETA_V, reais: reais.map(red), goe: goe.slice(0, precisa).map(red), gue: gue.slice(0, precisa).map(red), resumo: { zeros: this._zeta.zeros, previstos, goe: precisa, gue: precisa, ms: this._zeta.ms } };
     _db.put('zeta', this._zetaDados);
     this._evento('ZETA', E.zs.length + ' zeros até t = ' + MIL_T_ZETA + ' (a fórmula de Riemann–von Mangoldt prevê ' + previstos + ') · ' + precisa + ' espaçamentos de matrizes GOE e GUE · ' + (this._zeta.ms / 1000).toFixed(1) + ' s de relógio em fatias');
     this._montarZeta();
@@ -390,7 +392,10 @@ class MILENIO {
     // assim, a sala abre com os que vieram, ≥ 12, depois de 3 falhas seguidas)
     const de = falta[R.falhas % falta.length], ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, MIL_TIMEOUT_MS);
     try {
-      const r = await fetch(this._gateway() + '/curvas?de=' + de, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      // [1.0.1] primeiro o bloco pronto no repositório do operador; se faltar, o Worker (que lê do Hugging Face)
+      const op = { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined };
+      let r = null; try { r = await fetch(MIL_REPO + de + '.json', op); } catch (e) { if (ctrl && ctrl.signal.aborted) throw e; }
+      if (!r || !r.ok) r = await fetch(this._gateway() + '/curvas?de=' + de, op);
       if (!r.ok) throw new Error('http ' + r.status + (r.status === 404 ? ' (o Worker ainda não tem a rota /curvas: precisa da v6)' : ''));
       const j = await r.json(); if (!j || !Array.isArray(j.linhas)) throw new Error('resposta sem linhas');
       this._naFila.add(de); this._fila.push(this._trabalhoBloco(de, j.linhas));
@@ -523,7 +528,7 @@ class MILENIO {
     });
     const R = this._rede;
     return { modulo: 'MILENIO', versao: MIL_VERSAO, salas, corteBSD: this._corteBSD || null, divisao: this._divisao || null,
-      fontes: { curvas: 'curvas: ' + Object.keys(this._curvas).length + '/' + MIL_BLOCOS + ' blocos, ' + this._nCurvas() + ' curvas · pedidos ' + R.pedidos + ' (ok ' + R.ok + ', falhas ' + R.falhas + ')' + (R.ultimoErro ? ' · último erro: ' + R.ultimoErro : '') + ' · Worker ' + this._gateway() + ' · banco ' + _db.onde,
+      fontes: { curvas: 'curvas: ' + Object.keys(this._curvas).length + '/' + MIL_BLOCOS + ' blocos, ' + this._nCurvas() + ' curvas · pedidos ' + R.pedidos + ' (ok ' + R.ok + ', falhas ' + R.falhas + ')' + (R.ultimoErro ? ' · último erro: ' + R.ultimoErro : '') + ' · blocos do repositório, reserva: Worker ' + this._gateway() + ' · banco ' + _db.onde,
         zeta: 'zeta: ' + this._zeta.estado + ' · ' + this._zeta.zeros + ' zeros' + (this._zeta.previstos ? ' (previstos ' + this._zeta.previstos + ')' : '') + ' · GOE ' + this._zeta.goe + ' · GUE ' + this._zeta.gue + ' espaçamentos' + (this._zeta.ms ? ' · ' + (this._zeta.ms / 1000).toFixed(1) + ' s' : '') },
       blocos: this._m.blocos, custo: { fatias: this._custo.fatias, msTotal: Math.round(this._custo.msTotal), msMax: +this._custo.msMax.toFixed(1) }, eventos: this._ev.slice(0, 10) };
   }

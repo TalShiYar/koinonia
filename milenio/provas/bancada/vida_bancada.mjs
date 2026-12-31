@@ -9,13 +9,14 @@ const { PROVAS } = await import(pasta + '/provas.js');
 const W = { allEntities: new Map() }; let prox = 1;
 const nasce = (mae) => { const e = { id: prox++, energy: mae ? 70 : 120, maxEnergy: 200, parentId: mae ? mae.id : null, lineageId: mae ? mae.lineageId : 'L-' + prox, age: 0 }; W.allEntities.set(e.id, e); return e; };
 for (let i = 0; i < 12; i++) nasce(null);
-const M = new PROVAS({ semJanela: true, semRelogio: true, descansoMs: 0, mundo: () => (semVida ? null : W), herancaFracao: process.env.HERANCA ? +process.env.HERANCA : undefined, povo: process.env.POVO === '1' ? true : process.env.POVO === '0' ? false : undefined, ler: n => fs.readFileSync(pasta + '/' + n, 'utf8') });
+const M = new PROVAS({ semJanela: true, semRelogio: true, descansoMs: 0, mundo: () => (semVida ? null : W), marmita: process.env.MARMITA !== '0', herancaFracao: process.env.HERANCA ? +process.env.HERANCA : undefined, povo: process.env.POVO === '1' ? true : process.env.POVO === '0' ? false : undefined, ler: n => fs.readFileSync(pasta + '/' + n, 'utf8') });
 // vigia: depois de cada fatia, nenhuma criatura tocada pelo módulo pode ficar abaixo de 50 por causa dele
 const mexer0 = M._mexer.bind(M); let violacoes = 0, mexidas = 0; M._mexer = (e, x, f) => { const d = mexer0(e, x, f); mexidas++; if (d < 0 && e.energy < 50 - 1e-9) violacoes++; if (e.energy > e.maxEnergy + 1e-9) violacoes++; return d; };
 let semVisto = 0, mortes = 0, nasc = 0, eraVista = 0, popSoma = 0, enSoma = 0, ticks = 0; const t0 = Date.now();
-const mundoTique = () => {   // um "tempo de mundo" entre eras
+const GASTO = +(process.env.GASTO || 6);   // GASTO=4: mundo farto, criaturas quase cheias como no celular
+const mundoTique = () => {   if (!semVida) for (let i = 0; i < 6; i++) M._lanchar();   // um "tempo de mundo" entre eras
   for (const e of [...W.allEntities.values()]) {
-    e.age++; e.energy -= 6; if (rnd() < 0.5) e.energy = Math.min(e.maxEnergy, e.energy + 10);
+    e.age++; e.energy -= GASTO; if (rnd() < 0.5) e.energy = Math.min(e.maxEnergy, e.energy + 10);
     if (e.energy <= 0 || e.age > 60) { W.allEntities.delete(e.id); mortes++; continue; }
     if (e.energy > 0.45 * e.maxEnergy && e.age > 3 && W.allEntities.size < 40 && rnd() < Math.min(1, Math.sqrt(1.75 * e.energy / e.maxEnergy * Math.E)) * 0.3) { e.energy -= 70; nasce(e); nasc++; }
   }
@@ -35,5 +36,5 @@ const g2 = V.grupos, g1 = metade[0] || {}; const seg = k => { const a = g1[k] ||
 const z = (x, y) => { const p1 = x.acertos / x.feitas, p2 = y.acertos / y.feitas, p = (x.acertos + y.acertos) / (x.feitas + y.feitas); return +((p1 - p2) / Math.sqrt(p * (1 - p) * (1 / x.feitas + 1 / y.feitas))).toFixed(2); };
 const H = seg('herdou'), C = seg('controle');
 console.log(JSON.stringify({ semente: +sem, semVida: !!semVida, eras: S.eras, segundos: (Date.now() - t0) / 1000, populacaoMedia: +(popSoma / ticks).toFixed(1), energiaMedia: +(enSoma / ticks).toFixed(1), mortes, nascimentos: nasc,
-  vida: { ganho: V.ganho, gasto: V.gasto, comidas: V.comidas, banquetes: V.banquetes, fichas: V.criaturas, grupos: V.grupos }, segundaMetade: { herdou: H, controle: C, z: H.feitas && C.feitas ? z(H, C) : null },
+  vida: { ganho: V.ganho, gasto: V.gasto, marmita: [V.marmitas, V.marmitaComida, V.marmitaHerdada, V.marmitaPerdida], comidas: V.comidas, banquetes: V.banquetes, fichas: V.criaturas, grupos: V.grupos }, segundaMetade: { herdou: H, controle: C, z: H.feitas && C.feitas ? z(H, C) : null },
   memBytes: JSON.stringify(M.mem).length, degraus: S.degraus, vitorias: S.vitorias.map(v => v.rot + ' ' + v.letras + '/' + v.humana), violacoes, mexidas, custo: S.custo }));
