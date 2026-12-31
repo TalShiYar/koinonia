@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/provas.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.2.0
+//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.2.1
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Uma academia de escalada com um fiscal na porta. A parede é a matemática da set.mm, teorema por teorema, na ordem em
@@ -58,7 +58,7 @@
 import { BaseMM, GramaticaMM, MM_VERSAO } from './metamath.js';
 import { Provador, PROVADOR_VERSAO } from './provador.js';
 
-const PROV_VERSAO = '1.2.0', PROV_LS = 'provas_v1';
+const PROV_VERSAO = '1.2.1', PROV_LS = 'provas_v1';
 const PROV_FATIA_MS = 8, PROV_PAUSA_MS = 40, PROV_DESCANSO_MS = 30000, PROV_N = 8;
 const PROV_DEGRAUS = [['proposicional', 'idi', 'ax-gen'], ['predicados', 'ax-gen', null]];   // null = até o fim de logica.mm
 const PROV_ORC = [2000, 60000], PROV_CADERNO_MAX = 600;
@@ -152,7 +152,7 @@ export class PROVAS {
     this._vistas = this.metas.filter(m => m.vista); this._guardadas = this.metas.filter(m => !m.vista);
     if (!this.mem.pop) this.mem.pop = Array.from({ length: PROV_N }, (_, i) => this._nova(i));
     // 1.1.0: as vitórias guardadas com a régua da 1.0.0 passam pelo juiz novo (a régua dos mantenedores)
-    if (this.mem.regra !== 2) { let antes = 0, ficam = 0; for (const [rot, x] of Object.entries(this.mem.provadas)) { if (!x.v || !x.prova) continue; antes++; const k = b.rot.get(rot); const j = k !== undefined ? b.checarProva(k, x.prova.split(' ')) : { ok: false }; if (j.ok && j.venceHumano) { ficam++; x.c = j.comprimida; x.ch = j.humanaComprimida; } else { x.v = 0; x.prova = undefined; } if (_agora() > prazo) prazo = yield; } this.mem.regra = 2; if (antes) this._evento('JUIZ', 'régua nova: das ' + antes + ' vitórias antigas, ' + ficam + ' são menores também na prova comprimida'); }
+    if (this.mem.regra !== 3) { let antes = 0, ficam = 0; for (const [rot, x] of Object.entries(this.mem.provadas)) { if (!x.v || !x.prova) continue; antes++; const k = b.rot.get(rot); const j = k !== undefined ? b.checarProva(k, x.prova.split(' ')) : { ok: false }; if (j.ok && j.venceHumano) { ficam++; x.c = j.comprimida; x.ch = j.humanaComprimida; } else { x.v = 0; x.prova = undefined; } if (_agora() > prazo) prazo = yield; } this.mem.regra = 3; if (antes) this._evento('JUIZ', 'régua nova: das ' + antes + ' vitórias antigas, ' + ficam + ' são menores também na prova comprimida'); }
     this._evento('PRONTA', this.bib.ok + '/' + this.bib.teoremas + ' teoremas conferidos em ' + this.bib.ms + ' ms; cume: ' + this.cume.filter(x => x.bemFormada).length + '/' + this.cume.length + ' bem formados');
     this.estado = 'subindo'; this._renderSeAberta();
     this._fila.push(this._trabalhoEras());
@@ -404,7 +404,7 @@ export class PROVAS {
     if (s.biblioteca) h += caixa('📚 A biblioteca', q(s.biblioteca.ok + ' de ' + s.biblioteca.teoremas + ' teoremas da lógica conferidos agora, neste aparelho, em ' + s.biblioteca.ms + ' ms') + (s.biblioteca.falhas ? q('<span style="color:#f99;">' + s.biblioteca.falhas + ' não passaram</span>') : ''));
     if (s.cume) h += caixa('🏔 O cume', s.cume.map(c => q((c.rot === 'riemann' ? '<b style="color:#ffe08a;">Hipótese de Riemann</b>' : _esc(c.rot)) + ': ' + (c.bemFormada ? '✔ bem escrita' : '✘ mal escrita') + ' · prova: ' + c.prova + '<br><span style="color:#9bb;font-size:12px;">' + _esc(c.texto) + '</span>')).join('') + q('<span style="color:#9bb;">Os cinco de baixo a set.mm deixou só como enunciado, sem prova. Para chegar aqui faltam uns 26 000 teoremas de análise, que não cabem no celular.</span>'));
     h += caixa('🧗 A escada', Object.entries(s.degraus).map(([d, x]) => q(d + ': <b>' + x.provadas + '</b> de ' + x.guardadas + ' guardadas · ' + x.vitorias + ' vitória(s) sobre a prova humana')).join('') + q('eras: ' + s.eras + ' · treino nas vistas: ' + s.treino.ok + ' de ' + s.treino.tent));
-    h += caixa('🏅 Vitórias sobre a prova humana', (s.vitorias.length ? s.vitorias.map(v => q('<b>' + _esc(v.rot) + '</b>: ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + _esc(v.quem) + ')')).join('') : q('nenhuma ainda')) + q('<span style="color:#9bb;">A régua é a dos mantenedores da set.mm: a prova comprimida tem de ficar menor, sem axioma nem definição a mais.</span>'));
+    h += caixa('🏅 Vitórias sobre a prova humana', (s.vitorias.length ? s.vitorias.map(v => q('<b>' + _esc(v.rot) + '</b>: ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + _esc(v.quem) + ')')).join('') : q('nenhuma ainda')) + q('<span style="color:#9bb;">A régua é a dos mantenedores da set.mm: a prova tem de ficar menor no arquivo e ter menos passos comprimidos (no empate, menos peças diferentes), sem axioma nem definição a mais.</span>'));
     { const x = s.vida, g = x.grupos, t = k => (g[k] && g[k].feitas ? g[k].acertos + ' de ' + g[k].feitas + ' (' + Math.round(100 * g[k].taxa) + '%)' : '—');
       if (x.ligada || x.eras) h += caixa('🍞 A comida trancada', q('O próximo degrau' + (x.proximo ? ' (<b>' + _esc(x.proximo) + '</b>)' : '') + ' guarda ' + PROV_RACAO_DEGRAU + ' de energia para quem provar; vencer a prova humana vale ' + PROV_BANQUETE + '. Treinar custa ' + PROV_CUSTO_TREINO + ' e acertar devolve ' + PROV_RACAO_TREINO + '. Ninguém com menos de ' + PROV_PISO + ' é chamado.') +
         q('eras com criaturas: ' + x.eras + ' · criaturas que já tentaram: ' + x.criaturas + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações comidas: ' + x.comidas + (x.banquetes ? ' · banquetes: ' + x.banquetes : '')) +

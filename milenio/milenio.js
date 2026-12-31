@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/milenio.js
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.1
+//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.2
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Em 1960, Birch e Swinnerton-Dyer contaram pontos de curvas num computador (o EDSAC) mais fraco que este celular e viram
@@ -51,7 +51,7 @@
 //  GLASS_BOX: window.milenio.getStats() · window.milenio.relatorio() (o texto do botão "Copiar relatório").
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-const MIL_VERSAO = '1.0.1', MIL_ZETA_V = '1.0.0';   // a conta da zeta não mudou: o que o aparelho já calculou continua valendo
+const MIL_VERSAO = '1.0.2', MIL_ZETA_V = '1.0.0';   // a conta da zeta não mudou: o que o aparelho já calculou continua valendo
 const MIL_REPO = 'https://raw.githubusercontent.com/TalShiYar/koinonia/main/milenio/curvas/';   // [1.0.1] os 300 blocos, prontos: o Hugging Face adormece e responde 503
 const MIL_LS = 'milenio_v1', MIL_DB = 'pytronicos_milenio';
 const MIL_GW_PADRAO = 'https://parazeta-gateway.caio-marciahelena.workers.dev';
@@ -232,7 +232,8 @@ export const MIL_MAT = { primosAte, MIL_PRIMOS, apCurva, numerosCurva, Zrs, zero
 const _ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
 const _db = {
   db: null, onde: '?',
-  _prazo(p, ms, v) { return Promise.race([p, new Promise(ok => setTimeout(() => ok(v), ms))]); },
+  // [1.0.2] o prazo é contado em passos de 100 ms: uma página congelada gasta um passo, não o prazo todo.
+  _prazo(p, ms, v) { return new Promise(ok => { let k = Math.ceil(ms / 100), fim = false; p.then(x => { fim = true; ok(x); }, () => { fim = true; ok(v); }); const passo = () => { if (fim) return; if (--k <= 0) { ok(v); return; } setTimeout(passo, 100); }; setTimeout(passo, 100); }); },
   abrir() { if (this.db) return this.db; this.db = this._prazo(new Promise(ok => { try { if (typeof indexedDB === 'undefined') return ok(null); const rq = indexedDB.open(MIL_DB, 1); rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); }; rq.onsuccess = () => ok(rq.result); rq.onerror = () => ok(null); rq.onblocked = () => ok(null); } catch (_) { ok(null); } }), 4000, null).then(d => { this.onde = d ? 'IndexedDB' : 'localStorage'; return d; }); return this.db; },
   async get(k) { const d = await this.abrir(); if (d) { const v = await this._prazo(new Promise(ok => { try { const rq = d.transaction('kv', 'readonly').objectStore('kv').get(k); rq.onsuccess = () => ok(rq.result === undefined ? null : rq.result); rq.onerror = () => ok(null); } catch (_) { ok(null); } }), 4000, null); if (v !== null) return v; }
     try { const s = _ls.get('mil_raw_' + k); return s ? JSON.parse(s) : null; } catch (_) { return null; } },
@@ -319,21 +320,22 @@ class MILENIO {
       const n = Object.keys(this._curvas).length; if (n) { this._evento('CURVAS', n + ' blocos de curvas guardados neste aparelho (' + this._nCurvas() + ' curvas)'); if (n >= MIL_BLOCOS || Array.isArray(this._m.congelados)) this._montarCurvas(); }
     }
     if (!window.milenioSemZeta) {
-      const Z = await _db.get('zeta'); if (Z && Z.versao === MIL_ZETA_V && Array.isArray(Z.reais) && Array.isArray(Z.goe) && Array.isArray(Z.gue)) { this._zetaDados = Z; this._zeta = Object.assign(this._zeta, Z.resumo || {}, { estado: 'guardada' }); this._montarZeta(); }
+      const Z = await _db.get('zeta'); if (Z && Z.versao === MIL_ZETA_V && Array.isArray(Z.reais) && Array.isArray(Z.goe) && Array.isArray(Z.gue)) { this._zetaDados = Z; this._zeta = Object.assign(this._zeta, Z.resumo || {}, { estado: 'guardada' }); this._evento('BANCO', 'zeta guardada neste aparelho: não precisa refazer a conta'); this._montarZeta(); }
+      else this._evento('BANCO', Z ? 'a zeta guardada é de outra versão (' + Z.versao + '): refaço a conta' : 'nenhuma zeta guardada (banco: ' + _db.onde + '): faço a conta');
     }
   }
   _nCurvas() { let n = 0; for (const k in this._curvas) n += this._curvas[k].length; return n; }
 
   // ── trabalho em fatias (nunca mais de 8 ms seguidos; só com a aba visível) ──
   _agendar() {
-    if (!window.milenioSemZeta && !this._zetaDados) this._fila.push(this._trabalhoZeta());
+    if (!window.milenioSemZeta && !this._zetaDados) this._fila.push(Object.assign(this._trabalhoZeta(), { nome: 'conta da zeta' }));
   }
   _relogio() {
     const passo = () => {
       try {
         if (_visivel() && this._fila.length) {
           const t0 = _agora(), it = this._fila[0], r = it.next(t0 + MIL_FATIA_MS);
-          const dt = _agora() - t0; this._custo.fatias++; this._custo.msTotal += dt; if (dt > this._custo.msMax) this._custo.msMax = dt;
+          const dt = _agora() - t0; this._custo.fatias++; this._custo.msTotal += dt; if (dt > this._custo.msMax) { this._custo.msMax = dt; this._custo.onde = (it.nome || '?') + ' (' + this._zeta.estado + ')'; }
           if (r.done) this._fila.shift();
         }
         if (_visivel()) this._redeTalvez();
@@ -359,12 +361,15 @@ class MILENIO {
     const red = x => +x.toFixed(4);
     this._zeta.ms = Date.now() - t0;
     this._zetaDados = { versao: MIL_ZETA_V, reais: reais.map(red), goe: goe.slice(0, precisa).map(red), gue: gue.slice(0, precisa).map(red), resumo: { zeros: this._zeta.zeros, previstos, goe: precisa, gue: precisa, ms: this._zeta.ms } };
-    _db.put('zeta', this._zetaDados);
+    // [1.0.2] em 31/12/2026 o celular refez a zeta inteira na 3ª sessão, sem que se saiba por quê: fica também uma cópia no localStorage (~120 KB)
+    _db.put('zeta', this._zetaDados).then(ok => { if (!ok) this._evento('BANCO', 'a zeta não coube no IndexedDB nem no localStorage'); }); try { _ls.set('mil_raw_zeta', JSON.stringify(this._zetaDados)); } catch (_) {}
     this._evento('ZETA', E.zs.length + ' zeros até t = ' + MIL_T_ZETA + ' (a fórmula de Riemann–von Mangoldt prevê ' + previstos + ') · ' + precisa + ' espaçamentos de matrizes GOE e GUE · ' + (this._zeta.ms / 1000).toFixed(1) + ' s de relógio em fatias');
-    this._montarZeta();
+    this._zeta.estado = 'conta pronta, montando as salas'; this._montarZeta();
   }
+  // [1.0.2] a montagem fura a fila: entra logo depois do trabalho em curso, na frente dos blocos de curvas que esperam a conta
+  _naFrente(job, nome) { job.nome = nome; this._fila.splice(Math.min(1, this._fila.length), 0, job); }
   // As montagens são trabalhos da fila (uma etapa pesada por fatia): montarExterna do museu leva 10 a 20 ms em Node por sala.
-  _montarZeta() { if (!this._zMont) { this._zMont = true; this._fila.push(this._jobZeta()); } }
+  _montarZeta() { if (!this._zMont) { this._zMont = true; this._naFrente(this._jobZeta(), 'montagem da zeta'); } }
   *_jobZeta() {
     let prazo = yield;
     try {
@@ -398,7 +403,7 @@ class MILENIO {
       if (!r || !r.ok) r = await fetch(this._gateway() + '/curvas?de=' + de, op);
       if (!r.ok) throw new Error('http ' + r.status + (r.status === 404 ? ' (o Worker ainda não tem a rota /curvas: precisa da v6)' : ''));
       const j = await r.json(); if (!j || !Array.isArray(j.linhas)) throw new Error('resposta sem linhas');
-      this._naFila.add(de); this._fila.push(this._trabalhoBloco(de, j.linhas));
+      this._naFila.add(de); this._fila.push(Object.assign(this._trabalhoBloco(de, j.linhas), { nome: 'bloco de curvas ' + de }));
       R.ok++; R.seguidas = 0; R.ultimoErro = null;
     } catch (e) {
       R.falhas++; R.seguidas++; R.ultimoErro = String((e && e.message) || e).slice(0, 120) + ' · ' + _dataLocal();
@@ -422,7 +427,7 @@ class MILENIO {
   // A sala é montada UMA vez por aparelho, com os blocos que houver nesse momento (todos os 22, ou ≥ 12 se a rede parou), e esses
   // blocos ficam congelados: montar de novo com mais grupos mudaria quem é visto e quem é guardado, e o que elas já viram poderia
   // virar prova. Blocos que chegarem depois ficam guardados no aparelho e não entram.
-  _montarCurvas() { if (!this._cMont) { this._cMont = true; this._fila.push(this._jobCurvas()); } }
+  _montarCurvas() { if (!this._cMont) { this._cMont = true; this._naFrente(this._jobCurvas(), 'montagem das curvas'); } }
   *_jobCurvas() {
     let prazo = yield;
     try {
@@ -508,7 +513,7 @@ class MILENIO {
       h += linha('melhor lei delas: ' + (s.melhor ? '<b>' + _esc(s.melhor.status) + '</b> ' + _esc(s.melhor.lei) + ' ' + _pct(s.melhor.E) + ' / ' + _pct(s.melhor.H) + (s.venceu === true ? ' <b style="color:#7f7;">· venceu a regra humana</b>' : s.venceu === false ? ' · ainda não venceu a regra humana' : '') : 'nenhuma julgada ainda'));
       h += '</div>';
     }
-    h += '<div style="margin-top:8px;color:#bba;">' + _esc(st.fontes.curvas) + '<br>' + _esc(st.fontes.zeta) + '<br>custo: ' + st.custo.fatias + ' fatias, ' + st.custo.msTotal + ' ms no total, maior fatia ' + st.custo.msMax + ' ms · nada roda por quadro</div>';
+    h += '<div style="margin-top:8px;color:#bba;">' + _esc(st.fontes.curvas) + '<br>' + _esc(st.fontes.zeta) + '<br>custo: ' + st.custo.fatias + ' fatias, ' + st.custo.msTotal + ' ms no total, maior fatia ' + st.custo.msMax + ' ms' + (st.custo.onde ? ' em: ' + _esc(st.custo.onde) : '') + ' · nada roda por quadro</div>';
     h += '<div style="margin-top:6px;color:#999;max-height:160px;overflow-y:auto;">' + this._ev.slice(0, 14).map(e => '<div>' + _esc(e.quando + ' [' + e.tipo + '] ' + e.msg) + '</div>').join('') + '</div>';
     w.querySelector('#milCorpo').innerHTML = h;
   }
@@ -530,7 +535,7 @@ class MILENIO {
     return { modulo: 'MILENIO', versao: MIL_VERSAO, salas, corteBSD: this._corteBSD || null, divisao: this._divisao || null,
       fontes: { curvas: 'curvas: ' + Object.keys(this._curvas).length + '/' + MIL_BLOCOS + ' blocos, ' + this._nCurvas() + ' curvas · pedidos ' + R.pedidos + ' (ok ' + R.ok + ', falhas ' + R.falhas + ')' + (R.ultimoErro ? ' · último erro: ' + R.ultimoErro : '') + ' · blocos do repositório, reserva: Worker ' + this._gateway() + ' · banco ' + _db.onde,
         zeta: 'zeta: ' + this._zeta.estado + ' · ' + this._zeta.zeros + ' zeros' + (this._zeta.previstos ? ' (previstos ' + this._zeta.previstos + ')' : '') + ' · GOE ' + this._zeta.goe + ' · GUE ' + this._zeta.gue + ' espaçamentos' + (this._zeta.ms ? ' · ' + (this._zeta.ms / 1000).toFixed(1) + ' s' : '') },
-      blocos: this._m.blocos, custo: { fatias: this._custo.fatias, msTotal: Math.round(this._custo.msTotal), msMax: +this._custo.msMax.toFixed(1) }, eventos: this._ev.slice(0, 10) };
+      blocos: this._m.blocos, custo: { fatias: this._custo.fatias, msTotal: Math.round(this._custo.msTotal), msMax: +this._custo.msMax.toFixed(1), onde: this._custo.onde || null }, eventos: this._ev.slice(0, 10) };
   }
   relatorio() {
     const st = this.getStats(), L = [];
@@ -544,7 +549,7 @@ class MILENIO {
       L.push('- melhor lei delas: ' + (s.melhor ? s.melhor.status + ' `' + s.melhor.lei + '` ' + _pct(s.melhor.E) + ' / ' + _pct(s.melhor.H) + (s.venceu === true ? ' · VENCEU a regra humana' : s.venceu === false ? ' · não venceu' : '') : 'nenhuma'), '- eras no museu: ' + s.eras + (s.aberta ? ' (aberta agora)' : ''), '');
     }
     if (st.corteBSD) L.push('Corte da regra de 1965 escolhido nas vistas: Σ log(N_p/p) ' + (st.corteBSD.s > 0 ? '>' : '<') + ' ' + st.corteBSD.c.toFixed(3) + ' (acerto nas vistas ' + _pct(st.corteBSD.E) + ')', '');
-    L.push('- ' + st.fontes.curvas, '- ' + st.fontes.zeta, '- blocos sorteados neste aparelho: ' + st.blocos.join(', '), '- custo: ' + st.custo.fatias + ' fatias, ' + st.custo.msTotal + ' ms, maior ' + st.custo.msMax + ' ms', '', '## Eventos', '');
+    L.push('- ' + st.fontes.curvas, '- ' + st.fontes.zeta, '- blocos sorteados neste aparelho: ' + st.blocos.join(', '), '- custo: ' + st.custo.fatias + ' fatias, ' + st.custo.msTotal + ' ms, maior ' + st.custo.msMax + ' ms' + (st.custo.onde ? ' em: ' + st.custo.onde : ''), '', '## Eventos', '');
     for (const e of this._ev.slice(0, 30)) L.push('- ' + e.quando + ' [' + e.tipo + '] ' + e.msg);
     return L.join('\n');
   }

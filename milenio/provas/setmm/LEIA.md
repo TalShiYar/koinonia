@@ -1,5 +1,8 @@
 # As provas das criaturas para a set.mm
 
+> **Atualização (31/12, noite).** O pedido #5693 foi aberto e revisado no mesmo dia. O revisor mostrou que a regra da `set.mm` conta primeiro os **passos** comprimidos, e não o tamanho dos nomes das peças. Por essa regra ficaram **13 das 53** (223 passos viram 155). O `encurtamentos.diff` e o `PR_set.mm.md` já são os da versão com 13; a resposta está em `RESPOSTA_1.md`. O resto deste arquivo conta a 1ª versão.
+> Para refazer: `../bancada/refaz_setmm.sh TalShiYar com35,conax1k,pm2.01i,peirce,looinv,ibir,ancrd,anim1d,biantr,abab,orsild,orsird,3albii`
+
 São 53 provas menores de teoremas que a `set.mm` já tem: 52 da lógica proposicional e o `3albii`, da lógica de predicados.
 
 ## O que mudou desde a primeira conta

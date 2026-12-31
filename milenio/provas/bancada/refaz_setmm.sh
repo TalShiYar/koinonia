@@ -1,8 +1,9 @@
 #!/bin/bash
 # refaz o pacote para a set.mm com o nome de quem assina: ./refaz_setmm.sh "Nome"   (numa pasta de trabalho com dados/set.mm,
+# (2º argumento, opcional: só estes rótulos, separados por vírgula)
 # mmexe/metamath compilado de github.com/metamath/metamath-exe e knife/bin/metamath-knife; veja baixar.sh)
 set -e; NOME="$1"; AQUI=$(dirname "$(readlink -f "$0")"); mkdir -p pacote
-python3 "$AQUI/monta_setmm.py" "$NOME"
+python3 "$AQUI/monta_setmm.py" "$NOME" $2
 cd pacote; cp ../dados/set.mm orig.mm
 L=$(python3 -c "import json;print(' '.join(i['rot'] for i in json.load(open('info.json'))))")
 args=("read set.mm"); for r in $L; do args+=("save proof $r /compressed"); done

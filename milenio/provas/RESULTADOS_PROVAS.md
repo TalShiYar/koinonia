@@ -177,3 +177,11 @@ Isto é um mundo de brinquedo: ele não tem o cérebro, a física e os 500 módu
 | P-VIDA-2 | depois de 300 tentativas de treino de cada lado, o grupo com a biblioteca acerta mais que o de comparação, com z ≥ 2 | z < 2 |
 | P-VIDA-3 | a escada alimenta mais do que cobra: "energia ganha" maior que "gasta" depois de 100 eras com criaturas | menor ou igual |
 | P-VIDA-4 | a maior fatia continua ≤ 40 ms no celular | acima |
+
+## 8. A revisão do pedido #5693 (31/12/2026, noite)
+
+O revisor da `set.mm` citou a regra "Acceptable shorter proofs": na diferença pequena, valem os passos comprimidos (as letras depois do parêntese); no empate, menos rótulos diferentes; depois, menos símbolos na página. A régua da seção 7 somava também o tamanho dos nomes, e por isso contava como vitória trocar uma peça por outra de nome mais curto.
+
+Das 53 provas: 12 têm menos passos; 26 empatam nos passos e têm menos rótulos; 10 empatam nos dois; 5 têm **mais** passos. As medidas batem com a tabela que o próprio revisor publicou. O pedido ficou com 13: as 12 e a `peirce` (empata nos passos, com um rótulo e um passo essencial a menos).
+
+O `metamath.js` 1.2.0 mede assim: menor no arquivo **e** (menos passos, ou o mesmo número de passos com menos rótulos). Nessa régua, 38 das 53 vencem. As "52 vitórias" da seção 7.2 valem só para a régua antiga.
