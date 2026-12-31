@@ -31,7 +31,7 @@ A maior é a do `abab`: a prova guardada tinha 102 letras, e a das criaturas tem
 | arquivo | o que é |
 |---|---|
 | `provas_das_criaturas.json` | as 53 provas, como as criaturas escreveram (formato normal), e os tamanhos |
-| `encurtamentos.diff` | a mudança na `set.mm` (commit `62ea0aa21811` do ramo `develop`), com `NOME` no lugar de quem assina |
+| `encurtamentos.diff` | a mudança na `set.mm` (commit `62ea0aa21811` do ramo `develop`), assinada TalShiYar |
 | `PR_set.mm.md` | o título e o texto do pedido, em inglês |
 | `../bancada/refaz_setmm.sh` | refaz tudo com o nome certo: monta, comprime no `metamath.exe` e confere de novo |
 
@@ -40,14 +40,14 @@ A maior é a do `abab`: a prova guardada tinha 102 letras, e a das criaturas tem
 A `set.mm` recebe mudanças por pedido no GitHub (pull request), sempre no ramo `develop`. Outro colaborador precisa aprovar.
 
 **Pelo celular (recomendado):**
-1. Abra `github.com/metamath/set.mm` e toque em **Fork**. Isso cria uma cópia da `set.mm` na sua conta.
-2. Me diga com que nome assinar: seu nome, ou o apelido `TalShiYar`. A `set.mm` aceita os dois: há mais de 100 teoremas assinados "metakunt", por exemplo.
-3. Eu ligo a sua cópia a esta sessão, ponho as 53 provas num ramo e confiro tudo de novo.
-4. Você abre a sua cópia no GitHub, toca em **Compare & pull request** e cola o texto do `PR_set.mm.md`.
+1. ✅ O fork: a cópia `TalShiYar/set.mm` existe, no mesmo commit (`62ea0aa21811`) em que tudo foi conferido.
+2. ✅ O nome: TalShiYar. A `set.mm` aceita apelido: há mais de 100 teoremas assinados "metakunt", por exemplo.
+3. ⏳ O ramo `shorten-53-proofs` está pronto e conferido, mas o GitHub recusou o envio: o aplicativo do Claude não tem acesso à sua cópia. Instale o Claude GitHub App em `TalShiYar/set.mm` pela página `claude.ai/connect-github`. Depois eu envio o ramo.
+4. Você abre https://github.com/metamath/set.mm/compare/develop...TalShiYar:set.mm:shorten-53-proofs, toca em **Create pull request** e cola o texto do `PR_set.mm.md`.
 
 Eu não abro o pedido por você: ele sai no seu nome, e meu acesso ao GitHub vale só para o `koinonia`.
 
-**Por um computador:** faça o fork, troque `NOME` no `encurtamentos.diff`, aplique-o com `patch set.mm encurtamentos.diff` sobre o `set.mm` do `develop`, faça o commit e abra o pedido.
+**Por um computador:** na sua cópia, crie um ramo a partir do `develop`, aplique o `encurtamentos.diff` com `patch set.mm encurtamentos.diff` sobre o `set.mm` do `develop`, faça o commit e abra o pedido.
 
 ## O que pode acontecer
 

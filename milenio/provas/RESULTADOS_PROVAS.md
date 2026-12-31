@@ -143,6 +143,8 @@ A régua nova acha vitórias que a antiga não via: provas que não encurtam o f
 
 A maior é o `abab`, de 102 para 32 letras. Da régua antiga, 12 das 23 entraram; as outras 11 ficaram de fora porque não eram menores na prova comprimida.
 
+**Situação do envio.** As provas estão assinadas TalShiYar. O ramo `shorten-53-proofs` (commit `1b7a446`, sobre o `62ea0aa21811`) foi montado e conferido na cópia `TalShiYar/set.mm`. O GitHub recusou o envio do ramo, porque o aplicativo do Claude ainda não tem acesso a essa cópia. O pedido vai para o `develop` da `metamath/set.mm`, com o texto de `setmm/PR_set.mm.md`.
+
 ### 7.4 A comida trancada (`provas.js` 1.1.0)
 - As criaturas do mundo provam. Treinar custa 1 de energia, e acertar devolve 3.
 - Tentar um degrau custa 4. Provar dá a ração trancada (40), e vencer a prova humana dá um banquete (150).

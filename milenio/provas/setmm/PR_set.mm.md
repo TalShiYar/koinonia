@@ -1,6 +1,10 @@
 # Texto do pull request para metamath/set.mm (ramo develop)
 
-Copie o título e o corpo abaixo. Antes de enviar, troque NOME pelo nome com que você vai assinar, também no `set.mm`.
+Assinado TalShiYar. O pedido sai do ramo `shorten-53-proofs` da sua cópia (`TalShiYar/set.mm`) para o `develop` da `metamath/set.mm`. Quando o ramo estiver no GitHub, abra
+
+https://github.com/metamath/set.mm/compare/develop...TalShiYar:set.mm:shorten-53-proofs
+
+toque em **Create pull request** e cole o título e o corpo abaixo.
 
 ---
 
@@ -8,7 +12,7 @@ Copie o título e o corpo abaixo. Antes de enviar, troque NOME pelo nome com que
 
 **Corpo:**
 
-This PR shortens 53 existing proofs: 52 in the propositional calculus section and `3albii` in predicate calculus. No statement, label or comment text changes, except for an added "(Proof shortened by NOME, 31-Dec-2026.)" tag.
+This PR shortens 53 existing proofs: 52 in the propositional calculus section and `3albii` in predicate calculus. No statement, label or comment text changes, except for an added "(Proof shortened by TalShiYar, 31-Dec-2026.)" tag.
 
 **How they were found.** An automated backward-chaining prover searched for proofs of each theorem using only statements earlier in set.mm. It ran inside an artificial-life program (Pytronicos) with its own Metamath verifier in JavaScript. Every candidate was then checked with the official tools, as described below.
 
