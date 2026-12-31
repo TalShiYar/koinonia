@@ -52,7 +52,7 @@ Uma explicação possível, **não testada**: os primos são sempre os mesmos (a
 
 ## 4. O que mudou no módulo depois do pré-registro
 
-O `milenio.js` lacrado tinha sha `8ad6e94b6fa5f003`. O entregue tem sha `ab0c84c401bed534`. A fumaça achou três coisas, e nenhuma mexe na matemática que a bancada usa:
+O `milenio.js` lacrado tinha sha `8ad6e94b6fa5f003`. O entregue tem sha `d66d4504598b282f`. A fumaça e o Worker no ar acharam quatro coisas, e nenhuma mexe na matemática que a bancada usa:
 
 1. **Pedido repetido.** Um bloco de curvas já baixado, mas ainda na fila de contas, seria pedido de novo ao Worker a cada 20 s. Agora o módulo lembra o que está na fila.
 2. **Fatia longa.** A montagem fazia tudo numa fatia só (48 ms em Node). Agora cada etapa pesada é uma fatia. A sala das curvas também é montada uma vez só, não duas, porque o módulo calcula a divisão do museu com o mesmo hash e confere depois.
@@ -61,13 +61,15 @@ O `milenio.js` lacrado tinha sha `8ad6e94b6fa5f003`. O entregue tem sha `ab0c84c
 
 3. **Bloco que sempre falha.** O módulo insistia no mesmo bloco, e a sala das curvas nunca abria. Agora ele passa ao próximo. Se só sobrarem blocos que falham, a sala abre com os que vieram (pelo menos 12), depois de 3 falhas seguidas.
 
-A confirmação rodou de novo com o módulo das correções 1 e 2 e deu os mesmos números (só os tempos mudam). A correção 3 só mexe na escolha do bloco a pedir.
+4. **Espera curta demais.** No ar, um bloco que o Worker ainda não leu levou de 11 a 20 s, e às vezes passou de 30 s. O módulo desistia aos 25 s; agora espera 60 s.
+
+A confirmação rodou de novo com o módulo das correções 1 e 2 e deu os mesmos números (só os tempos mudam). As correções 3 e 4 só mexem em qual bloco pedir e quanto esperar.
 
 ## 5. A rota do Worker contra o Hugging Face de verdade
 
 Uma consulta real, com a sua licença: **o datasets-server recusa ordenar por duas colunas** (erro 422). A primeira versão da rota dependia disso. Sem ordem, uma página pode repetir ou pular curvas da outra.
 
-A rota foi refeita (Worker sha `2d4f4c6f05e87d6a`):
+A rota foi refeita (Worker sha `2e758d1dd8c07b50`):
 - Ela pede janelas de 20 condutores, que quase sempre cabem numa página de 100 curvas. Uma janela cheia é dividida ao meio.
 - Um condutor sozinho pode ter mais de 100 classes. Há 28 assim entre 10 000 e 40 000, e um com 754 na base. Esse vai em páginas ordenadas por `iso_class`, uma coluna só. Se o servidor recusar também isso, a rota lê sem ordem e só entrega o condutor se a conta de classes bater com o total informado pelo servidor.
 - Testada contra um servidor falso estrito, que recusa a ordem dupla e embaralha as linhas a cada pedido:
@@ -78,8 +80,21 @@ A rota foi refeita (Worker sha `2d4f4c6f05e87d6a`):
 | o servidor recusa toda ordem e devolve sempre na mesma ordem | 301 de 301 certos; máximo de 39 pedidos |
 | o servidor recusa toda ordem e embaralha | 272 de 301 entregues certos; os outros 29 recusados com erro, nenhum entregue errado |
 
-**O que ainda não foi testado contra o servidor real:** o filtro `where` e a ordem de uma coluna. Abrir `/curvas?de=10000` depois de publicar responde as duas coisas.
+### No ar (31/12/2026)
+
+Com o seu sim, o ramo entrou na `main` e a Cloudflare publicou o Worker. Testei pelo navegador da própria Cloudflare:
+
+| bloco | curvas | pedidos ao Hugging Face | conferência com a base baixada |
+|---|---|---|---|
+| 10 000 | 462 | 9 | igual ao teste com o servidor falso |
+| 33 600 (o condutor 33 600 tem 198 classes) | 530 | 15 | as 198 classes vieram, nenhuma repetida; postos 232, 262, 35 e 1, iguais à base |
+
+Então o filtro e a ordem de uma coluna funcionam no servidor real.
+
+Duas coisas apareceram no ar e foram corrigidas:
+- **Erro guardado na borda.** Logo depois de publicar, o Hugging Face respondeu 503 ("o índice da base está carregando") por uns 20 minutos. A borda da Cloudflare guardava qualquer resposta por 7 dias, até esse erro. Agora só guarda as respostas boas.
+- **Tempo de um bloco novo.** O primeiro pedido de um bloco levou de 11 a 20 s, e às vezes passou de 30 s. O módulo esperava só 25 s; agora espera 60 s. Os pedidos que deram certo ficam guardados na borda da cidade onde foram feitos, então uma segunda tentativa costuma ser rápida. A guarda é por cidade, então o primeiro pedido do celular, que sai por outra cidade, deve demorar parecido.
 
 ## 6. O que ler no celular
 
-Os itens O-MIL-1 a O-MIL-5 do pré-registro, pelo botão "Copiar relatório" da janela 🏆 Milênio. A sala das curvas só abre depois que o Worker tiver a rota `/curvas` (versão 6), e o Worker só é publicado a partir da `main`.
+Os itens O-MIL-1 a O-MIL-5 do pré-registro, pelo botão "Copiar relatório" da janela 🏆 Milênio. O Worker com a rota `/curvas` (versão 6) já está no ar, então a sala das curvas pode abrir assim que o módulo estiver instalado.

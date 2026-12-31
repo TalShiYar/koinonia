@@ -207,7 +207,7 @@ Estão na mesma ordem na conversa. Responda pelo número.
   - **curvas**: o posto das curvas, contra Birch e Swinnerton-Dyer (1965).
   - **zeta_par**: a rigidez dos zeros, contra Wigner (1957).
   - **zeta_gue**: os zeros contra matrizes GUE grandes. Não tem regra humana: é a pergunta da altura finita.
-- `parazeta_gateway.js` v6: a rota `/curvas?de=N`.
+- `parazeta_gateway.js` v6: a rota `/curvas?de=N`, no ar desde 31/12/2026.
 - `PATCH_HUB.md`: uma linha do hub.
 - Placar: 8 de 10 previsões lacradas acertaram. A regra de 1965 **não** foi vencida nas curvas novas. A lei de dois espaçamentos **venceu** Wigner nos zeros novos (z = 5,0). Detalhes em `RESULTADOS.md`.
 

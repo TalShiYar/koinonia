@@ -55,7 +55,7 @@ const MIL_LS = 'milenio_v1', MIL_DB = 'pytronicos_milenio';
 const MIL_GW_PADRAO = 'https://parazeta-gateway.caio-marciahelena.workers.dev';
 const MIL_FAIXA = [10000, 40000], MIL_BLOCO = 100, MIL_BLOCOS = 22;   // condutores [de, de + 100); 22 blocos ≈ 9 600 curvas
 const MIL_P_MAX = 200, MIL_P_CORTE = 50;                                // primos que elas (e a regra humana) veem
-const MIL_REDE_MS = 20000, MIL_TIMEOUT_MS = 25000;
+const MIL_REDE_MS = 20000, MIL_TIMEOUT_MS = 60000;   // um bloco que o Worker ainda não leu levou de 11 a 20 s no ar, às vezes mais de 30 s (medido em 31/12/2026)
 const MIL_FATIA_MS = 8, MIL_PAUSA_MS = 40;
 const MIL_T_ZETA = 6000, MIL_N_MATRIZ = 120;
 const MIL_MONTA_MIN = 12;                                              // com a rede parada, a sala abre com o que houver (≥ 12 blocos)
