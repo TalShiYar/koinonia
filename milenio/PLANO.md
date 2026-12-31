@@ -195,7 +195,7 @@ Estão na mesma ordem na conversa. Responda pelo número.
 | 4 | C | nada por quadro; contas em fatias de até 8 ms a cada 40 ms, só com a aba visível |
 | 5 | B | curvas contra a regra de Birch e Swinnerton-Dyer (1965); zeta contra a suposição de Wigner (1957) |
 | 6 | deixar de fora | fora. Li o `styx.js`: ele não é um fluido, é um motor de bits (fome, símbolos) que se espalha em blocos de 32. Não há onde pôr Navier–Stokes sem inventar um fluido do zero |
-| 7 | "Comida trancada num problema SAT (P vs NP)" | **em aberto**: a resposta repetiu a pergunta. Falta saber se é comida de verdade (risco de fome) ou só prêmio extra. Não entrou nesta rodada |
+| 7 | "Comida trancada num problema SAT (P vs NP)"; depois: "Sim, quem não resolve passa fome, pode ser sim" | comida de verdade: quem não resolve passa fome. Para a rodada do P vs NP |
 | 8 | pode mudar a forma de um universo inteiro | para a rodada de Poincaré |
 | 9 | B e C | HodgeRank nas leis da Academia e do P.O.L.Y.M.A.T.H. e no mercado (os `plutus_*.js` chegaram), numa rodada futura |
 | 10 | B | curvas + zeta juntas: esta 1ª rodada |
@@ -215,6 +215,6 @@ Estão na mesma ordem na conversa. Responda pelo número.
 
 1. Ler o celular: O-MIL-1 a 5 (`PREREGISTRO.md`).
 2. Poincaré: mudar a forma de um universo inteiro (resposta 8). Preciso de `manifold.js`, `stark.js`, `topos.js` e `nos.js`.
-3. P vs NP: comida trancada em SAT, depois da resposta à pergunta 7. Preciso de `np_universe_manager.js` e `testemunha_np.js`.
+3. P vs NP: comida trancada em SAT, comida de verdade (resposta 7). Preciso de `np_universe_manager.js` e `testemunha_np.js`.
 4. Hodge: HodgeRank nas leis (Academia, P.O.L.Y.M.A.T.H.) e no mercado (`plutus_*.js`, já recebidos).
 5. Curvas, se o operador quiser: a vantagem sobre 1965 encolhe com o condutor. Uma sala de condutor menor (2 000 a 10 000) seria mais vencível, mas precisa de um pré-registro novo.

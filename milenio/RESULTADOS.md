@@ -52,15 +52,34 @@ Uma explicação possível, **não testada**: os primos são sempre os mesmos (a
 
 ## 4. O que mudou no módulo depois do pré-registro
 
-O `milenio.js` lacrado tinha sha `8ad6e94b6fa5f003`. O entregue tem sha `4bc66dc843d1ab16`. A fumaça achou duas coisas, e nenhuma mexe na matemática que a bancada usa:
+O `milenio.js` lacrado tinha sha `8ad6e94b6fa5f003`. O entregue tem sha `ab0c84c401bed534`. A fumaça achou três coisas, e nenhuma mexe na matemática que a bancada usa:
 
 1. **Pedido repetido.** Um bloco de curvas já baixado, mas ainda na fila de contas, seria pedido de novo ao Worker a cada 20 s. Agora o módulo lembra o que está na fila.
 2. **Fatia longa.** A montagem fazia tudo numa fatia só (48 ms em Node). Agora cada etapa pesada é uma fatia. A sala das curvas também é montada uma vez só, não duas, porque o módulo calcula a divisão do museu com o mesmo hash e confere depois.
    - A maior fatia caiu para 18 ms em Node. É a própria montagem do museu (`montarExterna`), que não dá para dividir daqui.
    - **Isso torna a previsão O-MIL-5 (≤ 25 ms no celular) provavelmente errada.** No celular, a montagem deve levar de 90 a 180 ms, uma vez por sala por sessão. A previsão fica como foi escrita.
 
-A confirmação rodou de novo com o módulo novo e deu os mesmos números (só os tempos mudam).
+3. **Bloco que sempre falha.** O módulo insistia no mesmo bloco, e a sala das curvas nunca abria. Agora ele passa ao próximo. Se só sobrarem blocos que falham, a sala abre com os que vieram (pelo menos 12), depois de 3 falhas seguidas.
 
-## 5. O que ler no celular
+A confirmação rodou de novo com o módulo das correções 1 e 2 e deu os mesmos números (só os tempos mudam). A correção 3 só mexe na escolha do bloco a pedir.
+
+## 5. A rota do Worker contra o Hugging Face de verdade
+
+Uma consulta real, com a sua licença: **o datasets-server recusa ordenar por duas colunas** (erro 422). A primeira versão da rota dependia disso. Sem ordem, uma página pode repetir ou pular curvas da outra.
+
+A rota foi refeita (Worker sha `2d4f4c6f05e87d6a`):
+- Ela pede janelas de 20 condutores, que quase sempre cabem numa página de 100 curvas. Uma janela cheia é dividida ao meio.
+- Um condutor sozinho pode ter mais de 100 classes. Há 28 assim entre 10 000 e 40 000, e um com 754 na base. Esse vai em páginas ordenadas por `iso_class`, uma coluna só. Se o servidor recusar também isso, a rota lê sem ordem e só entrega o condutor se a conta de classes bater com o total informado pelo servidor.
+- Testada contra um servidor falso estrito, que recusa a ordem dupla e embaralha as linhas a cada pedido:
+
+| cenário | resultado |
+|---|---|
+| o servidor aceita a ordem de uma coluna | 301 de 301 blocos certos; máximo de 37 pedidos (o bloco 235 200, com 1 316 curvas) |
+| o servidor recusa toda ordem e devolve sempre na mesma ordem | 301 de 301 certos; máximo de 39 pedidos |
+| o servidor recusa toda ordem e embaralha | 272 de 301 entregues certos; os outros 29 recusados com erro, nenhum entregue errado |
+
+**O que ainda não foi testado contra o servidor real:** o filtro `where` e a ordem de uma coluna. Abrir `/curvas?de=10000` depois de publicar responde as duas coisas.
+
+## 6. O que ler no celular
 
 Os itens O-MIL-1 a O-MIL-5 do pré-registro, pelo botão "Copiar relatório" da janela 🏆 Milênio. A sala das curvas só abre depois que o Worker tiver a rota `/curvas` (versão 6), e o Worker só é publicado a partir da `main`.

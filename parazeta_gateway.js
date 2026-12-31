@@ -60,7 +60,7 @@ const BN_PARAMS = {
 // [v3] P.R.O.T.Á.G.O.R.A.S.: URLs fixas (nada vem do pedido além dos parâmetros da lista branca)
 const C13K = ['https://raw.githubusercontent.com/jcpeterson/choices13k/main/c13k_selections.csv', 'https://raw.githubusercontent.com/jcpeterson/choices13k/master/c13k_selections.csv'];
 const HF_DS = 'open-spaced-repetition/anki-revlogs-10k', HF_API = 'https://datasets-server.huggingface.co';
-const HF_CURVAS = 'scidata-hub/cremona-ecdb', HF_CURVAS_PAG = 100, HF_CURVAS_MAX_PAG = 10;   // [v6] ≤ 631 classes num bloco de 100 condutores (até 500 000)
+const HF_CURVAS = 'scidata-hub/cremona-ecdb', HF_CURVAS_PAG = 100, HF_CURVAS_MAX_PED = 45;   // [v6] até 1 316 classes num bloco de 100 condutores; um Worker grátis faz até 50 pedidos
 const HF_PESSOA_MAX = 4 * 1024 * 1024;   // [v4] celular: pessoa grande demais fica de fora (média da base ≈ 1,6 MB)
 const HF_PARAMS = { config: v => /^[\w.\-]{1,48}$/.test(v), split: v => /^[\w.\-]{1,24}$/.test(v), offset: v => /^\d{1,12}$/.test(v), length: v => /^\d{1,3}$/.test(v) && +v >= 1 && +v <= 100 };
 // [v5] RADAR: caminho fixo por rota; o único parâmetro aceito é o da lista branca de cada uma (a URL de destino nunca vem do pedido)
@@ -106,27 +106,38 @@ export default {
       const de = u.searchParams.get('de');
       if ([...u.searchParams.keys()].length !== 1 || !/^\d{1,6}$/.test(de || '') || +de % 100 !== 0 || +de > 499900) return new Response('use só de=N, com N múltiplo de 100 entre 0 e 499900', { status: 400, headers: CORS });
       const N0 = +de, H = { ...UA }; if (env && env.HF_TOKEN) H.Authorization = 'Bearer ' + env.HF_TOKEN;
-      const where = '"conductor">=' + N0 + ' AND "conductor"<' + (N0 + 100) + ' AND "curve_number"=1';
-      const linhas = [], visto = new Set();
-      // a ordem fixa deixa as páginas estáveis; se o servidor recusar a ordem com duas colunas, tenta com uma (e as repetidas saem pelo Set)
-      let ordem = null, ultimo = 0;
-      for (const ob of ['"conductor" ASC, "iso_class" ASC', '"conductor" ASC']) {
-        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where, orderby: ob, offset: '0', length: '1' });
+      // [v6] O datasets-server RECUSA ordenar por duas colunas (422 "orderby contains errors", testado em 31/12/2026). Sem ordem, a paginação
+      // pode pular ou repetir linhas. Então a rota pede janelas de 20 condutores, que quase sempre cabem numa página de 100; janela cheia
+      // divide ao meio. Um condutor sozinho com mais de 100 classes (há até 754, no 235200) vai em páginas ordenadas por "iso_class", que não
+      // se repete dentro do condutor. Na base inteira, o pior bloco pede 35 vezes (simulado com a própria base); o teto é 45.
+      let pedidos = 0; const linhas = [], visto = new Set();
+      const pede = async (a, b, offset, ordem) => {
+        if (++pedidos > HF_CURVAS_MAX_PED) throw new Error('bloco grande demais: mais de ' + HF_CURVAS_MAX_PED + ' pedidos ao Hugging Face');
+        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where: '"conductor">=' + a + ' AND "conductor"<' + b + ' AND "curve_number"=1', offset: String(offset), length: String(HF_CURVAS_PAG) });
+        if (ordem) q.set('orderby', ordem);
         const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheTtl: 7 * 86400, cacheEverything: true } });
-        ultimo = o.status; if (o.ok) { ordem = ob; break; }
-        try { await o.body.cancel(); } catch (_) {}
-      }
-      if (!ordem) return new Response('o Hugging Face respondeu ' + ultimo + ' ao filtro das curvas', { status: 502, headers: CORS });
-      for (let pag = 0; pag < HF_CURVAS_MAX_PAG; pag++) {
-        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where, orderby: ordem, offset: String(pag * HF_CURVAS_PAG), length: String(HF_CURVAS_PAG) });
-        const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheTtl: 7 * 86400, cacheEverything: true } });
-        if (!o.ok) return new Response('o Hugging Face respondeu ' + o.status + ' na página ' + pag, { status: 502, headers: CORS });
-        const j = await o.json(), R = Array.isArray(j && j.rows) ? j.rows : [];
-        for (const x of R) { const r = x && x.row; if (!r) continue; const k = r.conductor + String(r.iso_class); if (visto.has(k)) continue; visto.add(k); linhas.push([+r.conductor, String(r.iso_class), String(r.a1), String(r.a2), String(r.a3), String(r.a4), String(r.a6), +r.rank]); }
-        const total = +(j && j.num_rows_total);
-        if (R.length < HF_CURVAS_PAG || (Number.isFinite(total) && (pag + 1) * HF_CURVAS_PAG >= total)) break;
-      }
-      return new Response(JSON.stringify({ de: N0, n: linhas.length, fonte: 'Cremona ecdata (espelho ' + HF_CURVAS + ')', linhas }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+        if (!o.ok) { let t = ''; try { t = (await o.text()).slice(0, 160); } catch (_) {} const e = new Error('o Hugging Face respondeu ' + o.status + ' (condutores ' + a + ' a ' + (b - 1) + '): ' + t); e.status = o.status; throw e; }
+        const j = await o.json(), rows = Array.isArray(j && j.rows) ? j.rows : [], total = +(j && j.num_rows_total);
+        return { rows, cheio: Number.isFinite(total) ? total > offset + rows.length : rows.length >= HF_CURVAS_PAG, total };
+      };
+      const guarda = R => { for (const x of R) { const r = x && x.row; if (!r) continue; const k = r.conductor + ':' + r.iso_class; if (visto.has(k)) continue; visto.add(k); linhas.push([+r.conductor, String(r.iso_class), String(r.a1), String(r.a2), String(r.a3), String(r.a4), String(r.a6), +r.rank]); } };
+      const janela = async (a, b) => {
+        const p = await pede(a, b, 0, null);
+        if (!p.cheio) { guarda(p.rows); return; }
+        if (b - a > 1) { const m = (a + b) >> 1; await janela(a, m); await janela(m, b); return; }
+        // se o servidor recusar também a ordem de uma coluna (não testada contra o real), lê sem ordem; o Set tira as repetidas, e o
+        // condutor só é entregue se a conta de classes bater com o total que o próprio servidor informa
+        const n0 = linhas.length; let ordem = '"iso_class" ASC';
+        for (let off = 0; ; off += HF_CURVAS_PAG) {
+          let q; try { q = await pede(a, b, off, ordem); } catch (e) { if (ordem && e && e.status === 422) { ordem = null; off = -HF_CURVAS_PAG; continue; } throw e; }
+          guarda(q.rows); if (!q.cheio || !q.rows.length) break;
+        }
+        if (!(p.total > 0) || linhas.length - n0 !== p.total) throw new Error('o condutor ' + a + ' veio com ' + (linhas.length - n0) + ' de ' + p.total + ' classes');
+      };
+      try { for (let a = N0; a < N0 + 100; a += 20) await janela(a, a + 20); }
+      catch (e) { return new Response(String((e && e.message) || e), { status: 502, headers: CORS }); }
+      linhas.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
+      return new Response(JSON.stringify({ de: N0, n: linhas.length, pedidos, fonte: 'Cremona ecdata (espelho ' + HF_CURVAS + ')', linhas }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
     if (u.pathname === '/humano/c13k') {   // [v3] choices13k: tenta main e master; cache de 1 dia na borda
       for (const alvo of C13K) {

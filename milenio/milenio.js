@@ -386,7 +386,9 @@ class MILENIO {
     const fila = this._naFila || (this._naFila = new Set());   // baixados que ainda esperam a conta: não pedir de novo
     const falta = this._m.blocos.filter(de => !this._curvas[de] && !fila.has(de)); if (!falta.length) return;
     R.emCurso = true; R.ult = agora; R.pedidos++;
-    const de = falta[0], ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, MIL_TIMEOUT_MS);
+    // depois de cada falha, o próximo da lista: um bloco que o Worker não consegue ler não trava os outros (e, se só sobrarem blocos
+    // assim, a sala abre com os que vieram, ≥ 12, depois de 3 falhas seguidas)
+    const de = falta[R.falhas % falta.length], ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, MIL_TIMEOUT_MS);
     try {
       const r = await fetch(this._gateway() + '/curvas?de=' + de, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
       if (!r.ok) throw new Error('http ' + r.status + (r.status === 404 ? ' (o Worker ainda não tem a rota /curvas: precisa da v6)' : ''));
