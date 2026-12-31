@@ -1,0 +1,110 @@
+// ./js/modules/OMEGA/provador.js
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  O PROVADOR — como uma criatura tenta provar um teorema (31/12/2026) · v1.0.0
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  ANALOGIA
+//   Um quebra-cabeça montado de trás para frente. A criatura olha a meta e procura, entre as peças já aceitas (axiomas e
+//   teoremas anteriores), uma cuja ponta encaixe na meta. As hipóteses dessa peça viram metas novas, e ela repete até tudo
+//   fechar. Quando uma peça deixa um buraco sem forma (a variável do meio no "syl", o antecedente do "ax-mp"), ela chuta
+//   o recheio entre os pedaços que já vê na meta e nas hipóteses.
+//   Os GENES da criatura são a ordem em que ela tenta as peças, quantos chutes ela arrisca e quão fundo ela desce.
+//
+//  O QUE ELE DEVOLVE: uma prova em formato normal (lista de rótulos), que o núcleo (metamath.js) confere do zero. O provador
+//   não é de confiança e não precisa ser: se ele errar, o juiz recusa.
+//
+//  CUSTO: o trabalho é contado em "encaixes tentados"; provar() é um gerador que cede a vez a cada `fatia` encaixes, para o
+//   celular rodar em fatias pequenas.
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+export const PROVADOR_VERSAO = '1.0.0';
+
+export class Provador {
+  constructor(b, g) { this.b = b; this.g = g; this.wff = b.id.get('wff'); this.tt = b.id.get('|-'); this._pecas = null; this._ate = -1; }
+
+  // as peças: toda asserção "|- …" antes de `ate`, com a conclusão e as hipóteses $e em árvore (variáveis viram {v: $f})
+  preparar(ate) {
+    if (this._pecas && this._ate >= ate) return;
+    const b = this.b, g = this.g, porRaiz = new Map(), soltas = [], todas = [];
+    for (const s of b.st) {
+      if (s.n >= ate) break;
+      if ((s.tipo !== 'a' && s.tipo !== 'p') || s.expr[0] !== this.tt || s.desencorajado) continue;   // "(New usage is discouraged.)", OLD e ALT não entram
+      const fs = new Set(), es = [];
+      for (const h of s.hyps) { if (b.st[h].tipo === 'f') fs.add(h); else es.push(h); }
+      let conc, hip; try { conc = g.ler(s.expr, s.n); hip = es.map(h => g.ler(b.st[h].expr, s.n)); } catch (_) { continue; }
+      if (!conc || hip.some(x => !x)) continue;
+      const pv = t => t.h !== undefined ? (fs.has(t.h) ? { v: t.h } : t) : { r: t.r, c: t.c.map(pv) };
+      const P = { n: s.n, rot: s.rot, conc: pv(conc), hip: hip.map(pv), hyps: s.hyps, ehyps: es, fs };
+      const naConc = new Set(); varsDe(P.conc, naConc); P.soltas = [...fs].filter(f => !naConc.has(f) && P.hip.some(h => temVar(h, f)));
+      todas.push(P);
+      if (P.conc.v !== undefined) soltas.push(P); else { if (!porRaiz.has(P.conc.r)) porRaiz.set(P.conc.r, []); porRaiz.get(P.conc.r).push(P); }
+    }
+    this._pecas = { porRaiz, soltas, todas }; this._ate = ate;
+  }
+
+  // genes: { peso: Map(rótulo → número), chutes, fundo, orcamento, soltas (usa peças de conclusão solta?) }
+  *provar(alvo, genes = {}, fatia = 2000) {
+    const b = this.b, g = this.g, n = typeof alvo === 'number' ? alvo : b.rot.get(alvo), s = b.st[n];
+    this.preparar(genes.ateBase ?? n);
+    const meta0 = g.ler(s.expr, n); if (!meta0) return { ok: false, erro: 'alvo fora da gramática', encaixes: 0 };
+    const hipAlvo = []; for (const h of s.hyps) if (b.st[h].tipo === 'e') hipAlvo.push({ rot: b.st[h].rot, n: h, arv: g.ler(b.st[h].expr, n) });
+    const registro = genes.registro || null, proibidas = genes.proibidas || new Set(), peso = genes.peso || new Map(), CH = genes.chutes ?? 6, FUNDO = genes.fundo ?? 5, ORC = genes.orcamento ?? 20000, usaSoltas = genes.soltas !== false;
+    const ordena = L => L.slice().sort((x, y) => (peso.get(y.rot) || 0) - (peso.get(x.rot) || 0) || x.ehyps.length - y.ehyps.length || y.n - x.n);
+    const cacheOrd = new Map();
+    const cands = r => { let L = cacheOrd.get(r); if (!L) { L = ordena((this._pecas.porRaiz.get(r) || []).concat(usaSoltas ? this._pecas.soltas : []).filter(P => P.n < n && !proibidas.has(P.rot))); cacheOrd.set(r, L); } return L; };
+    // o estoque de chutes: os pedaços (de tipo wff) da meta e das hipóteses do alvo, dos menores para os maiores
+    const estoque = [], vistos = new Set(); const junta = t => { if (t.h === undefined) for (const c of t.c) junta(c); if (tipo(b, t) === this.wff) { const k = chave(t); if (!vistos.has(k)) { vistos.add(k); estoque.push(t); } } };
+    junta(meta0); for (const h of hipAlvo) junta(h.arv); estoque.sort((x, y) => tam(x) - tam(y));
+    const provadas = new Map(), falhou = new Map(); let encaixes = 0, prox = fatia; const est = { encaixes: 0 };
+    const self = this;
+    function* busca(meta, fundo) {
+      const k = chave(meta); const p = provadas.get(k); if (p) return p;
+      if ((falhou.get(k) ?? -1) >= fundo) return null;
+      for (const h of hipAlvo) if (chave(h.arv) === k) { const r = [h.n]; provadas.set(k, r); return r; }
+      if (fundo <= 0) { falhou.set(k, fundo); return null; }
+      for (const P of cands(meta.r)) {
+        if (encaixes >= ORC) return null;
+        encaixes++; if (encaixes >= prox) { prox += fatia; est.encaixes = encaixes; yield est; }
+        const sub = new Map(); if (!unir(b, P.conc, meta, sub)) continue;
+        if (registro) registro.set(P.rot, (registro.get(P.rot) || 0) + 1);   // tentativas da peça (o encaixe da ponta deu certo)
+        if (P.ehyps.length && fundo <= 1) continue;
+        // as variáveis soltas: cada uma recebe um chute do estoque (até CH chutes por variável)
+        const soltas = P.soltas.filter(f => !sub.has(f)); const combos = [];
+        if (!soltas.length) combos.push(sub);
+        else { const rec = (i, m) => { if (combos.length >= CH * CH) return; if (i === soltas.length) { combos.push(m); return; } let c = 0; for (const t of estoque) { if (tipo(b, t) !== b.st[soltas[i]].expr[0]) continue; const m2 = new Map(m); m2.set(soltas[i], t); rec(i + 1, m2); if (++c >= CH) break; } }; rec(0, sub); }
+        for (const m of combos) {
+          const provas = []; let ok = true;
+          for (const h of P.hip) { const sm = aplicar(h, m); const r = yield* busca(sm, fundo - 1); if (!r) { ok = false; break; } provas.push(r); }
+          if (!ok) continue;
+          // a prova: para cada hipótese da peça, na ordem da base: a sintaxe do recheio ($f) ou a prova da submeta ($e)
+          const out = []; let ie = 0, ruim = false;
+          for (const h of P.hyps) { if (b.st[h].tipo === 'f') { const t = m.get(h); if (!t) { ruim = true; break; } g.rpn(t, out); } else for (const x of provas[ie++]) out.push(x); }
+          if (ruim) continue;
+          out.push(P.n); provadas.set(k, out); return out;
+        }
+      }
+      falhou.set(k, Math.max(falhou.get(k) ?? -1, fundo)); return null;
+    }
+    let achou = null;
+    for (let f = 1; f <= FUNDO && !achou && encaixes < ORC; f++) { falhou.clear(); achou = yield* busca(meta0, f); }
+    if (!achou) return { ok: false, erro: encaixes >= ORC ? 'orçamento acabou' : 'não achou', encaixes };
+    const rotulos = achou.map(k => b.st[k].rot); const j = b.checarProva(n, rotulos);
+    return { ok: j.ok, erro: j.erro, prova: rotulos, tamanho: j.tamanho, humano: j.humano, encaixes };
+  }
+
+  // roda o gerador até o fim (para a bancada)
+  provarJa(alvo, genes) { const it = this.provar(alvo, genes, 1e12); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+}
+
+function tipo(b, t) { return b.st[t.h !== undefined ? t.h : t.r].expr[0]; }
+function chave(t) { if (t._k) return t._k; const k = t.h !== undefined ? 'h' + t.h : t.v !== undefined ? 'v' + t.v : t.c.length ? t.r + '(' + t.c.map(chave).join(',') + ')' : 'r' + t.r; t._k = k; return k; }
+function tam(t) { if (t._t) return t._t; let n = 1; if (t.c) for (const c of t.c) n += tam(c); t._t = n; return n; }
+function varsDe(t, S) { if (t.v !== undefined) S.add(t.v); else if (t.c) for (const c of t.c) varsDe(c, S); }
+function temVar(t, f) { if (t.v !== undefined) return t.v === f; if (t.c) for (const c of t.c) if (temVar(c, f)) return true; return false; }
+function unir(b, p, t, sub) {
+  if (p.v !== undefined) { const j = sub.get(p.v); if (j) return chave(j) === chave(t); if (tipo(b, t) !== b.st[p.v].expr[0]) return false; sub.set(p.v, t); return true; }
+  if (p.h !== undefined) return t.h === p.h;
+  if (t.r !== p.r || t.h !== undefined) return false;
+  for (let i = 0; i < p.c.length; i++) if (!unir(b, p.c[i], t.c[i], sub)) return false;
+  return true;
+}
+function aplicar(p, sub) { if (p.v !== undefined) return sub.get(p.v); if (p.h !== undefined) return p; return { r: p.r, c: p.c.map(c => aplicar(c, sub)) }; }
