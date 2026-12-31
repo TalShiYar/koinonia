@@ -40,12 +40,18 @@ export class BaseMM {
 
   _simb(t) { let k = this.id.get(t); if (k === undefined) { k = this.nome.length; this.id.set(t, k); this.nome.push(t); this.tipoSimb.push(null); } return k; }
 
-  ler(texto) {
+  ler(texto) { const it = this.lerPassos(texto, Infinity); while (!it.next().done); return this; }
+
+  // a leitura em fatias: cede a vez a cada `cada` declarações (para o celular nunca travar)
+  *lerPassos(texto, cada = 400) {
+    // a especificação só aceita ASCII imprimível, espaço, tab, CR, LF e FF
+    const ruim = /[^\x20-\x7e\t\r\n\f]/.exec(texto); if (ruim) throw new Error('caractere fora do ASCII na posição ' + ruim.index + ' (código ' + texto.charCodeAt(ruim.index) + ')');
     const re = /\S+/g; let m; const prox = () => { m = re.exec(texto); return m ? m[0] : null; };
     const ate = (fim, ctx) => { const L = []; for (;;) { const t = prox(); if (t === null) throw new Error('fim do arquivo dentro de ' + ctx); if (t === fim) return L; if (t === '$(') { this._pularComentario(prox, ctx); continue; } if (t[0] === '$' && t.length === 2) throw new Error('"' + t + '" dentro de ' + ctx); L.push(t); } };
-    let ultRot = null;
+    let ultRot = null, conta = 0;
     for (;;) {
       const t = prox(); if (t === null) break;
+      if (++conta >= cada) { conta = 0; yield; }
       if (t === '$(') { this._ultimoComent = this._pularComentario(prox, 'comentário'); continue; }
       if (t === '${') { this._fr.push({ v: [], f: [], e: [], d: [] }); continue; }
       if (t === '$}') { if (this._fr.length < 2) throw new Error('$} sem ${'); this._fecharEscopo(); continue; }
@@ -70,7 +76,6 @@ export class BaseMM {
       throw new Error(rotulo + ': esperava $f, $e, $a ou $p, veio ' + kw);
     }
     if (this._fr.length !== 1) throw new Error('arquivo terminou com escopo aberto');
-    return this;
   }
 
   // devolve só o que importa do comentário: se ele marca a asserção seguinte com "(New usage is discouraged.)"

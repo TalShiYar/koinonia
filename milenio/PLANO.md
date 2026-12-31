@@ -218,3 +218,11 @@ Estão na mesma ordem na conversa. Responda pelo número.
 3. P vs NP: comida trancada em SAT, comida de verdade (resposta 7). Preciso de `np_universe_manager.js` e `testemunha_np.js`.
 4. Hodge: HodgeRank nas leis (Academia, P.O.L.Y.M.A.T.H.) e no mercado (`plutus_*.js`, já recebidos).
 5. Curvas, se o operador quiser: a vantagem sobre 1965 encolhe com o condutor. Uma sala de condutor menor (2 000 a 10 000) seria mais vencível, mas precisa de um pré-registro novo.
+
+## 2ª rodada (MILENIO-R2): a escada de provas
+
+O pedido: "Eu quero essas 3 coisas grandes, faça seu melhor, não aceito menos". As três coisas eram uma linguagem de provas, a matemática escrita nela e um juiz de provas. Tudo está em `milenio/provas/`:
+- `metamath.js`: o núcleo e a gramática. Ele confere os 48 697 teoremas da `set.mm` e concorda com o `metamath-knife` em 5 975 recusas.
+- `logica.mm` e `cume.mm`: a lógica da `set.mm` (2 688 teoremas) e, no cume, a Hipótese de Riemann escrita e bem formada.
+- `provador.js` e `provas.js`: as provadoras e a janela 🧩 Provas, com o juiz.
+- Placar lacrado: 3 de 6. Detalhes em `provas/RESULTADOS_PROVAS.md`.

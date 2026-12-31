@@ -1,0 +1,8 @@
+$( The shelf: statements written in set.mm's own comments (section "Zeta function"), with no proof in set.mm. $)
+zetazcs $p |- ( ( S e. ( CC \ ZZ ) /\ ( zeta ` S ) = 0 ) -> ( Re ` S ) e. ( 0 (,) 1 ) ) $= ? $.
+zetatrivz $p |- ( N e. NN -> ( zeta ` ( -u 2 x. N ) ) = 0 ) $= ? $.
+zeta0 $p |- ( zeta ` 0 ) = -u ( 1 / 2 ) $= ? $.
+zeta2 $p |- ( zeta ` 2 ) = ( ( _pi ^ 2 ) / 6 ) $= ? $.
+zeta3irr $p |- ( zeta ` 3 ) e/ QQ $= ? $.
+$( The summit: the Riemann Hypothesis. The comment of zetazcs in set.mm says: "The Riemann Hypothesis would replace this conclusion with ( Re ` S ) = ( 1 / 2 )". $)
+riemann $p |- ( ( S e. ( CC \ ZZ ) /\ ( zeta ` S ) = 0 ) -> ( Re ` S ) = ( 1 / 2 ) ) $= ? $.

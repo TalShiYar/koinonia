@@ -22,18 +22,22 @@ export class Provador {
   constructor(b, g) { this.b = b; this.g = g; this.wff = b.id.get('wff'); this.tt = b.id.get('|-'); this._pecas = null; this._ate = -1; }
 
   // as peças: toda asserção "|- …" antes de `ate`, com a conclusão e as hipóteses $e em árvore (variáveis viram {v: $f})
-  preparar(ate) {
+  preparar(ate) { const it = this.prepararPassos(ate, Infinity); while (!it.next().done); }
+  *prepararPassos(ate, cada = 40) {
     if (this._pecas && this._ate >= ate) return;
+    let conta = 0;
     const b = this.b, g = this.g, porRaiz = new Map(), soltas = [], todas = [];
     for (const s of b.st) {
       if (s.n >= ate) break;
-      if ((s.tipo !== 'a' && s.tipo !== 'p') || s.expr[0] !== this.tt || s.desencorajado) continue;   // "(New usage is discouraged.)", OLD e ALT não entram
+      if ((s.tipo !== 'a' && s.tipo !== 'p') || s.expr[0] !== this.tt || s.desencorajado) continue;
+      if (++conta >= cada) { conta = 0; yield; }   // "(New usage is discouraged.)", OLD e ALT não entram
       const fs = new Set(), es = [];
       for (const h of s.hyps) { if (b.st[h].tipo === 'f') fs.add(h); else es.push(h); }
       let conc, hip; try { conc = g.ler(s.expr, s.n); hip = es.map(h => g.ler(b.st[h].expr, s.n)); } catch (_) { continue; }
       if (!conc || hip.some(x => !x)) continue;
       const pv = t => t.h !== undefined ? (fs.has(t.h) ? { v: t.h } : t) : { r: t.r, c: t.c.map(pv) };
-      const P = { n: s.n, rot: s.rot, conc: pv(conc), hip: hip.map(pv), hyps: s.hyps, ehyps: es, fs };
+      const fDaVar = new Map(); for (const f of fs) fDaVar.set(b.st[f].expr[1], f);
+      const P = { n: s.n, rot: s.rot, conc: pv(conc), hip: hip.map(pv), hyps: s.hyps, ehyps: es, fs, dv: s.dv.map(([x, y]) => [fDaVar.get(x), fDaVar.get(y)]) };
       const naConc = new Set(); varsDe(P.conc, naConc); P.soltas = [...fs].filter(f => !naConc.has(f) && P.hip.some(h => temVar(h, f)));
       todas.push(P);
       if (P.conc.v !== undefined) soltas.push(P); else { if (!porRaiz.has(P.conc.r)) porRaiz.set(P.conc.r, []); porRaiz.get(P.conc.r).push(P); }
@@ -44,16 +48,29 @@ export class Provador {
   // genes: { peso: Map(rótulo → número), chutes, fundo, orcamento, soltas (usa peças de conclusão solta?) }
   *provar(alvo, genes = {}, fatia = 2000) {
     const b = this.b, g = this.g, n = typeof alvo === 'number' ? alvo : b.rot.get(alvo), s = b.st[n];
+    yield { encaixes: 0 };
     this.preparar(genes.ateBase ?? n);
     const meta0 = g.ler(s.expr, n); if (!meta0) return { ok: false, erro: 'alvo fora da gramática', encaixes: 0 };
     const hipAlvo = []; for (const h of s.hyps) if (b.st[h].tipo === 'e') hipAlvo.push({ rot: b.st[h].rot, n: h, arv: g.ler(b.st[h].expr, n) });
     const registro = genes.registro || null, proibidas = genes.proibidas || new Set(), peso = genes.peso || new Map(), CH = genes.chutes ?? 6, FUNDO = genes.fundo ?? 5, ORC = genes.orcamento ?? 20000, usaSoltas = genes.soltas !== false;
     const ordena = L => L.slice().sort((x, y) => (peso.get(y.rot) || 0) - (peso.get(x.rot) || 0) || x.ehyps.length - y.ehyps.length || y.n - x.n);
+    // UMA ordenação por tentativa (todas as peças); a lista de cada forma de meta é um filtro dela, que mantém a ordem
+    yield { encaixes: 0 };
+    const ordemTodas = ordena(this._pecas.todas.filter(P => P.n < n && !proibidas.has(P.rot) && (usaSoltas || P.conc.v === undefined)));
     const cacheOrd = new Map();
-    const cands = r => { let L = cacheOrd.get(r); if (!L) { L = ordena((this._pecas.porRaiz.get(r) || []).concat(usaSoltas ? this._pecas.soltas : []).filter(P => P.n < n && !proibidas.has(P.rot))); cacheOrd.set(r, L); } return L; };
+    const cands = r => { let L = cacheOrd.get(r); if (!L) { L = ordemTodas.filter(P => P.conc.v !== undefined || P.conc.r === r); cacheOrd.set(r, L); } return L; };
+    yield { encaixes: 0 };
     // o estoque de chutes: os pedaços (de tipo wff) da meta e das hipóteses do alvo, dos menores para os maiores
     const estoque = [], vistos = new Set(); const junta = t => { if (t.h === undefined) for (const c of t.c) junta(c); if (tipo(b, t) === this.wff) { const k = chave(t); if (!vistos.has(k)) { vistos.add(k); estoque.push(t); } } };
     junta(meta0); for (const h of hipAlvo) junta(h.arv); estoque.sort((x, y) => tam(x) - tam(y));
+    const sv = b.id.get('setvar'), vistosSv = new Set(); const juntaSv = t => { if (t.h !== undefined) { if (b.st[t.h].expr[0] === sv && !vistosSv.has(t.h)) { vistosSv.add(t.h); estoque.push(t); } } else for (const c of t.c) juntaSv(c); };
+    juntaSv(meta0); for (const h of hipAlvo) juntaSv(h.arv);
+    for (const f of b.st) { if (f.n >= n) break; if (f.tipo === 'f' && f.expr[0] === sv && b._ativa(f.n, n) && !vistosSv.has(f.n)) { vistosSv.add(f.n); estoque.push({ h: f.n }); } }
+    // as restrições $d do alvo, para podar já na busca o que o juiz recusaria
+    const NN = b.nome.length, dvAlvo = new Set(); for (const [x, y] of s.dvAtivos) dvAlvo.add(x * NN + y);
+    const varsArv = (t, S) => { if (t.h !== undefined) { if (b.tipoSimb[b.st[t.h].expr[1]] === 'v') S.add(b.st[t.h].expr[1]); } else for (const c of t.c) varsArv(c, S); return S; };
+    const dvOk = (P, m) => { for (const [x, y] of P.dv) { const tx = m.get(x), ty = m.get(y); if (!tx || !ty) continue; const A = varsArv(tx, new Set()), B = varsArv(ty, new Set());
+      for (const a of A) for (const c of B) { if (a === c) return false; if (!dvAlvo.has(a < c ? a * NN + c : c * NN + a)) return false; } } return true; };
     const provadas = new Map(), falhou = new Map(); let encaixes = 0, prox = fatia; const est = { encaixes: 0 };
     const self = this;
     function* busca(meta, fundo) {
@@ -72,6 +89,7 @@ export class Provador {
         if (!soltas.length) combos.push(sub);
         else { const rec = (i, m) => { if (combos.length >= CH * CH) return; if (i === soltas.length) { combos.push(m); return; } let c = 0; for (const t of estoque) { if (tipo(b, t) !== b.st[soltas[i]].expr[0]) continue; const m2 = new Map(m); m2.set(soltas[i], t); rec(i + 1, m2); if (++c >= CH) break; } }; rec(0, sub); }
         for (const m of combos) {
+          if (P.dv.length && !dvOk(P, m)) continue;
           const provas = []; let ok = true;
           for (const h of P.hip) { const sm = aplicar(h, m); const r = yield* busca(sm, fundo - 1); if (!r) { ok = false; break; } provas.push(r); }
           if (!ok) continue;
