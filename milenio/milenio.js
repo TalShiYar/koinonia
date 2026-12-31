@@ -217,7 +217,14 @@ function formaDe(tipo, vistos, R, cache) {
   let t2 = MIL_TERMOS[tipo](R); for (let i = 0; i < 8 && t2.txt === t1.txt; i++) t2 = MIL_TERMOS[tipo](R);
   return { termos: t2.txt === t1.txt ? [t1] : [t1, t2], consts: [...new Set([...qs(t1), ...(t2.txt === t1.txt ? [] : qs(t2))])].sort((a, b) => a - b) };
 }
-export const MIL_MAT = { primosAte, MIL_PRIMOS, apCurva, numerosCurva, Zrs, zerosPasso, espacamentosZeta, autovaloresTri, espacamentosMatriz, wigner1, wigner2, linhasZeta, linhaCurva, melhorCorte, _rng, _h32, formaDe, quantis };
+/** a divisão vistos/guardados do museu (alexandria.js 1.7.2, _montar): os grupos em ordem do hash com chave (FNV-1a, o mesmo do museu)
+ *  e os primeiros round(0,6·n) são vistos. Com window.alexandriaDivisaoMoeda = true, a regra antiga: moeda por grupo (3 em 5). */
+function divisaoMuseu(id, grupos) {
+  if (typeof window !== 'undefined' && window.alexandriaDivisaoMoeda === true) return g => _h32(id + '#' + g) % 5 < 3;
+  const gs = [...new Set(grupos.map(String))].sort((p, q) => (_h32(id + '#p#' + p) - _h32(id + '#p#' + q)) || (p < q ? -1 : p > q ? 1 : 0));
+  const kv = Math.round(0.6 * gs.length), M = new Map(); gs.forEach((g, k) => M.set(g, k < kv)); return g => M.get(String(g)) === true;
+}
+export const MIL_MAT = { primosAte, MIL_PRIMOS, apCurva, numerosCurva, Zrs, zerosPasso, espacamentosZeta, autovaloresTri, espacamentosMatriz, wigner1, wigner2, linhasZeta, linhaCurva, melhorCorte, _rng, _h32, formaDe, quantis, divisaoMuseu };
 
 // ════════ banco (IndexedDB com prazo; sem banco, localStorage) ════════
 const _ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
@@ -354,15 +361,21 @@ class MILENIO {
     this._evento('ZETA', E.zs.length + ' zeros até t = ' + MIL_T_ZETA + ' (a fórmula de Riemann–von Mangoldt prevê ' + previstos + ') · ' + precisa + ' espaçamentos de matrizes GOE e GUE · ' + (this._zeta.ms / 1000).toFixed(1) + ' s de relógio em fatias');
     this._montarZeta();
   }
-  _montarZeta() {
-    const A = window.alexandria, Z = this._zetaDados; if (!A || !Z) return;
-    const mono = (id, falsos, teoria) => {
-      const L = linhasZeta(Z.reais, falsos, teoria, (this._m.semente % 1679616).toString(36)); if (!A.montarExterna(id, L, { milenio: MIL_VERSAO })) return;
-      this._salas[id] = this._resumoSala(A, id, L, teoria ? 'Wigner (1957)' : null);
-    };
-    if (A._salas.has('zeta_par')) mono('zeta_par', Z.goe, true);
-    if (A._salas.has('zeta_gue')) mono('zeta_gue', Z.gue, false);
-    this._zeta.estado = 'pronta'; this._renderSeAberta();
+  // As montagens são trabalhos da fila (uma etapa pesada por fatia): montarExterna do museu leva 10 a 20 ms em Node por sala.
+  _montarZeta() { if (!this._zMont) { this._zMont = true; this._fila.push(this._jobZeta()); } }
+  *_jobZeta() {
+    let prazo = yield;
+    try {
+      const A = window.alexandria, Z = this._zetaDados; if (!A || !Z) return;
+      const sal = (this._m.semente % 1679616).toString(36);
+      for (const [id, falsos, teoria] of [['zeta_par', Z.goe, true], ['zeta_gue', Z.gue, false]]) {
+        if (!A._salas.has(id)) continue;
+        const L = linhasZeta(Z.reais, falsos, teoria, sal); prazo = yield;
+        if (!A.montarExterna(id, L, { milenio: MIL_VERSAO })) continue; prazo = yield;
+        this._salas[id] = this._resumoSala(A, id, L, teoria ? 'Wigner (1957)' : null);
+      }
+      this._zeta.estado = 'pronta'; this._renderSeAberta();
+    } finally { this._zMont = false; }
   }
 
   // ── curvas: um bloco por vez, pelo Worker do operador ──
@@ -370,14 +383,15 @@ class MILENIO {
     if (window.milenioSemCurvas || !this._injetadas) return;
     const R = this._rede, agora = Date.now(); if (R.emCurso || agora < R.pausaAte || agora - (R.ult || 0) < MIL_REDE_MS) return;
     if (Array.isArray(this._m.congelados)) return;   // a sala já foi montada com blocos fixos: nada mais a baixar
-    const falta = this._m.blocos.filter(de => !this._curvas[de]); if (!falta.length) return;
+    const fila = this._naFila || (this._naFila = new Set());   // baixados que ainda esperam a conta: não pedir de novo
+    const falta = this._m.blocos.filter(de => !this._curvas[de] && !fila.has(de)); if (!falta.length) return;
     R.emCurso = true; R.ult = agora; R.pedidos++;
     const de = falta[0], ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, MIL_TIMEOUT_MS);
     try {
       const r = await fetch(this._gateway() + '/curvas?de=' + de, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
       if (!r.ok) throw new Error('http ' + r.status + (r.status === 404 ? ' (o Worker ainda não tem a rota /curvas: precisa da v6)' : ''));
       const j = await r.json(); if (!j || !Array.isArray(j.linhas)) throw new Error('resposta sem linhas');
-      this._fila.push(this._trabalhoBloco(de, j.linhas));
+      this._naFila.add(de); this._fila.push(this._trabalhoBloco(de, j.linhas));
       R.ok++; R.seguidas = 0; R.ultimoErro = null;
     } catch (e) {
       R.falhas++; R.seguidas++; R.ultimoErro = String((e && e.message) || e).slice(0, 120) + ' · ' + _dataLocal();
@@ -393,7 +407,7 @@ class MILENIO {
       const x = numerosCurva(N, l.slice(2, 7)); out.push([N, posto, x.oA, x.oB, +x.bsd.toFixed(4)]);
       if (_agora() > prazo) prazo = yield;
     }
-    this._curvas[de] = out; _db.put('curvas', this._curvas);
+    this._curvas[de] = out; if (this._naFila) this._naFila.delete(de); _db.put('curvas', this._curvas);
     const nb = Object.keys(this._curvas).length;
     this._evento('CURVAS', 'bloco ' + de + '–' + (de + MIL_BLOCO - 1) + ': ' + out.length + ' curvas (' + nb + ' de ' + MIL_BLOCOS + ' blocos)');
     if (nb >= MIL_BLOCOS) this._montarCurvas();
@@ -401,21 +415,33 @@ class MILENIO {
   // A sala é montada UMA vez por aparelho, com os blocos que houver nesse momento (todos os 22, ou ≥ 12 se a rede parou), e esses
   // blocos ficam congelados: montar de novo com mais grupos mudaria quem é visto e quem é guardado, e o que elas já viram poderia
   // virar prova. Blocos que chegarem depois ficam guardados no aparelho e não entram.
-  _montarCurvas() {
-    const A = window.alexandria; if (!A || !A._salas.has('curvas')) return;
-    if (!Array.isArray(this._m.congelados)) { this._m.congelados = Object.keys(this._curvas).map(Number).sort((a, b) => a - b); this._m.congeladosEm = _dataLocal(); this._salvar(); this._evento('CURVAS', 'sala montada com ' + this._m.congelados.length + ' blocos; esses ficam fixos neste aparelho'); }
-    const L = []; for (const k of this._m.congelados) for (const c of (this._curvas[k] || [])) L.push(linhaCurva({ N: c[0], r: c[1], oA: c[2], oB: c[3], bsd: c[4] }));
-    if (L.length < 60) return;
-    // 1ª montagem sem a regra humana: o museu decide quem é visto e quem é guardado (por grupo); a regra escolhe o corte só nos vistos
-    if (!A.montarExterna('curvas', L.map(({ bsd, ...r }) => r), { milenio: MIL_VERSAO })) return;
-    const S = A._salas.get('curvas'), mapa = S && S._mapaDiv;
-    const vis = r => (mapa && mapa.has(String(r.g))) ? mapa.get(String(r.g)) === true : _h32('curvas#' + r.g) % 5 < 3;   // sem o mapa (ablação do museu): a moeda por grupo do próprio museu
-    const V = L.filter(vis), corte = melhorCorte(V.map(r => r.bsd), V.map(r => r.v));
-    if (corte) for (const r of L) r.t = corte.s * (r.bsd - corte.c) > 0;
-    A.montarExterna('curvas', L.map(({ bsd, ...r }) => r), { milenio: MIL_VERSAO });
-    this._corteBSD = corte;
-    this._salas.curvas = this._resumoSala(A, 'curvas', L, 'Birch e Swinnerton-Dyer (1965)');
-    this._renderSeAberta();
+  _montarCurvas() { if (!this._cMont) { this._cMont = true; this._fila.push(this._jobCurvas()); } }
+  *_jobCurvas() {
+    let prazo = yield;
+    try {
+      const A = window.alexandria; if (!A || !A._salas.has('curvas')) return;
+      if (!Array.isArray(this._m.congelados)) { this._m.congelados = Object.keys(this._curvas).map(Number).sort((a, b) => a - b); this._m.congeladosEm = _dataLocal(); this._salvar(); this._evento('CURVAS', 'sala montada com ' + this._m.congelados.length + ' blocos; esses ficam fixos neste aparelho'); }
+      const L = []; for (const k of this._m.congelados) for (const c of (this._curvas[k] || [])) L.push(linhaCurva({ N: c[0], r: c[1], oA: c[2], oB: c[3], bsd: c[4] }));
+      if (L.length < 60) return;
+      // a regra humana escolhe o corte SÓ nas vistas; quem é visto é a divisão do próprio museu, calculada aqui com o mesmo hash
+      let vis = divisaoMuseu('curvas', L.map(r => r.g)); prazo = yield;
+      let corte = melhorCorte(L.filter(r => vis(r.g)).map(r => r.bsd), L.filter(r => vis(r.g)).map(r => r.v)); prazo = yield;
+      const linhas = () => L.map(r => { const o = { a: r.a, b: r.b, v: r.v, g: r.g }; if (corte) o.t = corte.s * (r.bsd - corte.c) > 0; return o; });
+      if (!A.montarExterna('curvas', linhas(), { milenio: MIL_VERSAO })) return; prazo = yield;
+      // confere: a divisão que o museu fez é a que o corte usou? (se o museu mudar a regra, monta de novo com a dele)
+      const S = A._salas.get('curvas'), mapa = S && S._mapaDiv; let difere = 0;
+      if (mapa) for (const [g, v] of mapa) if (v !== vis(g)) difere++;
+      this._divisao = { confere: mapa ? difere === 0 : null, gruposDiferentes: difere };
+      if (difere) {
+        this._evento('ERRO', 'a divisão do museu mudou (' + difere + ' grupos diferentes); monto de novo com a dele');
+        vis = g => mapa.has(String(g)) ? mapa.get(String(g)) === true : false; prazo = yield;
+        corte = melhorCorte(L.filter(r => vis(r.g)).map(r => r.bsd), L.filter(r => vis(r.g)).map(r => r.v)); prazo = yield;
+        A.montarExterna('curvas', linhas(), { milenio: MIL_VERSAO }); prazo = yield;
+      }
+      this._corteBSD = corte;
+      this._salas.curvas = this._resumoSala(A, 'curvas', L, 'Birch e Swinnerton-Dyer (1965)');
+      this._renderSeAberta();
+    } finally { this._cMont = false; }
   }
   /** glass-box da montagem: linhas, vistos/guardados e o acerto da regra humana nos GUARDADOS (o que o Hardy terá de bater) */
   _resumoSala(A, id, L, nomeTeoria) {
@@ -494,7 +520,7 @@ class MILENIO {
         falta: id === 'curvas' ? (Object.keys(this._curvas).length + ' de ' + MIL_BLOCOS + ' blocos baixados (a sala abre com os ' + MIL_BLOCOS + ')') : this._zeta.estado };
     });
     const R = this._rede;
-    return { modulo: 'MILENIO', versao: MIL_VERSAO, salas, corteBSD: this._corteBSD || null,
+    return { modulo: 'MILENIO', versao: MIL_VERSAO, salas, corteBSD: this._corteBSD || null, divisao: this._divisao || null,
       fontes: { curvas: 'curvas: ' + Object.keys(this._curvas).length + '/' + MIL_BLOCOS + ' blocos, ' + this._nCurvas() + ' curvas · pedidos ' + R.pedidos + ' (ok ' + R.ok + ', falhas ' + R.falhas + ')' + (R.ultimoErro ? ' · último erro: ' + R.ultimoErro : '') + ' · Worker ' + this._gateway() + ' · banco ' + _db.onde,
         zeta: 'zeta: ' + this._zeta.estado + ' · ' + this._zeta.zeros + ' zeros' + (this._zeta.previstos ? ' (previstos ' + this._zeta.previstos + ')' : '') + ' · GOE ' + this._zeta.goe + ' · GUE ' + this._zeta.gue + ' espaçamentos' + (this._zeta.ms ? ' · ' + (this._zeta.ms / 1000).toFixed(1) + ' s' : '') },
       blocos: this._m.blocos, custo: { fatias: this._custo.fatias, msTotal: Math.round(this._custo.msTotal), msMax: +this._custo.msMax.toFixed(1) }, eventos: this._ev.slice(0, 10) };

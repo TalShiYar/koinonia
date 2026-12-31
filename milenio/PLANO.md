@@ -184,3 +184,37 @@ Estão na mesma ordem na conversa. Responda pelo número.
     ordem acima; (b) os dois primeiros juntos (curvas + zeta, que usam os mesmos primos); (c) outra ordem — qual?
 11. **Onde fica o resultado?** Como o Azathoth e a Academia (no repositório, com pré-registro e resultados), ou como os módulos
     recentes (só arquivos `.js` inteiros + trechos do hub + entrada do diário, sem guardar no repositório)?
+
+## Respostas do operador (31/12/2026) e o que fiz com elas
+
+| # | resposta | o que virou |
+|---|---|---|
+| 1 | C, com o botão dentro do pop-up do Alexandria | módulo novo `milenio.js` com janela própria; o botão "🏆 Milênio" aparece no título do painel 🏛 A.L.E.X.A.N.D.R.I.A. As salas entram dentro do museu |
+| 2 | B | a vida muda pelo caminho que já existe: o Hardy paga energia só pela lei que ele aprova. Numa sala com regra humana, só aprova quem vence a regra. Não criei pagamento novo |
+| 3 | B | **mudou no caminho.** O LMFDB não manda CORS e, depois de 3 consultas, pediu "não sou um robô". A rota `/curvas` do Worker lê a mesma base (Cremona) pelo espelho no Hugging Face. Conferi o espelho: 3 064 705 curvas, as de posto 2 e 3 famosas batem, e a paridade bate em 300 de 300 |
+| 4 | C | nada por quadro; contas em fatias de até 8 ms a cada 40 ms, só com a aba visível |
+| 5 | B | curvas contra a regra de Birch e Swinnerton-Dyer (1965); zeta contra a suposição de Wigner (1957) |
+| 6 | deixar de fora | fora. Li o `styx.js`: ele não é um fluido, é um motor de bits (fome, símbolos) que se espalha em blocos de 32. Não há onde pôr Navier–Stokes sem inventar um fluido do zero |
+| 7 | "Comida trancada num problema SAT (P vs NP)" | **em aberto**: a resposta repetiu a pergunta. Falta saber se é comida de verdade (risco de fome) ou só prêmio extra. Não entrou nesta rodada |
+| 8 | pode mudar a forma de um universo inteiro | para a rodada de Poincaré |
+| 9 | B e C | HodgeRank nas leis da Academia e do P.O.L.Y.M.A.T.H. e no mercado (os `plutus_*.js` chegaram), numa rodada futura |
+| 10 | B | curvas + zeta juntas: esta 1ª rodada |
+| 11 | no repositório | `milenio/PREREGISTRO.md`, `milenio/RESULTADOS.md` e `milenio/bancada/` |
+
+## 1ª rodada (MILENIO-R1): o que saiu
+
+- `milenio.js` 1.0.0: três salas novas no museu.
+  - **curvas**: o posto das curvas, contra Birch e Swinnerton-Dyer (1965).
+  - **zeta_par**: a rigidez dos zeros, contra Wigner (1957).
+  - **zeta_gue**: os zeros contra matrizes GUE grandes. Não tem regra humana: é a pergunta da altura finita.
+- `parazeta_gateway.js` v6: a rota `/curvas?de=N`.
+- `PATCH_HUB.md`: uma linha do hub.
+- Placar: 8 de 10 previsões lacradas acertaram. A regra de 1965 **não** foi vencida nas curvas novas. A lei de dois espaçamentos **venceu** Wigner nos zeros novos (z = 5,0). Detalhes em `RESULTADOS.md`.
+
+## Próximas rodadas (na ordem combinada)
+
+1. Ler o celular: O-MIL-1 a 5 (`PREREGISTRO.md`).
+2. Poincaré: mudar a forma de um universo inteiro (resposta 8). Preciso de `manifold.js`, `stark.js`, `topos.js` e `nos.js`.
+3. P vs NP: comida trancada em SAT, depois da resposta à pergunta 7. Preciso de `np_universe_manager.js` e `testemunha_np.js`.
+4. Hodge: HodgeRank nas leis (Academia, P.O.L.Y.M.A.T.H.) e no mercado (`plutus_*.js`, já recebidos).
+5. Curvas, se o operador quiser: a vantagem sobre 1965 encolhe com o condutor. Uma sala de condutor menor (2 000 a 10 000) seria mais vencível, mas precisa de um pré-registro novo.

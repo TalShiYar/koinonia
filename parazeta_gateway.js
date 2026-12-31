@@ -1,9 +1,12 @@
-// parazeta_gateway.js v5 — Worker da Cloudflare do operador: Polymarket das Parazetas (11/11/2026) + a nuvem do N.E.R.E.U.S. (12/11/2026)
+// parazeta_gateway.js v6 — Worker da Cloudflare do operador: Polymarket das Parazetas (11/11/2026) + a nuvem do N.E.R.E.U.S. (12/11/2026)
 //                          + [v3 13/11/2026] os dados humanos do P.R.O.T.Á.G.O.R.A.S. (choices13k e as revisões do Anki)
 //                          + [v4 13/11/2026] uma PESSOA inteira do Anki por pedido (o arquivo dela na base, ≤ 4 MB)
 //                          + [v5 22/11/2026] o RADAR da Cloudflare para o A.L.E.X.A.N.D.R.I.A.: as 2 rotas que ele já chamava e não existiam
 //                            aqui (/radar/http e /radar/trending → respondiam 404 "rota fora da lista fixa") e o "porquê com nome" da internet
 //                            (interrupções com a CAUSA, anomalias de tráfego, vazamentos e sequestros de rota BGP).
+//                          + [v6 31/12/2026] as CURVAS ELÍPTICAS do M.I.L.Ê.N.I.O. (a base de Cremona, a mesma do LMFDB), um bloco de 100
+//                            condutores por pedido. O LMFDB não manda CORS e pede "não sou um robô" a programas; o espelho da base no
+//                            Hugging Face (scidata-hub/cremona-ecdb) é lido pelo datasets-server, do lado do servidor.
 // ═══════════════════════════════════════════════════════════════════════════
 // Para que serve: a Polymarket (gamma-api) não manda o cabeçalho CORS, então o navegador do celular não pode lê-la.
 // O Worker lê do lado do servidor (onde CORS não existe) e devolve com o cabeçalho.
@@ -29,6 +32,10 @@
 //                                                                               só confiança alta ≥ 8)
 //     O Radar exige um token de API (gratuito; permissão "Account → Radar → Read"). Ele mora no SEGREDO CF_RADAR_TOKEN deste Worker,
 //     nunca na página. Sem o segredo, as rotas /radar respondem 503 dizendo o que falta. Cache de 10 min na borda (1 h para /http).
+//   · /curvas?de=N  (N múltiplo de 100, 0…499 900)                           — [v6] as curvas de condutor N…N+99, uma por classe de isogenia
+//                                                                               (a curva 1 da classe): {de, n, linhas: [[N, classe, a1, a2, a3,
+//                                                                               a4, a6, posto]]}. Os coeficientes vão como TEXTO (passam de 2^53).
+//                                                                               Público; usa o HF_TOKEN se houver. Cache de 7 dias na borda.
 //   · /  ou  /estado                                                         — saúde do Worker
 // Mesmo estilo do cern-gateway. Dados públicos, sem chave, sem cookies.
 //
@@ -53,6 +60,7 @@ const BN_PARAMS = {
 // [v3] P.R.O.T.Á.G.O.R.A.S.: URLs fixas (nada vem do pedido além dos parâmetros da lista branca)
 const C13K = ['https://raw.githubusercontent.com/jcpeterson/choices13k/main/c13k_selections.csv', 'https://raw.githubusercontent.com/jcpeterson/choices13k/master/c13k_selections.csv'];
 const HF_DS = 'open-spaced-repetition/anki-revlogs-10k', HF_API = 'https://datasets-server.huggingface.co';
+const HF_CURVAS = 'scidata-hub/cremona-ecdb', HF_CURVAS_PAG = 100, HF_CURVAS_MAX_PAG = 10;   // [v6] ≤ 631 classes num bloco de 100 condutores (até 500 000)
 const HF_PESSOA_MAX = 4 * 1024 * 1024;   // [v4] celular: pessoa grande demais fica de fora (média da base ≈ 1,6 MB)
 const HF_PARAMS = { config: v => /^[\w.\-]{1,48}$/.test(v), split: v => /^[\w.\-]{1,24}$/.test(v), offset: v => /^\d{1,12}$/.test(v), length: v => /^\d{1,3}$/.test(v) && +v >= 1 && +v <= 100 };
 // [v5] RADAR: caminho fixo por rota; o único parâmetro aceito é o da lista branca de cada uma (a URL de destino nunca vem do pedido)
@@ -83,7 +91,7 @@ export default {
     if (req.method !== 'GET') return new Response('só GET', { status: 405, headers: CORS });
     const u = new URL(req.url);
     if (u.pathname === '/' || u.pathname === '/estado') {
-      return new Response(JSON.stringify({ v: 5, rotas: ['/polymarket/markets', '/polymarket/markets/<id>', ...Object.keys(BN_ROTAS), '/humano/c13k', '/humano/anki/splits', '/humano/anki/rows', '/humano/anki/pessoa', ...Object.keys(RADAR_ROTAS)], hfToken: !!(env && env.HF_TOKEN), radarToken: !!(env && env.CF_RADAR_TOKEN) }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ v: 6, rotas: ['/polymarket/markets', '/polymarket/markets/<id>', ...Object.keys(BN_ROTAS), '/humano/c13k', '/humano/anki/splits', '/humano/anki/rows', '/humano/anki/pessoa', ...Object.keys(RADAR_ROTAS), '/curvas'], hfToken: !!(env && env.HF_TOKEN), radarToken: !!(env && env.CF_RADAR_TOKEN) }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
     }
     if (RADAR_ROTAS[u.pathname]) {   // [v5] o Radar da Cloudflare, com o token do segredo
       const R = RADAR_ROTAS[u.pathname], q = {};
@@ -93,6 +101,32 @@ export default {
       const o = await fetch(RADAR + R.url(q), { method: 'GET', headers: { ...UA, Authorization: 'Bearer ' + env.CF_RADAR_TOKEN }, cf: { cacheTtl: R.ttl, cacheEverything: true } });
       if (!o.ok) return new Response('o Radar respondeu ' + o.status + (o.status === 401 || o.status === 403 ? ' (token inválido ou sem a permissão Radar)' : ''), { status: 502, headers: CORS });
       return new Response(o.body, { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + Math.min(R.ttl, 600) } });
+    }
+    if (u.pathname === '/curvas') {   // [v6] M.I.L.Ê.N.I.O.: um bloco de 100 condutores da base de Cremona
+      const de = u.searchParams.get('de');
+      if ([...u.searchParams.keys()].length !== 1 || !/^\d{1,6}$/.test(de || '') || +de % 100 !== 0 || +de > 499900) return new Response('use só de=N, com N múltiplo de 100 entre 0 e 499900', { status: 400, headers: CORS });
+      const N0 = +de, H = { ...UA }; if (env && env.HF_TOKEN) H.Authorization = 'Bearer ' + env.HF_TOKEN;
+      const where = '"conductor">=' + N0 + ' AND "conductor"<' + (N0 + 100) + ' AND "curve_number"=1';
+      const linhas = [], visto = new Set();
+      // a ordem fixa deixa as páginas estáveis; se o servidor recusar a ordem com duas colunas, tenta com uma (e as repetidas saem pelo Set)
+      let ordem = null, ultimo = 0;
+      for (const ob of ['"conductor" ASC, "iso_class" ASC', '"conductor" ASC']) {
+        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where, orderby: ob, offset: '0', length: '1' });
+        const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheTtl: 7 * 86400, cacheEverything: true } });
+        ultimo = o.status; if (o.ok) { ordem = ob; break; }
+        try { await o.body.cancel(); } catch (_) {}
+      }
+      if (!ordem) return new Response('o Hugging Face respondeu ' + ultimo + ' ao filtro das curvas', { status: 502, headers: CORS });
+      for (let pag = 0; pag < HF_CURVAS_MAX_PAG; pag++) {
+        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where, orderby: ordem, offset: String(pag * HF_CURVAS_PAG), length: String(HF_CURVAS_PAG) });
+        const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheTtl: 7 * 86400, cacheEverything: true } });
+        if (!o.ok) return new Response('o Hugging Face respondeu ' + o.status + ' na página ' + pag, { status: 502, headers: CORS });
+        const j = await o.json(), R = Array.isArray(j && j.rows) ? j.rows : [];
+        for (const x of R) { const r = x && x.row; if (!r) continue; const k = r.conductor + String(r.iso_class); if (visto.has(k)) continue; visto.add(k); linhas.push([+r.conductor, String(r.iso_class), String(r.a1), String(r.a2), String(r.a3), String(r.a4), String(r.a6), +r.rank]); }
+        const total = +(j && j.num_rows_total);
+        if (R.length < HF_CURVAS_PAG || (Number.isFinite(total) && (pag + 1) * HF_CURVAS_PAG >= total)) break;
+      }
+      return new Response(JSON.stringify({ de: N0, n: linhas.length, fonte: 'Cremona ecdata (espelho ' + HF_CURVAS + ')', linhas }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
     if (u.pathname === '/humano/c13k') {   // [v3] choices13k: tenta main e master; cache de 1 dia na borda
       for (const alvo of C13K) {
