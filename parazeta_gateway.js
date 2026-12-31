@@ -113,9 +113,10 @@ export default {
       let pedidos = 0; const linhas = [], visto = new Set();
       const pede = async (a, b, offset, ordem) => {
         if (++pedidos > HF_CURVAS_MAX_PED) throw new Error('bloco grande demais: mais de ' + HF_CURVAS_MAX_PED + ' pedidos ao Hugging Face');
-        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where: '"conductor">=' + a + ' AND "conductor"<' + b + ' AND "curve_number"=1', offset: String(offset), length: String(HF_CURVAS_PAG) });
+        const q = new URLSearchParams({ dataset: HF_CURVAS, config: 'curves', split: 'train', where: '"curve_number"=1 AND "conductor">=' + a + ' AND "conductor"<' + b, offset: String(offset), length: String(HF_CURVAS_PAG) });
         if (ordem) q.set('orderby', ordem);
-        const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheTtl: 7 * 86400, cacheEverything: true } });
+        // só a resposta boa fica 7 dias na borda; erro (ex.: 503 "o índice da base está carregando", visto em 31/12) nunca fica guardado
+        const o = await fetch(HF_API + '/filter?' + q.toString(), { method: 'GET', headers: H, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 7 * 86400, '300-599': -1 } } });
         if (!o.ok) { let t = ''; try { t = (await o.text()).slice(0, 160); } catch (_) {} const e = new Error('o Hugging Face respondeu ' + o.status + ' (condutores ' + a + ' a ' + (b - 1) + '): ' + t); e.status = o.status; throw e; }
         const j = await o.json(), rows = Array.isArray(j && j.rows) ? j.rows : [], total = +(j && j.num_rows_total);
         return { rows, cheio: Number.isFinite(total) ? total > offset + rows.length : rows.length >= HF_CURVAS_PAG, total };
@@ -135,7 +136,7 @@ export default {
         if (!(p.total > 0) || linhas.length - n0 !== p.total) throw new Error('o condutor ' + a + ' veio com ' + (linhas.length - n0) + ' de ' + p.total + ' classes');
       };
       try { for (let a = N0; a < N0 + 100; a += 20) await janela(a, a + 20); }
-      catch (e) { return new Response(String((e && e.message) || e), { status: 502, headers: CORS }); }
+      catch (e) { const ind = e && e.status === 503; return new Response(String((e && e.message) || e), { status: ind ? 503 : 502, headers: ind ? { ...CORS, 'Retry-After': '120' } : CORS }); }
       linhas.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
       return new Response(JSON.stringify({ de: N0, n: linhas.length, pedidos, fonte: 'Cremona ecdata (espelho ' + HF_CURVAS + ')', linhas }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
