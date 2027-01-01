@@ -200,3 +200,7 @@ Herdar o caderno da mãe não ajuda: 101/556 com herança, 55/302 só com a bibl
 **O hábito esconde a vitória.** Dos 656 degraus guardados, 17 tinham prova menor que a humana já conhecida, e só um (`conax1k`, o 81º) fica no trecho por onde elas já passaram. Os outros começam no 229º, e quase todos ficam depois do 400º. Sem caderno, a busca acha a prova menor de `conax1k` em 8 de 8 tentativas. Com o caderno, ela vai primeiro a `a1d`, encontra a prova conhecida e para.
 
 A 1.3.0 olha de novo cada degrau provado, uma vez, sem caderno nem biblioteca. Na bancada, partindo de 166 eras na versão antiga (83 a 93 degraus; o celular tinha 88), a vitória saiu entre a 17ª e a 27ª era em 8 de 8 corridas. Previsões para o celular: P-OLHAR-1 e 2 e P-PESO-1, na entrada D-2027-01-01-01.
+
+### 9.1 A primeira vitória no celular (01/01/2027, 03:42)
+
+A criatura 25 achou a prova menor de `conax1k` (30 letras contra 32) na era 190, uns 22 degraus olhados depois de instalar a 1.3.0: P-OLHAR-1 e P-PESO-1 (61 mil letras) batem. P-OLHAR-2 deve falhar: das eras 166 a 300 a própria bancada gasta mais do que ganha (uns 1800 contra 929 a 1407), porque os degraus ficam difíceis. Detalhes na entrada D-2027-01-01-02.
