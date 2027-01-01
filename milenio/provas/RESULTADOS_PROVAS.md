@@ -185,3 +185,18 @@ O revisor da `set.mm` citou a regra "Acceptable shorter proofs": na diferença p
 Das 53 provas: 12 têm menos passos; 26 empatam nos passos e têm menos rótulos; 10 empatam nos dois; 5 têm **mais** passos. As medidas batem com a tabela que o próprio revisor publicou. O pedido ficou com 13: as 12 e a `peirce` (empata nos passos, com um rótulo e um passo essencial a menos).
 
 O `metamath.js` 1.2.0 mede assim: menor no arquivo **e** (menos passos, ou o mesmo número de passos com menos rótulos). Nessa régua, 38 das 53 vencem. As "52 vitórias" da seção 7.2 valem só para a régua antiga.
+
+## 9. O celular julga a comida trancada, e o hábito (01/01/2027, `provas.js` 1.3.0)
+
+| previsão da 7.5 | leitura no celular (01:47 a 01:57) | veredito |
+|---|---|---|
+| P-VIDA-1 | 88 rações | bate |
+| P-VIDA-2 | biblioteca 156/858 (18,2 %), comparação 25/304 (8,2 %), z = 4,1 | bate |
+| P-VIDA-3 | 166 eras: 2392 ganhos, 1817 gastos | bate |
+| P-VIDA-4 | maior fatia 135,6 ms | **falha** (limite 40); causa não encontrada |
+
+Herdar o caderno da mãe não ajuda: 101/556 com herança, 55/302 só com a biblioteca.
+
+**O hábito esconde a vitória.** Dos 656 degraus guardados, 17 tinham prova menor que a humana já conhecida, e só um (`conax1k`, o 81º) fica no trecho por onde elas já passaram. Os outros começam no 229º, e quase todos ficam depois do 400º. Sem caderno, a busca acha a prova menor de `conax1k` em 8 de 8 tentativas. Com o caderno, ela vai primeiro a `a1d`, encontra a prova conhecida e para.
+
+A 1.3.0 olha de novo cada degrau provado, uma vez, sem caderno nem biblioteca. Na bancada, partindo de 166 eras na versão antiga (83 a 93 degraus; o celular tinha 88), a vitória saiu entre a 17ª e a 27ª era em 8 de 8 corridas. Previsões para o celular: P-OLHAR-1 e 2 e P-PESO-1, na entrada D-2027-01-01-01.

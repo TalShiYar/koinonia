@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/milenio.js
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.2
+//  M.I.L.Ê.N.I.O. — a ala dos problemas do milênio no museu (31/12/2026) · v1.0.3
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Em 1960, Birch e Swinnerton-Dyer contaram pontos de curvas num computador (o EDSAC) mais fraco que este celular e viram
@@ -51,7 +51,7 @@
 //  GLASS_BOX: window.milenio.getStats() · window.milenio.relatorio() (o texto do botão "Copiar relatório").
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-const MIL_VERSAO = '1.0.2', MIL_ZETA_V = '1.0.0';   // a conta da zeta não mudou: o que o aparelho já calculou continua valendo
+const MIL_VERSAO = '1.0.3', MIL_ZETA_V = '1.0.0';   // a conta da zeta não mudou: o que o aparelho já calculou continua valendo
 const MIL_REPO = 'https://raw.githubusercontent.com/TalShiYar/koinonia/main/milenio/curvas/';   // [1.0.1] os 300 blocos, prontos: o Hugging Face adormece e responde 503
 const MIL_LS = 'milenio_v1', MIL_DB = 'pytronicos_milenio';
 const MIL_GW_PADRAO = 'https://parazeta-gateway.caio-marciahelena.workers.dev';
@@ -229,17 +229,18 @@ function divisaoMuseu(id, grupos) {
 export const MIL_MAT = { primosAte, MIL_PRIMOS, apCurva, numerosCurva, Zrs, zerosPasso, espacamentosZeta, autovaloresTri, espacamentosMatriz, wigner1, wigner2, linhasZeta, linhaCurva, melhorCorte, _rng, _h32, formaDe, quantis, divisaoMuseu };
 
 // ════════ banco (IndexedDB com prazo; sem banco, localStorage) ════════
-const _ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
+const _ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }, tira(k) { try { if (localStorage.getItem(k) !== null) localStorage.removeItem(k); } catch (_) {} } };
 const _db = {
   db: null, onde: '?',
   // [1.0.2] o prazo é contado em passos de 100 ms: uma página congelada gasta um passo, não o prazo todo.
   _prazo(p, ms, v) { return new Promise(ok => { let k = Math.ceil(ms / 100), fim = false; p.then(x => { fim = true; ok(x); }, () => { fim = true; ok(v); }); const passo = () => { if (fim) return; if (--k <= 0) { ok(v); return; } setTimeout(passo, 100); }; setTimeout(passo, 100); }); },
   abrir() { if (this.db) return this.db; this.db = this._prazo(new Promise(ok => { try { if (typeof indexedDB === 'undefined') return ok(null); const rq = indexedDB.open(MIL_DB, 1); rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); }; rq.onsuccess = () => ok(rq.result); rq.onerror = () => ok(null); rq.onblocked = () => ok(null); } catch (_) { ok(null); } }), 4000, null).then(d => { this.onde = d ? 'IndexedDB' : 'localStorage'; return d; }); return this.db; },
-  async get(k) { const d = await this.abrir(); if (d) { const v = await this._prazo(new Promise(ok => { try { const rq = d.transaction('kv', 'readonly').objectStore('kv').get(k); rq.onsuccess = () => ok(rq.result === undefined ? null : rq.result); rq.onerror = () => ok(null); } catch (_) { ok(null); } }), 4000, null); if (v !== null) return v; }
-    try { const s = _ls.get('mil_raw_' + k); return s ? JSON.parse(s) : null; } catch (_) { return null; } },
+  async get(k) { const d = await this.abrir(); if (d) { const v = await this._prazo(new Promise(ok => { try { const rq = d.transaction('kv', 'readonly').objectStore('kv').get(k); rq.onsuccess = () => ok(rq.result === undefined ? null : rq.result); rq.onerror = () => ok(null); } catch (_) { ok(null); } }), 4000, null); if (v !== null) { _ls.tira('mil_raw_' + k); return v; } }
+    // [1.0.3] a reserva do localStorage só sai quando o banco tem a mesma coisa: se ela serviu, volta para o banco (e o put a tira)
+    try { const s = _ls.get('mil_raw_' + k), v = s ? JSON.parse(s) : null; if (v !== null && d) await this.put(k, v); return v; } catch (_) { return null; } },
   async put(k, v) { const d = await this.abrir(); let feito = false;
     if (d) feito = await this._prazo(new Promise(ok => { try { const tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); tx.onabort = () => ok(false); } catch (_) { ok(false); } }), 4000, false);
-    if (!feito) { try { const s = JSON.stringify(v); if (s.length < 1.2e6) feito = _ls.set('mil_raw_' + k, s); } catch (_) {} }
+    if (feito) _ls.tira('mil_raw_' + k); else { try { const s = JSON.stringify(v); if (s.length < 1.2e6) feito = _ls.set('mil_raw_' + k, s); } catch (_) {} }
     return feito; }
 };
 const _agora = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -361,8 +362,9 @@ class MILENIO {
     const red = x => +x.toFixed(4);
     this._zeta.ms = Date.now() - t0;
     this._zetaDados = { versao: MIL_ZETA_V, reais: reais.map(red), goe: goe.slice(0, precisa).map(red), gue: gue.slice(0, precisa).map(red), resumo: { zeros: this._zeta.zeros, previstos, goe: precisa, gue: precisa, ms: this._zeta.ms } };
-    // [1.0.2] em 31/12/2026 o celular refez a zeta inteira na 3ª sessão, sem que se saiba por quê: fica também uma cópia no localStorage (~120 KB)
-    _db.put('zeta', this._zetaDados).then(ok => { if (!ok) this._evento('BANCO', 'a zeta não coube no IndexedDB nem no localStorage'); }); try { _ls.set('mil_raw_zeta', JSON.stringify(this._zetaDados)); } catch (_) {}
+    // [1.0.3] a 1.0.2 punha aqui uma cópia no localStorage. Tirada: são 320 mil letras, e no celular ele está cheio (9,99 de 10 MB em 01/01/2027).
+    // Os bancos IndexedDB do hub às vezes voltam vazios depois de uma queda (F-BANCOS-VAZIOS); se acontecer, a conta é refeita, em ~3 min.
+    _db.put('zeta', this._zetaDados).then(ok => { if (!ok) this._evento('BANCO', 'a zeta não coube no IndexedDB nem no localStorage'); });
     this._evento('ZETA', E.zs.length + ' zeros até t = ' + MIL_T_ZETA + ' (a fórmula de Riemann–von Mangoldt prevê ' + previstos + ') · ' + precisa + ' espaçamentos de matrizes GOE e GUE · ' + (this._zeta.ms / 1000).toFixed(1) + ' s de relógio em fatias');
     this._zeta.estado = 'conta pronta, montando as salas'; this._montarZeta();
   }
