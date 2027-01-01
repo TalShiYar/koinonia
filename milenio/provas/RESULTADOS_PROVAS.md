@@ -208,3 +208,9 @@ A criatura 25 achou a prova menor de `conax1k` (30 letras contra 32) na era 190,
 ## 10. Insistir (01/01/2027, `provas.js` 1.4.0)
 
 A ração que só cresce não faz provar mais (33,4 degraus novos contra 34,8 em 234 eras). O que faz é pensar mais: a cada fracasso, o dobro do esforço, mais chutes e, na 2ª e na 4ª vez, sem o hábito. Com a ração crescendo junto, em 8 mundos novos: 44,3 degraus contra 35,1, e saldo de energia de +283 contra -564. Tabelas e previsões na entrada D-2027-01-01-03.
+
+## 11. A segunda revisão do pedido #5693 (01/01/2027)
+
+O revisor (Wolf Lammen, autor do `abab`) aceita o `abab` e recusa trocas que só economizam letras, como `com35` e `conax1k`. Medi as linhas que o leitor vê na página (`show proof … /essential`, no `metamath.exe`). Das 13, só 4 têm menos linhas: `abab` (8 → 2), `orsild` e `orsird` (4 → 3) e `peirce` (3 → 2, mas com uma peça especializada e um pouco mais de símbolos). As outras 9 empatam. A nova versão tem 3 provas, com crédito só no `abab`; resposta em `setmm/RESPOSTA_2.md`.
+
+Consequência para a escada: pela régua dele, a vitória de `conax1k` no celular não é uma contribuição matemática (2 linhas antes, 2 depois). A regra do banquete ainda é a antiga.
