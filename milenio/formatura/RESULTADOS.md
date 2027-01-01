@@ -48,3 +48,19 @@ Custo por proposta: 2 ms aqui. O freio limita a cerca de 3% do tempo.
 | 37 (6 horas) | 176 | 0 |
 | 150 (1 dia) | 1080 | 0 |
 | 400 (quase 3 dias) | 3080 | 800, tapados nas horas seguintes |
+
+Contra a mempool.space de verdade (1º de janeiro): memória com 60 buracos e 40 blocos de atraso; 7 páginas depois, 0 buracos e em dia.
+
+## 5. A prova do futuro com blocos reais do Bitcoin
+
+4500 blocos reais (978125 a 982624). As criaturas aprenderam só com os blocos até 21/12/2026; a lei campeã foi congelada pelo próprio módulo;
+os 10 dias seguintes (22 a 31/12, 1360 intervalos reais e 1360 do relógio falso) julgaram uma vez. 8 mundos, 80 leis julgadas em cada um.
+
+| | acerto |
+|---|---|
+| lei delas no futuro | 80,6% a 82,0% |
+| melhor corte simples, no mesmo futuro | 69,9% |
+| veredito | RESISTIU em 8 de 8 (z de 14 a 22) |
+
+A lei é sempre a mesma, com números vizinhos: "é bloco de verdade se demorou menos de 7 ou mais de 13 minutos". Formou entre a 2ª e a 12ª lei julgada.
+**Não é descoberta nova**: a humanidade sabe que os blocos saem ao acaso (Poisson), e um relógio não. É a escola funcionando com dados de verdade.
