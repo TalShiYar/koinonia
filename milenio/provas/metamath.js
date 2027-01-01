@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/metamath.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  O NÚCLEO DE PROVAS — um verificador Metamath completo, em JavaScript, sem dependências (31/12/2026) · v1.2.0
+//  O NÚCLEO DE PROVAS — um verificador Metamath completo, em JavaScript, sem dependências (31/12/2026) · v1.3.0
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Um fiscal de dominó. Cada peça é um axioma ou um teorema já aceito. Uma prova é uma fila de peças; o fiscal só olha
@@ -26,6 +26,9 @@
 //   b.checarProva(alvo, rotulos)                     // o JUIZ: confere uma prova nova (lista de rótulos) do teorema alvo
 //   b.tamanhoComprimido(n, passos)                   // a régua dos mantenedores: letras da prova comprimida canônica
 //
+//  1.3.0 (01/01/2027, MILENIO-R8): o mesmo revisor mostrou que economizar uma letra não é contribuição (com35, conax1k). Vencer passa a exigir
+//   MENOS LINHAS na página da prova, sem mais símbolos nelas, além de ser menor no arquivo. As linhas contadas aqui são as mesmas das
+//   páginas HTML do metamath.exe em 2 686 dos 2 686 teoremas "|- …" da logica.mm. A régua da 1.2.0 continua em r.menorNoArquivo.
 //  1.2.0 (31/12/2026, MILENIO-R5): um revisor da set.mm (pedido #5693) lembrou a regra deles, "Acceptable shorter proofs": a prova tem de
 //   ser menor no arquivo E, na diferença pequena, valem primeiro os passos comprimidos (as letras depois do parêntese); empate, menos
 //   rótulos diferentes. Trocar o nome de uma peça por outro mais curto não é vitória. b.medidaComprimida dá as três medidas.
@@ -37,7 +40,7 @@
 //   b.texto(rotulo)                                  // o enunciado em texto
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-export const MM_VERSAO = '1.2.0';
+export const MM_VERSAO = '1.3.0';
 
 export class BaseMM {
   constructor() {
@@ -131,6 +134,8 @@ export class BaseMM {
   // passos: números ≥ 0 = índice em st; −(j+1) = passo guardado j; 'Z' guarda o topo. Devolve { ok, erro, passos, tamanho }
   _rodar(n, passos, salvar, alvoExpr, dvAtivos) {
     const pilha = [], ids = [], guardados = [], guardIds = []; const nos = new Map(); let nPassos = 0;
+    // [1.3.0] o que o leitor vê na página: as linhas "|- …" (peças e hipóteses), cada subprova contada uma vez, e os símbolos delas
+    const lidas = new Set(), tt = this.id.get('|-'); let nSimb = 0; const le = () => { const e = pilha[pilha.length - 1], d = ids[ids.length - 1]; if (e[0] === tt && !lidas.has(d)) { lidas.add(d); nSimb += e.length; } };
     const dvSet = new Set(); const N = this.nome.length; for (const [a, b] of dvAtivos) dvSet.add(a * N + b);
     const erro = msg => ({ ok: false, erro: msg, passos: nPassos });
     for (let i = 0; i < passos.length; i++) {
@@ -141,7 +146,7 @@ export class BaseMM {
       const s = this.st[p];
       if (s.tipo === 'f' || s.tipo === 'e') {
         if (!this._ativa(p, n)) return erro('hipótese fora do escopo: ' + s.rot);
-        pilha.push(s.expr); ids.push(this._no(nos, p, null)); continue; }
+        pilha.push(s.expr); ids.push(this._no(nos, p, null)); le(); continue; }
       if (s.n >= n) return erro('cita asserção posterior: ' + s.rot);
       const k = s.hyps.length; if (pilha.length < k) return erro('pilha curta para ' + s.rot);
       const base = pilha.length - k; const sub = new Map();
@@ -154,11 +159,11 @@ export class BaseMM {
             if (va === vb) return erro(s.rot + ': $d violado (' + this.nome[va] + ' nos dois lados)');
             const kk = va < vb ? va * N + vb : vb * N + va; if (!dvSet.has(kk)) return erro(s.rot + ': falta $d ' + this.nome[va] + ' ' + this.nome[vb]); } } }
       const filhos = ids.slice(base); pilha.length = base; ids.length = base;
-      pilha.push(this._subst(s.expr, sub)); ids.push(this._no(nos, p, filhos));
+      pilha.push(this._subst(s.expr, sub)); ids.push(this._no(nos, p, filhos)); le();
     }
     if (pilha.length !== 1) return erro('a pilha terminou com ' + pilha.length + ' linhas');
     if (!igual(pilha[0], alvoExpr)) return erro('a última linha não é o teorema');
-    return { ok: true, erro: null, passos: nPassos, tamanho: nos.size };
+    return { ok: true, erro: null, passos: nPassos, tamanho: nos.size, linhas: lidas.size, simbolos: nSimb };
   }
 
   _no(nos, p, filhos) { const k = p + (filhos ? ':' + filhos.join(',') : ''); let v = nos.get(k); if (v === undefined) { v = nos.size; nos.set(k, v); } return v; }
@@ -250,7 +255,11 @@ export class BaseMM {
     // a régua da 1.0.0 (só informação): menor no formato normal e não maior contando os repetidos uma vez
     r.menorNoNormal = !!(r.ok && r.humanoPassos && r.passos < r.humanoPassos && r.tamanho <= r.humano);
     // vence o humano: prova certa, prova comprimida ESTRITAMENTE menor que a humana, sem axioma ou definição que a humana não usa
-    r.venceHumano = !!(r.ok && r.humanaComprimida && r.comprimida < r.humanaComprimida && (r.letras < r.humanaLetras || (r.letras === r.humanaLetras && r.rotulos < r.humanaRotulos)) && !r.fundamentosAMais.length);
+    r.menorNoArquivo = !!(r.ok && r.humanaComprimida && r.comprimida < r.humanaComprimida && (r.letras < r.humanaLetras || (r.letras === r.humanaLetras && r.rotulos < r.humanaRotulos)) && !r.fundamentosAMais.length);
+    // [1.3.0] vence o humano, para quem lê (revisão do pedido #5693, 01/01/2027: "what mathematical contribution is a credit intended to acknowledge?"):
+    // além de menor no arquivo, MENOS linhas na página da prova, sem gastar mais símbolos nelas (trocar uma peça geral por uma especializada não conta)
+    r.humanaLinhas = h.ok ? h.linhas : null; r.humanaSimbolos = h.ok ? h.simbolos : null;
+    r.venceHumano = !!(r.menorNoArquivo && r.linhas < r.humanaLinhas && r.simbolos <= r.humanaSimbolos);
     return r;
   }
 }

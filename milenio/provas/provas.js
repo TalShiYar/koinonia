@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/provas.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.4.0
+//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.5.0
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Uma academia de escalada com um fiscal na porta. A parede é a matemática da set.mm, teorema por teorema, na ordem em
@@ -14,8 +14,8 @@
 //   2. A MATEMÁTICA ESCRITA NELA: logica.mm (a lógica da set.mm: 2 688 teoremas, conferidos aqui toda vez que abre) e
 //      cume.mm (a gramática até a função zeta, a definição dela, os enunciados que a set.mm deixou sem prova e a Hipótese
 //      de Riemann). As provas da análise (26 000 teoremas até a zeta) ficam na bancada: não cabem num celular.
-//   3. O JUIZ: o mesmo núcleo, com a régua "vence o humano": prova certa, prova comprimida estritamente menor que a humana
-//      da set.mm (a régua dos mantenedores, a mesma conta do metamath.exe; desde a 1.1.0), e nenhum axioma ou definição
+//   3. O JUIZ: o mesmo núcleo, com a régua "vence o humano": prova certa, prova comprimida menor que a humana da
+//      set.mm e, desde a 1.5.0, com menos linhas para quem lê, sem mais símbolos; e nenhum axioma ou definição
 //      que a humana não use.
 //
 //  A COMIDA TRANCADA (1.1.0, MILENIO-R3; o operador disse "Sim" a ligar a escada à vida delas)
@@ -28,9 +28,11 @@
 //   num degrau, a ração dele cresce 20 (40, 60, 80, 100, teto 120) e a próxima a tentar paga 2 a mais, pensa com o dobro do esforço e mais chutes;
 //   na 2ª e na 4ª vez, sem o hábito. Só a ração crescer não fazia provar mais. Bancada, 8 mundos novos, 234 eras: 44 degraus contra 35, e saldo de
 //   energia +283 contra -564. Desligam: window.provasSemInsistir = true (o esforço) e window.provasRacaoFixa = true (a ração).
-//   OLHAR DE NOVO (1.3.0): o caderno e a biblioteca ensinam o caminho conhecido, e a busca para na primeira prova. Uma vez por era, a campeã
-//   paga 2 e procura de novo um degrau já provado SEM o hábito (sem caderno nem biblioteca). Se a prova vencer a humana, come 110 (o que falta
-//   para o banquete de 150). Cada degrau é olhado uma vez só. Não escreve em caderno nenhum. Desliga: window.provasSemOlhar = true.
+//   A CAÇADA (1.5.0; o operador: "fazer as entidades vencer passa a significar algo para um matemático"): vencer a prova humana agora é ter
+//   MENOS LINHAS na página da prova, sem gastar mais símbolos, e ser menor no arquivo (o juiz, metamath.js 1.3.0). Uma vez por era a campeã
+//   paga 2 e caça uma prova mais curta para um teorema que os humanos já provaram, começando pelas provas humanas mais compridas. A busca é outra:
+//   ela reparte as linhas que sobram, em vez de ir fundo (provador.js 1.1.0, provarCurta). Achou: come 150. Cada teorema é caçado uma vez por
+//   volta; na 2ª volta, com 4 vezes o esforço. Caçar não sobe degrau. Entrou no lugar do "olhar de novo" (1.3.0). Desliga: window.provasSemCaca = true.
 //   MAIS LEVE (1.3.0): o caderno de quem morreu não é mais guardado, e o relatório diz em que trabalho a maior fatia aconteceu.
 //   A MARMITA (1.2.0): no celular, quem provava já estava com a energia cheia, e a ração de 40 virava 4 (só o que ela tinha
 //   acabado de gastar). Agora o que não cabe fica guardado para ela. Quando a energia cai abaixo de 60 % do teto, ela come da
@@ -66,7 +68,7 @@
 import { BaseMM, GramaticaMM, MM_VERSAO } from './metamath.js';
 import { Provador, PROVADOR_VERSAO } from './provador.js';
 
-const PROV_VERSAO = '1.4.0', PROV_LS = 'provas_v1';
+const PROV_VERSAO = '1.5.0', PROV_LS = 'provas_v1';
 const PROV_FATIA_MS = 8, PROV_PAUSA_MS = 40, PROV_DESCANSO_MS = 30000, PROV_N = 8;
 const PROV_DEGRAUS = [['proposicional', 'idi', 'ax-gen'], ['predicados', 'ax-gen', null]];   // null = até o fim de logica.mm
 const PROV_ORC = [2000, 60000], PROV_CADERNO_MAX = 600;
@@ -77,8 +79,8 @@ const PROV_TETO_COMUM = 250;                            // só as comuns (teto 2
 const PROV_CUSTO_TREINO = 1, PROV_RACAO_TREINO = 3;     // treinar numa vista
 const PROV_CUSTO_DEGRAU = 4, PROV_RACAO_DEGRAU = 40, PROV_RACAO_SOBE = 20, PROV_RACAO_TETO = 120, PROV_CUSTO_INSISTIR = 2, PROV_ESFORCO_TETO = 300000;    // o degrau: a ração trancada
 const PROV_MARMITA_MAX = 300, PROV_MARMITA_ALVO = 0.6, PROV_MORDIDA = 5, PROV_LANCHE_MS = 1000;   // o que não coube, guardado
-const PROV_BANQUETE = 150;                              // vencer a prova humana na régua dos mantenedores
-const PROV_CUSTO_OLHAR = 2;   // olhar de novo, sem o hábito
+const PROV_BANQUETE = 150;                              // vencer a prova humana: menos linhas para quem lê
+const PROV_CUSTO_CACA = 2, PROV_CACA_ORC = 15000, PROV_CACA_TETO = 4;   // a caçada: o preço, o esforço da 1ª volta, as peças da prova
 const PROV_FICHAS_MAX = 80, PROV_CADERNO_CRIATURA = 150;
 const PROV_HERANCA = 0.5;                               // que parte do caderno da mãe a filha herda
 const PROV_POVO = true;                                 // a biblioteca do povo: todas escrevem, quem não é do controle lê
@@ -94,7 +96,7 @@ export const provaVista = rot => _h32('provas#' + rot) % 5 < 3;   // o mesmo cor
 export class PROVAS {
   constructor(op = {}) {
     this.versao = PROV_VERSAO; this._op = op;
-    this._fila = []; this._custo = { fatias: 0, msTotal: 0, msMax: 0, onde: null }; this._eventos = []; this._onde = null; this._letras = 0;
+    this._fila = []; this._custo = { fatias: 0, msTotal: 0, msMax: 0, onde: null }; this._eventos = []; this._onde = null; this._letras = 0; this._presas = null; this._linhas = new Map();
     this.estado = 'esperando a biblioteca'; this.bib = null; this.cume = null; this.metas = null;
     this._vistosVivos = new Set(); this._ultLanche = 0;
     this._carregar();
@@ -146,7 +148,7 @@ export class PROVAS {
     this.estado = 'lendo a biblioteca'; const t0 = Date.now(); const b = new BaseMM();
     let prazo = yield; for (const _ of b.lerPassos(txt, 60)) { if (_agora() > prazo) prazo = yield; }
     this.estado = 'conferindo a biblioteca'; let ok = 0, falhas = 0; const exFalha = [];
-    for (const s of b.st) { if (s.tipo !== 'p') continue; const r = b.verificar(s.n); if (r.ok) ok++; else { falhas++; if (exFalha.length < 3) exFalha.push(s.rot + ': ' + r.erro); } if (_agora() > prazo) prazo = yield; }
+    for (const s of b.st) { if (s.tipo !== 'p') continue; const r = b.verificar(s.n); if (r.ok) { ok++; this._linhas.set(s.n, r.linhas); } else { falhas++; if (exFalha.length < 3) exFalha.push(s.rot + ': ' + r.erro); } if (_agora() > prazo) prazo = yield; }
     this.bib = { teoremas: ok + falhas, ok, falhas, exFalha, ms: Date.now() - t0, simbolos: b.nome.length, assercoes: b.st.filter(s => s.tipo === 'a' || s.tipo === 'p').length };
     if (falhas) this._evento('NÚCLEO', falhas + ' teorema(s) da biblioteca não passaram: ' + exFalha.join(' · '));
     // 3. a gramática e as peças do provador
@@ -161,7 +163,7 @@ export class PROVAS {
     this._vistas = this.metas.filter(m => m.vista); this._guardadas = this.metas.filter(m => !m.vista);
     if (!this.mem.pop) this.mem.pop = Array.from({ length: PROV_N }, (_, i) => this._nova(i));
     // 1.1.0: as vitórias guardadas com a régua da 1.0.0 passam pelo juiz novo (a régua dos mantenedores)
-    if (this.mem.regra !== 3) { let antes = 0, ficam = 0; for (const [rot, x] of Object.entries(this.mem.provadas)) { if (!x.v || !x.prova) continue; antes++; const k = b.rot.get(rot); const j = k !== undefined ? b.checarProva(k, x.prova.split(' ')) : { ok: false }; if (j.ok && j.venceHumano) { ficam++; x.c = j.comprimida; x.ch = j.humanaComprimida; } else { x.v = 0; x.prova = undefined; } if (_agora() > prazo) prazo = yield; } this.mem.regra = 3; if (antes) this._evento('JUIZ', 'régua nova: das ' + antes + ' vitórias antigas, ' + ficam + ' são menores também na prova comprimida'); }
+    if (this.mem.regra !== 4) { let antes = 0, ficam = 0; for (const [rot, x] of Object.entries(this.mem.provadas)) { if (!x.v || !x.prova) continue; antes++; const k = b.rot.get(rot); const j = k !== undefined ? b.checarProva(k, x.prova.split(' ')) : { ok: false }; if (j.ok && j.venceHumano) { ficam++; Object.assign(x, this._medidas(j)); } else { if (j.menorNoArquivo) { (this.mem.antigas ??= {})[rot] = { c: j.comprimida, ch: j.humanaComprimida, l: j.linhas, hl: j.humanaLinhas, quem: x.quem, era: x.era }; } x.v = 0; x.prova = undefined; } if (_agora() > prazo) prazo = yield; } this.mem.regra = 4; if (antes) this._evento('JUIZ', 'régua nova: das ' + antes + ' vitórias antigas, ' + ficam + ' têm menos linhas para quem lê; as outras ficam anotadas como vitórias da régua antiga'); }
     this._evento('PRONTA', this.bib.ok + '/' + this.bib.teoremas + ' teoremas conferidos em ' + this.bib.ms + ' ms; cume: ' + this.cume.filter(x => x.bemFormada).length + '/' + this.cume.length + ' bem formados');
     this.estado = 'subindo'; this._renderSeAberta();
     this._fila.push(this._trabalhoEras());
@@ -267,12 +269,14 @@ export class PROVAS {
   _usaInsistir() { return (this._op.insistir ?? true) && !(typeof window !== 'undefined' && window.provasSemInsistir === true); }
   _usaRacaoSobe() { return (this._op.racaoSobe ?? true) && !(typeof window !== 'undefined' && window.provasRacaoFixa === true); }
   _racao(rot, fracassos = this.mem.tentativas[rot] || 0) { return this._usaRacaoSobe() ? Math.min(PROV_RACAO_TETO, PROV_RACAO_DEGRAU + PROV_RACAO_SOBE * fracassos) : PROV_RACAO_DEGRAU; }
+  _medidas(j) { return { c: j.comprimida, ch: j.humanaComprimida, l: j.linhas, hl: j.humanaLinhas, s: j.simbolos, hs: j.humanaSimbolos }; }
+  _placar(x) { return x.l + (x.l === 1 ? ' linha' : ' linhas') + ' contra ' + x.hl + ' da prova humana, ' + x.s + ' símbolos contra ' + x.hs; }
   // a prova de um degrau passa pelo juiz de novo, do zero; devolve o veredito (ou null se recusou)
   _registrarDegrau(alvo, r, quem, extra) {
     const j = this._b.checarProva(alvo.n, r.prova);
     if (!j.ok) { this._evento('JUIZ', 'recusou a prova de ' + alvo.rot + ': ' + j.erro); return null; }
-    this.mem.provadas[alvo.rot] = { p: j.passos, h: j.humanoPassos, c: j.comprimida, ch: j.humanaComprimida, v: j.venceHumano ? 1 : 0, quem, era: this.mem.eras + 1, prova: j.venceHumano ? r.prova.join(' ') : undefined, ...extra };
-    if (j.venceHumano) this._evento('VITÓRIA', alvo.rot + ': ' + j.comprimida + ' letras contra ' + j.humanaComprimida + ' da prova humana comprimida (' + quem + ')');
+    this.mem.provadas[alvo.rot] = { p: j.passos, h: j.humanoPassos, ...this._medidas(j), v: j.venceHumano ? 1 : 0, quem, era: this.mem.eras + 1, prova: j.venceHumano ? r.prova.join(' ') : undefined, ...extra };
+    if (j.venceHumano) this._evento('VITÓRIA', alvo.rot + ': ' + this._placar(this._medidas(j)) + ' (' + quem + ')');
     return j;
   }
 
@@ -302,6 +306,7 @@ export class PROVAS {
       if (r.ok) {
         const j = this._registrarDegrau(alvo, r, 'criatura ' + camp.id, { linh: f.linh, rc: racao });
         if (j) {
+          if (j.venceHumano && this.mem.caca && this.mem.caca.vitorias[alvo.rot]) j.venceHumano = false;   // já comeu o banquete deste teorema na caçada
           const comida = j.venceHumano ? PROV_BANQUETE : racao, comeu = this._mexer(camp, comida, f), sobra = this._guardar(f, comida - comeu); this._vistosVivos.add(f.id);
           f.degraus++; V.comidas++; if (j.venceHumano) { f.vitorias++; V.banquetes++; }
           V.ultimas.unshift({ id: camp.id, rot: alvo.rot, comeu: Math.round(comeu), guardou: Math.round(sobra), banquete: j.venceHumano ? 1 : 0, era: this.mem.eras + 1, viva: this._viva(camp) ? 1 : 0 }); V.ultimas.length = Math.min(V.ultimas.length, 12);
@@ -309,28 +314,32 @@ export class PROVAS {
         }
       }
     }
-    if (camp) yield* this._olharDeNovo(camp, pr);
+    if (camp) yield* this._cacar(camp, pr);
     this.mem.eras++; V.eras++;
   }
 
-  // olhar de novo: o degrau provado mais recente que ainda não foi olhado; a busca começa do zero, sem caderno nem biblioteca
-  _usaOlhar() { return (this._op.olhar ?? true) && !(typeof window !== 'undefined' && window.provasSemOlhar === true); }
-  *_olharDeNovo(camp, pr) {
-    if (!this._usaOlhar() || !this._viva(camp) || camp.energy < PROV_PISO + PROV_CUSTO_OLHAR) return;
-    const PV = this.mem.provadas; let alvo = null, era = -1;
-    for (const m of this._guardadas) { const x = PV[m.rot]; if (x && !x.v && !x.o && (x.era || 0) >= era) { era = x.era || 0; alvo = m; } }
-    if (!alvo) return;
-    const V = this.mem.vida, O = V.olhar ??= { feitos: 0, venceu: 0 }, f = this._ficha(camp); this._mexer(camp, -PROV_CUSTO_OLHAR, f); O.feitos++;
-    this._onde = 'olhar de novo'; if (_agora() > pr.t) pr.t = yield;
-    const it = this._P.provar(alvo.n, { chutes: f.chutes, fundo: f.fundo, orcamento: f.orc * 4, peso: new Map() }, 30); let r;
+  // a caçada: uma prova com menos linhas que a humana, para qualquer teorema da biblioteca que tenha linha sobrando
+  _usaCaca() { return (this._op.caca ?? true) && !(typeof window !== 'undefined' && window.provasSemCaca === true); }
+  _listaPresas() {
+    if (this._presas) return this._presas; const b = this._b, i0 = b.rot.get(PROV_DEGRAUS[0][1]), tt = b.id.get('|-'), L = [];
+    for (const s of b.st) { if (s.tipo !== 'p' || s.n < i0 || s.desencorajado || s.expr[0] !== tt) continue; const hl = this._linhas.get(s.n), ne = s.hyps.reduce((q, x) => q + (b.st[x].tipo === 'e' ? 1 : 0), 0); if (hl - 1 - ne >= 1) L.push({ rot: s.rot, n: s.n, hl, teto: Math.min(PROV_CACA_TETO, hl - 1 - ne) }); }
+    return this._presas = L.sort((x, y) => y.hl - x.hl || x.n - y.n);
+  }
+  *_cacar(camp, pr) {
+    if (!this._usaCaca() || !/^1\.[1-9]/.test(PROVADOR_VERSAO) || !this._viva(camp) || camp.energy < PROV_PISO + PROV_CUSTO_CACA) return;
+    this._onde = 'caçada'; if (_agora() > pr.t) pr.t = yield;
+    const L = this._listaPresas(), C = this.mem.caca ??= { i: 0, volta: 1, feitos: 0, vitorias: {} }, tem = r => C.vitorias[r] || (this.mem.provadas[r] && this.mem.provadas[r].v);
+    while (C.i < L.length && tem(L[C.i].rot)) C.i++;
+    if (C.i >= L.length) { C.i = 0; C.volta++; return; }
+    const alvo = L[C.i++], V = this.mem.vida, f = this._ficha(camp); this._mexer(camp, -PROV_CUSTO_CACA, f); C.feitos++;
+    const it = this._P.provarCurta(alvo.n, { teto: alvo.teto, chutes: Math.max(8, f.chutes), orcamento: PROV_CACA_ORC * (C.volta > 1 ? 4 : 1), proibidas: new Set([alvo.rot]), ateBase: this._b.st.length }, 30); let r;
     for (;;) { r = it.next(); if (r.done) break; if (_agora() > pr.t) pr.t = yield; }
-    const premio = PROV_BANQUETE - (PV[alvo.rot].rc || PROV_RACAO_DEGRAU), rc = PV[alvo.rot].rc; PV[alvo.rot].o = 1; if (!r.value.ok) return;
-    const j = this._b.checarProva(alvo.n, r.value.prova); if (!j.ok || !j.venceHumano) return;
-    this._registrarDegrau(alvo, r.value, 'criatura ' + camp.id + ', olhando de novo', { linh: f.linh, rc, o: 1 });
-    const comeu = this._mexer(camp, premio, f), sobra = this._guardar(f, premio - comeu); this._vistosVivos.add(f.id);
-    O.venceu++; f.vitorias++; V.banquetes++;
+    if (!r.value.ok) return; const j = this._b.checarProva(alvo.n, r.value.prova); if (!j.ok || !j.venceHumano) return;
+    const quem = 'criatura ' + camp.id + ', na caçada'; C.vitorias[alvo.rot] = { ...this._medidas(j), p: j.passos, h: j.humanoPassos, quem, era: this.mem.eras + 1, linh: f.linh, prova: r.value.prova.join(' ') };
+    this._evento('VITÓRIA', alvo.rot + ': ' + this._placar(this._medidas(j)) + ' (' + quem + ')');
+    const comeu = this._mexer(camp, PROV_BANQUETE, f), sobra = this._guardar(f, PROV_BANQUETE - comeu); this._vistosVivos.add(f.id); f.vitorias++; V.banquetes++;
     V.ultimas.unshift({ id: camp.id, rot: alvo.rot, comeu: Math.round(comeu), guardou: Math.round(sobra), banquete: 1, era: this.mem.eras + 1, viva: this._viva(camp) ? 1 : 0 }); V.ultimas.length = Math.min(V.ultimas.length, 12);
-    this._evento('BANQUETE', 'a criatura ' + camp.id + ' olhou ' + alvo.rot + ' de novo e achou uma prova menor que a humana: comeu ' + Math.round(comeu) + (sobra > 0 ? ' e guardou ' + Math.round(sobra) + ' na marmita' : ''));
+    this._evento('BANQUETE', 'a criatura ' + camp.id + ' caçou ' + alvo.rot + ' e comeu ' + Math.round(comeu) + (sobra > 0 ? ' e guardou ' + Math.round(sobra) + ' na marmita' : ''));
   }
 
   // uma era com as 8 provadoras do próprio módulo (sem mundo, ou window.provasSemVida = true): como na 1.0.0
@@ -366,14 +375,14 @@ export class PROVAS {
     if (!this._b) return { ok: false, erro: 'a biblioteca ainda não carregou' };
     const k = this._b.rot.get(String(meta).trim()); if (k === undefined || this._b.st[k].tipo !== 'p') return { ok: false, erro: 'meta desconhecida (use o rótulo de um teorema da lógica, como pm2.43)' };
     const L = Array.isArray(rotulos) ? rotulos : String(rotulos).trim().split(/\s+/).filter(Boolean);
-    const r = this._b.checarProva(k, L); return { ok: r.ok, erro: r.erro, passos: r.passos, humanoPassos: r.humanoPassos, comprimida: r.comprimida, humanaComprimida: r.humanaComprimida, venceHumano: r.venceHumano, menorNoNormal: r.menorNoNormal, fundamentosAMais: r.fundamentosAMais };
+    const r = this._b.checarProva(k, L); return { ok: r.ok, erro: r.erro, passos: r.passos, humanoPassos: r.humanoPassos, comprimida: r.comprimida, humanaComprimida: r.humanaComprimida, linhas: r.linhas, humanaLinhas: r.humanaLinhas, simbolos: r.simbolos, humanaSimbolos: r.humanaSimbolos, menorNoArquivo: r.menorNoArquivo, venceHumano: r.venceHumano, menorNoNormal: r.menorNoNormal, fundamentosAMais: r.fundamentosAMais };
   }
 
   getStats() {
     const prov = Object.entries(this.mem.provadas), porDegrau = {};
     if (this.metas) for (const m of this._guardadas) { porDegrau[m.degrau] ??= { guardadas: 0, provadas: 0, vitorias: 0 }; const d = porDegrau[m.degrau]; d.guardadas++; const x = this.mem.provadas[m.rot]; if (x) { d.provadas++; if (x.v) d.vitorias++; } }
     return { versao: PROV_VERSAO, nucleo: MM_VERSAO, provador: PROVADOR_VERSAO, estado: this.estado, biblioteca: this.bib, cume: this.cume, eras: this.mem.eras, treino: this.mem.treino, degraus: porDegrau,
-      vitorias: prov.filter(([, x]) => x.v).map(([r, x]) => ({ rot: r, letras: x.c, humana: x.ch, passos: x.p, humano: x.h, quem: x.quem, era: x.era, prova: x.prova })),
+      antigas: Object.entries(this.mem.antigas || {}).map(([rot, x]) => ({ rot, ...x })), vitorias: prov.filter(([, x]) => x.v).concat(Object.entries((this.mem.caca && this.mem.caca.vitorias) || {})).map(([r, x]) => ({ rot: r, placar: this._placar(x), letras: x.c, humana: x.ch, passos: x.p, humano: x.h, quem: x.quem, era: x.era, prova: x.prova })),
       vida: this._statsVida(),
       provadoras: (this.mem.pop || []).map(p => ({ id: p.id, geracao: p.geracao, chutes: p.chutes, fundo: p.fundo, orc: p.orc, nota: +p.nota.toFixed(3), feitas: p.feitas, acertos: p.acertos, caderno: Object.keys(p.tent).length })),
       custo: { ...this._custo, msMedio: this._custo.fatias ? +(this._custo.msTotal / this._custo.fatias).toFixed(2) : 0 }, letras: this._letras, eventos: this._eventos.slice(-12) };
@@ -384,7 +393,7 @@ export class PROVAS {
     const taxa = g => (g && g[0] ? +(g[1] / g[0]).toFixed(3) : null), alvo = this._guardadas ? this._proximoDegrau() : null;
     const fortes = fs.filter(f => f.feitas >= 3).sort((a, b) => (b.acertos + 1) / (b.feitas + 2) - (a.acertos + 1) / (a.feitas + 2)).slice(0, 5)
       .map(f => ({ id: f.id, heranca: f.heranca, geracao: f.geracao, acertos: f.acertos, feitas: f.feitas, comeu: Math.round(f.comeu), gastou: Math.round(f.gastou), degraus: f.degraus, viva: M ? (M.has(f.id) ? 1 : 0) : null }));
-    return { ligada: this._comVida(), eras: V.eras, semNinguem: V.semNinguem, criaturas: fs.filter(f => f.feitas > 0).length, marmitas: Math.round(fs.reduce((n, f) => n + (f.marmita || 0), 0)), marmitaComida: Math.round(V.marmitaComida || 0), marmitaHerdada: Math.round(V.marmitaHerdada || 0), marmitaPerdida: Math.round(V.marmitaPerdida || 0), chamadas: V.chamadas, ganho: Math.round(V.ganho), gasto: Math.round(V.gasto), comidas: V.comidas, banquetes: V.banquetes, olhar: { ligado: this._usaOlhar(), feitos: 0, venceu: 0, ...(V.olhar || {}) },
+    return { ligada: this._comVida(), eras: V.eras, semNinguem: V.semNinguem, criaturas: fs.filter(f => f.feitas > 0).length, marmitas: Math.round(fs.reduce((n, f) => n + (f.marmita || 0), 0)), marmitaComida: Math.round(V.marmitaComida || 0), marmitaHerdada: Math.round(V.marmitaHerdada || 0), marmitaPerdida: Math.round(V.marmitaPerdida || 0), chamadas: V.chamadas, ganho: Math.round(V.ganho), gasto: Math.round(V.gasto), comidas: V.comidas, banquetes: V.banquetes, caca: { ligada: this._usaCaca(), feitos: 0, volta: 1, i: 0, ...(this.mem.caca || {}), venceu: Object.keys((this.mem.caca && this.mem.caca.vitorias) || {}).length, total: this._presas ? this._presas.length : null },
       proximo: alvo ? alvo.rot : null, racao: alvo ? this._racao(alvo.rot) : null, fracassos: alvo ? this.mem.tentativas[alvo.rot] || 0 : 0, insistir: { ligado: this._usaInsistir(), vezes: V.insistir || [[0, 0], [0, 0], [0, 0], [0, 0]] }, povo: this.mem.povo ? Object.keys(this.mem.povo.tent).length : 0, grupos: Object.fromEntries(Object.entries(V.grupos).map(([k, g]) => [k, { feitas: g[0], acertos: g[1], taxa: taxa(g) }])), fortes, ultimas: V.ultimas.slice(0, 6) };
   }
 
@@ -395,8 +404,9 @@ export class PROVAS {
     if (s.cume) for (const c of s.cume) L.push('cume · ' + c.rot + ': ' + (c.bemFormada ? 'bem formada' : 'MAL FORMADA') + ' · prova: ' + c.prova + ' · ' + c.texto);
     L.push('eras: ' + s.eras + ' · treino nas vistas: ' + s.treino.ok + '/' + s.treino.tent);
     for (const [d, x] of Object.entries(s.degraus)) L.push('degrau ' + d + ': ' + x.provadas + '/' + x.guardadas + ' guardadas provadas · ' + x.vitorias + ' vitória(s) sobre a prova humana');
-    for (const v of s.vitorias) L.push('VITÓRIA ' + v.rot + ': ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + v.quem + ', era ' + v.era + ') · prova: ' + v.prova);
-    { const x = s.vida, g = x.grupos; L.push('comida trancada: ' + (x.ligada ? 'LIGADA' : 'desligada (sem mundo ou provasSemVida)') + ' · eras com criaturas ' + x.eras + ' (sem ninguém apto: ' + x.semNinguem + ') · ' + x.criaturas + ' criaturas já tentaram · marmitas: guardado ' + x.marmitas + ', comido ' + x.marmitaComida + ', herdado ' + x.marmitaHerdada + ', perdido ' + x.marmitaPerdida + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações de degrau ' + x.comidas + ' · banquetes ' + x.banquetes + ' · olhar de novo' + (x.olhar.ligado ? '' : ' (desligado)') + ': ' + x.olhar.feitos + ' degraus, ' + x.olhar.venceu + ' vitórias · degraus provados por tentativa' + (x.insistir.ligado ? '' : ' (insistir desligado)') + ': ' + x.insistir.vezes.map(([n, k], i) => (i + 1) + 'ª ' + k + '/' + n).join(', ') + ' · próximo degrau: ' + x.proximo + ' (ração ' + x.racao + ', fracassos ' + x.fracassos + ')');
+    for (const v of s.vitorias) L.push('VITÓRIA ' + v.rot + ': ' + v.placar + ' (' + v.quem + ', era ' + v.era + ') · prova: ' + v.prova);
+    for (const v of s.antigas) L.push('vitória da régua antiga: ' + v.rot + ': ' + v.c + ' letras contra ' + v.ch + ', ' + v.l + ' linhas contra ' + v.hl + ' (' + v.quem + ', era ' + v.era + ')');
+    { const x = s.vida, g = x.grupos; L.push('comida trancada: ' + (x.ligada ? 'LIGADA' : 'desligada (sem mundo ou provasSemVida)') + ' · eras com criaturas ' + x.eras + ' (sem ninguém apto: ' + x.semNinguem + ') · ' + x.criaturas + ' criaturas já tentaram · marmitas: guardado ' + x.marmitas + ', comido ' + x.marmitaComida + ', herdado ' + x.marmitaHerdada + ', perdido ' + x.marmitaPerdida + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações de degrau ' + x.comidas + ' · banquetes ' + x.banquetes + ' · caçada' + (x.caca.ligada ? '' : ' (desligada)') + ': ' + x.caca.feitos + ' teoremas' + (x.caca.total ? ' (' + x.caca.i + ' de ' + x.caca.total + ', volta ' + x.caca.volta + ')' : '') + ', ' + x.caca.venceu + ' vitórias · degraus provados por tentativa' + (x.insistir.ligado ? '' : ' (insistir desligado)') + ': ' + x.insistir.vezes.map(([n, k], i) => (i + 1) + 'ª ' + k + '/' + n).join(', ') + ' · próximo degrau: ' + x.proximo + ' (ração ' + x.racao + ', fracassos ' + x.fracassos + ')');
       L.push('treino por grupo (acertos/feitas): com biblioteca e herança ' + (g.herdou ? g.herdou.acertos + '/' + g.herdou.feitas : '-') + ' · com biblioteca, mãe sem ficha ' + (g.nova ? g.nova.acertos + '/' + g.nova.feitas : '-') + ' · CONTROLE sem biblioteca nem herança ' + (g.controle ? g.controle.acertos + '/' + g.controle.feitas : '-') + ' · biblioteca do povo: ' + x.povo + ' peças');
       for (const f of x.fortes) L.push('criatura ' + f.id + ' (' + f.heranca + ', geração ' + f.geracao + (f.viva === 0 ? ', morta' : '') + '): ' + f.acertos + '/' + f.feitas + ' · comeu ' + f.comeu + ', gastou ' + f.gastou + ' · degraus ' + f.degraus);
       for (const u of x.ultimas) L.push('comeu: criatura ' + u.id + ' · ' + u.rot + ' · ' + u.comeu + (u.guardou ? ' (+' + u.guardou + ' na marmita)' : '') + (u.banquete ? ' (BANQUETE)' : '') + ' · era ' + u.era); }
@@ -432,7 +442,7 @@ export class PROVAS {
       w.querySelector('#provFechar').onclick = () => { w.style.display = 'none'; };
       w.querySelector('#provCopiar').onclick = () => { const t = this.relatorio(), ta = w.querySelector('#provTexto'); ta.value = t; ta.style.display = 'block'; try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch (_) {} };
       w.querySelector('#provJulgar').onclick = () => { const r = this.juiz(w.querySelector('#provMeta').value, w.querySelector('#provRotulos').value);
-        w.querySelector('#provVeredito').innerHTML = r.ok ? '<span style="color:#9f9;">✔ prova certa</span> · comprimida: ' + r.comprimida + ' letras (a humana tem ' + r.humanaComprimida + ') · ' + r.passos + ' passos no formato normal (a humana, ' + r.humanoPassos + ')' + (r.venceHumano ? ' · <b style="color:#ffe08a;">vence a prova humana</b>' : (r.menorNoNormal ? ' · menor só no formato normal: não vence' : '')) + (r.fundamentosAMais && r.fundamentosAMais.length ? ' · usa a mais: ' + _esc(r.fundamentosAMais.join(' ')) : '') : '<span style="color:#f99;">✘ recusada:</span> ' + _esc(r.erro); };
+        w.querySelector('#provVeredito').innerHTML = r.ok ? '<span style="color:#9f9;">✔ prova certa</span> · ' + r.linhas + ' linhas para quem lê (a humana, ' + r.humanaLinhas + ') · comprimida: ' + r.comprimida + ' letras (a humana tem ' + r.humanaComprimida + ') · ' + r.passos + ' passos no formato normal (a humana, ' + r.humanoPassos + ')' + (r.venceHumano ? ' · <b style="color:#ffe08a;">vence a prova humana</b>' : (r.menorNoArquivo ? ' · menor só no arquivo: não vence' : '')) + (r.fundamentosAMais && r.fundamentosAMais.length ? ' · usa a mais: ' + _esc(r.fundamentosAMais.join(' ')) : '') : '<span style="color:#f99;">✘ recusada:</span> ' + _esc(r.erro); };
     }
     w.style.display = 'flex'; this._render();
   }
@@ -444,13 +454,13 @@ export class PROVAS {
     if (s.biblioteca) h += caixa('📚 A biblioteca', q(s.biblioteca.ok + ' de ' + s.biblioteca.teoremas + ' teoremas da lógica conferidos agora, neste aparelho, em ' + s.biblioteca.ms + ' ms') + (s.biblioteca.falhas ? q('<span style="color:#f99;">' + s.biblioteca.falhas + ' não passaram</span>') : ''));
     if (s.cume) h += caixa('🏔 O cume', s.cume.map(c => q((c.rot === 'riemann' ? '<b style="color:#ffe08a;">Hipótese de Riemann</b>' : _esc(c.rot)) + ': ' + (c.bemFormada ? '✔ bem escrita' : '✘ mal escrita') + ' · prova: ' + c.prova + '<br><span style="color:#9bb;font-size:12px;">' + _esc(c.texto) + '</span>')).join('') + q('<span style="color:#9bb;">Os cinco de baixo a set.mm deixou só como enunciado, sem prova. Para chegar aqui faltam uns 26 000 teoremas de análise, que não cabem no celular.</span>'));
     h += caixa('🧗 A escada', Object.entries(s.degraus).map(([d, x]) => q(d + ': <b>' + x.provadas + '</b> de ' + x.guardadas + ' guardadas · ' + x.vitorias + ' vitória(s) sobre a prova humana')).join('') + q('eras: ' + s.eras + ' · treino nas vistas: ' + s.treino.ok + ' de ' + s.treino.tent));
-    h += caixa('🏅 Vitórias sobre a prova humana', (s.vitorias.length ? s.vitorias.map(v => q('<b>' + _esc(v.rot) + '</b>: ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + _esc(v.quem) + ')')).join('') : q('nenhuma ainda')) + q('<span style="color:#9bb;">A régua é a dos mantenedores da set.mm: a prova tem de ficar menor no arquivo e ter menos passos comprimidos (no empate, menos peças diferentes), sem axioma nem definição a mais.</span>'));
+    h += caixa('🏅 Vitórias sobre a prova humana', (s.vitorias.length ? s.vitorias.map(v => q('<b>' + _esc(v.rot) + '</b>: ' + v.placar + ' (' + _esc(v.quem) + ')')).join('') : q('nenhuma ainda')) + s.antigas.map(v => q('<span style="color:#9bb;">régua antiga · ' + _esc(v.rot) + ': ' + v.c + ' letras contra ' + v.ch + ', mas ' + v.l + ' linhas contra ' + v.hl + ' (' + _esc(v.quem) + ')</span>')).join('') + q('<span style="color:#9bb;">Vencer é ter menos linhas que a prova humana para quem lê, sem gastar mais símbolos, e ser menor no arquivo, sem axioma nem definição a mais.</span>'));
     { const x = s.vida, g = x.grupos, t = k => (g[k] && g[k].feitas ? g[k].acertos + ' de ' + g[k].feitas + ' (' + Math.round(100 * g[k].taxa) + '%)' : '—');
       if (x.ligada || x.eras) h += caixa('🍞 A comida trancada', q('O próximo degrau' + (x.proximo ? ' (<b>' + _esc(x.proximo) + '</b>)' : '') + ' guarda ' + (x.racao ?? PROV_RACAO_DEGRAU) + ' de energia para quem provar' + (x.fracassos ? ' (já resistiu ' + x.fracassos + (x.fracassos > 1 ? ' vezes)' : ' vez)') : '') + '; vencer a prova humana vale ' + PROV_BANQUETE + '. Treinar custa ' + PROV_CUSTO_TREINO + ' e acertar devolve ' + PROV_RACAO_TREINO + '. Ninguém com menos de ' + PROV_PISO + ' é chamado.') +
         q('eras com criaturas: ' + x.eras + ' · criaturas que já tentaram: ' + x.criaturas + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações comidas: ' + x.comidas + (x.banquetes ? ' · banquetes: ' + x.banquetes : '')) +
         q('🍱 marmitas: guardado agora ' + x.marmitas + ' · comido depois ' + x.marmitaComida + ' · herdado pelas filhas ' + x.marmitaHerdada + ' · perdido ' + x.marmitaPerdida) +
         q('💪 insistir, degraus provados por tentativa: ' + (x.insistir.ligado ? '' : 'desligado · ') + x.insistir.vezes.map(([n, k], i) => (i + 1) + 'ª: ' + k + ' de ' + n).join(' · ')) +
-        q('🔁 olhar de novo, sem o hábito: ' + (x.olhar.ligado ? '' : 'desligado · ') + x.olhar.feitos + ' degraus olhados, ' + x.olhar.venceu + ' provas menores que a humana') +
+        q('🏹 a caçada de provas mais curtas: ' + (x.caca.ligada ? '' : 'desligada · ') + x.caca.feitos + ' teoremas caçados' + (x.caca.total ? ' (' + x.caca.i + ' de ' + x.caca.total + (x.caca.volta > 1 ? ', volta ' + x.caca.volta : '') + ')' : '') + ', ' + x.caca.venceu + ' com menos linhas que a humana') +
         q('acerto no treino · com a biblioteca do povo: herdou da mãe ' + t('herdou') + ', mãe sem ficha ' + t('nova') + ' · <b>sem biblioteca nem herança (comparação)</b>: ' + t('controle')) + (s.vida.povo ? q('📖 a biblioteca do povo tem ' + s.vida.povo + ' peças anotadas') : '') +
         x.ultimas.map(u => q('🍽 criatura ' + u.id + ' provou <b>' + _esc(u.rot) + '</b> e comeu ' + u.comeu + (u.guardou ? ', guardou ' + u.guardou : '') + (u.banquete ? ' (banquete)' : '') + (u.viva ? '' : ' · já morreu'))).join('')); }
     if (!s.vida.ligada) h += caixa('🧬 As provadoras do módulo', s.provadoras.map(p => q('#' + p.id + ' g' + p.geracao + ' · chutes ' + p.chutes + ' · fundo ' + p.fundo + ' · esforço ' + p.orc + ' · nota ' + p.nota + ' · caderno ' + p.caderno)).join(''));

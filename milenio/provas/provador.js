@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/provador.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  O PROVADOR — como uma criatura tenta provar um teorema (31/12/2026) · v1.0.0
+//  O PROVADOR — como uma criatura tenta provar um teorema (31/12/2026) · v1.1.0
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Um quebra-cabeça montado de trás para frente. A criatura olha a meta e procura, entre as peças já aceitas (axiomas e
@@ -16,7 +16,7 @@
 //   celular rodar em fatias pequenas.
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-export const PROVADOR_VERSAO = '1.0.0';
+export const PROVADOR_VERSAO = '1.1.0';
 
 export class Provador {
   constructor(b, g) { this.b = b; this.g = g; this.wff = b.id.get('wff'); this.tt = b.id.get('|-'); this._pecas = null; this._ate = -1; }
@@ -107,6 +107,52 @@ export class Provador {
     if (!achou) return { ok: false, erro: encaixes >= ORC ? 'orçamento acabou' : 'não achou', encaixes };
     const rotulos = achou.map(k => b.st[k].rot); const j = b.checarProva(n, rotulos);
     return { ok: j.ok, erro: j.erro, prova: rotulos, tamanho: j.tamanho, humano: j.humano, encaixes };
+  }
+
+  // [1.1.0] a busca CURTA: a prova com menos linhas (peças; as hipóteses do alvo são de graça) e no máximo `teto` linhas.
+  // Em vez de ir fundo, ela reparte as linhas que sobram entre as hipóteses de cada peça: primeiro tudo de 1 linha, depois de 2…
+  // genes: { teto, chutes, orcamento, proibidas, ateBase }. Mesmo resultado de provar(): { ok, prova, encaixes, erro }
+  *provarCurta(alvo, genes = {}, fatia = 30) {
+    const b = this.b, g = this.g, n = typeof alvo === 'number' ? alvo : b.rot.get(alvo), s = b.st[n]; yield; this.preparar(genes.ateBase ?? n);
+    const meta0 = g.ler(s.expr, n); if (!meta0) return { ok: false, erro: 'alvo fora da gramática', encaixes: 0 };
+    const hips = []; for (const h of s.hyps) if (b.st[h].tipo === 'e') hips.push({ n: h, arv: g.ler(b.st[h].expr, n) });
+    const TETO = genes.teto ?? 3, CH = genes.chutes ?? 8, ORC = genes.orcamento ?? 60000, proib = genes.proibidas || new Set();
+    const pecas = this._pecas.todas.filter(P => P.n < n && !proib.has(P.rot)).sort((x, y) => x.ehyps.length - y.ehyps.length || y.n - x.n), cache = new Map(); yield;
+    // o índice: só as peças cuja conclusão combina com a forma da meta em dois andares (a raiz e cada filho); a ordem é a mesma
+    const rz = t => t.h !== undefined ? -1 - t.h : t.r, serve = (p, q) => p.v !== undefined || rz(p) === q;
+    const cands = m => { const fs = m.h !== undefined ? [] : m.c.map(rz), r = rz(m), k = r + '|' + fs.join(','); let L = cache.get(k); if (!L) { L = pecas.filter(P => P.conc.v !== undefined || (rz(P.conc) === r && P.conc.c.every((x, i) => serve(x, fs[i])))); cache.set(k, L); } return L; };
+    const estoque = [], vistos = new Set(), sv = b.id.get('setvar'); const junta = t => { if (t.h === undefined) for (const c of t.c) junta(c); const ti = tipo(b, t); if (ti === this.wff || (ti === sv && t.h !== undefined)) { const k = chave(t); if (!vistos.has(k)) { vistos.add(k); estoque.push(t); } } };
+    junta(meta0); for (const h of hips) junta(h.arv); estoque.sort((x, y) => tam(x) - tam(y));
+    const NN = b.nome.length, dvAlvo = new Set(); for (const [x, y] of s.dvAtivos) dvAlvo.add(x * NN + y);
+    const vars = (t, S) => { if (t.h !== undefined) { if (b.tipoSimb[b.st[t.h].expr[1]] === 'v') S.add(b.st[t.h].expr[1]); } else for (const c of t.c) vars(c, S); return S; };
+    const dvOk = (P, m) => { for (const [x, y] of P.dv) { const tx = m.get(x), ty = m.get(y); if (!tx || !ty) continue; const A = vars(tx, new Set()), B = vars(ty, new Set()); for (const a of A) for (const c of B) if (a === c || !dvAlvo.has(a < c ? a * NN + c : c * NN + a)) return false; } return true; };
+    const sabe = new Map(), nao = new Map(); let enc = 0, trab = 0;
+    function* menor(meta, cap) {   // a menor prova da meta com até `cap` linhas, ou null
+      const k = chave(meta), v = sabe.get(k); if (v) return v.l <= cap ? v : null;
+      for (const h of hips) if (chave(h.arv) === k) { const r = { l: 0, p: [h.n] }; sabe.set(k, r); return r; }
+      for (let c = (nao.get(k) ?? 0) + 1; c <= cap; c++) {
+        for (const P of cands(meta)) {
+          if (P.hip.length && c === 1 && !hips.length) break;   // estão em ordem de hipóteses: daqui para a frente todas pedem mais de 1 linha
+          if (enc >= ORC) return null; enc++; if (++trab >= fatia) { trab = 0; yield; }
+          if (!P.hip.length && c > 1) continue;
+          const sub = new Map(); if (!unir(b, P.conc, meta, sub)) continue;
+          const soltas = P.soltas.filter(f => !sub.has(f)); let combos = [sub];
+          for (const f of soltas) { const prox = []; for (const m of combos) { let q = 0; for (const t of estoque) { if (tipo(b, t) !== b.st[f].expr[0]) continue; const m2 = new Map(m); m2.set(f, t); prox.push(m2); if (++q >= CH) break; } if (prox.length >= CH * CH) break; } combos = prox; }
+          for (const m of combos) {
+            if (++trab >= fatia) { trab = 0; yield; }
+            if (P.dv.length && !dvOk(P, m)) continue;
+            let sobra = c - 1, ok = true; const ps = []; for (const h of P.hip) { const r = yield* menor(aplicar(h, m), sobra); if (!r) { ok = false; break; } sobra -= r.l; ps.push(r.p); }
+            if (!ok) { if (enc >= ORC) return null; continue; }
+            const out = []; let ie = 0, ruim = false; for (const h of P.hyps) { if (b.st[h].tipo === 'f') { const t = m.get(h); if (!t) { ruim = true; break; } g.rpn(t, out); } else for (const x of ps[ie++]) out.push(x); }
+            if (ruim) continue; out.push(P.n); const r = { l: c - sobra, p: out }; sabe.set(k, r); return r;
+          }
+        }
+        nao.set(k, c);
+      }
+      return null;
+    }
+    const r = yield* menor(meta0, TETO); if (!r) return { ok: false, erro: enc >= ORC ? 'orçamento acabou' : 'não existe com estes chutes', encaixes: enc };
+    const rot = r.p.map(k => b.st[k].rot), j = b.checarProva(n, rot); return { ok: j.ok, erro: j.erro, prova: rot, tamanho: j.tamanho, humano: j.humano, encaixes: enc };
   }
 
   // roda o gerador até o fim (para a bancada)

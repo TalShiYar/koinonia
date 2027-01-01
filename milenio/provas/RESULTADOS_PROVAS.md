@@ -214,3 +214,7 @@ A ração que só cresce não faz provar mais (33,4 degraus novos contra 34,8 em
 O revisor (Wolf Lammen, autor do `abab`) aceita o `abab` e recusa trocas que só economizam letras, como `com35` e `conax1k`. Medi as linhas que o leitor vê na página (`show proof … /essential`, no `metamath.exe`). Das 13, só 4 têm menos linhas: `abab` (8 → 2), `orsild` e `orsird` (4 → 3) e `peirce` (3 → 2, mas com uma peça especializada e um pouco mais de símbolos). As outras 9 empatam. A nova versão tem 3 provas, com crédito só no `abab`; resposta em `setmm/RESPOSTA_2.md`.
 
 Consequência para a escada: pela régua dele, a vitória de `conax1k` no celular não é uma contribuição matemática (2 linhas antes, 2 depois). A regra do banquete ainda é a antiga.
+
+## 12. Vencer para quem lê, e a caçada (01/01/2027, `provas.js` 1.5.0)
+
+O juiz conta as linhas da página da prova (iguais às páginas do `metamath.exe` nos 2686 teoremas da lógica). Vencer exige menos linhas, sem mais símbolos, além de ser menor no arquivo. Com a busca antiga só o `abab` vencia; a `provarCurta`, que reparte as linhas que sobram, achou mais seis, quatro delas novas: `darapti` (11 → 5), `fesapo` (7 → 5), `bamalip` (6 → 5) e `3anasss` (4 → 3). Detalhes na entrada D-2027-01-01-04.
