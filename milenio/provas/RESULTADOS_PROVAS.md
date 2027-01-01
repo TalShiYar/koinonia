@@ -204,3 +204,7 @@ A 1.3.0 olha de novo cada degrau provado, uma vez, sem caderno nem biblioteca. N
 ### 9.1 A primeira vitória no celular (01/01/2027, 03:42)
 
 A criatura 25 achou a prova menor de `conax1k` (30 letras contra 32) na era 190, uns 22 degraus olhados depois de instalar a 1.3.0: P-OLHAR-1 e P-PESO-1 (61 mil letras) batem. P-OLHAR-2 deve falhar: das eras 166 a 300 a própria bancada gasta mais do que ganha (uns 1800 contra 929 a 1407), porque os degraus ficam difíceis. Detalhes na entrada D-2027-01-01-02.
+
+## 10. Insistir (01/01/2027, `provas.js` 1.4.0)
+
+A ração que só cresce não faz provar mais (33,4 degraus novos contra 34,8 em 234 eras). O que faz é pensar mais: a cada fracasso, o dobro do esforço, mais chutes e, na 2ª e na 4ª vez, sem o hábito. Com a ração crescendo junto, em 8 mundos novos: 44,3 degraus contra 35,1, e saldo de energia de +283 contra -564. Tabelas e previsões na entrada D-2027-01-01-03.

@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/provas.js
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.3.0
+//  A ESCADA DE PROVAS — provas que uma máquina confere, até o cume da Hipótese de Riemann (31/12/2026) · v1.4.0
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  ANALOGIA
 //   Uma academia de escalada com um fiscal na porta. A parede é a matemática da set.mm, teorema por teorema, na ordem em
@@ -24,6 +24,10 @@
 //   acertar devolve 3. A mais certeira das chamadas tenta o próximo degrau: tentar custa 4, e cada degrau guarda uma
 //   ração trancada de 40 (20 % do teto comum) que só come quem prova. Vencer a prova humana é um banquete de 150.
 //   Quem não resolve não come: só paga o pensar. Ninguém é levado abaixo de 50, e ninguém passa do próprio teto.
+//   INSISTIR (1.4.0; o operador: "eu aceito que a comida cresça a cada tentativa fracassada, se for a forma mais brilhante"): a cada fracasso
+//   num degrau, a ração dele cresce 20 (40, 60, 80, 100, teto 120) e a próxima a tentar paga 2 a mais, pensa com o dobro do esforço e mais chutes;
+//   na 2ª e na 4ª vez, sem o hábito. Só a ração crescer não fazia provar mais. Bancada, 8 mundos novos, 234 eras: 44 degraus contra 35, e saldo de
+//   energia +283 contra -564. Desligam: window.provasSemInsistir = true (o esforço) e window.provasRacaoFixa = true (a ração).
 //   OLHAR DE NOVO (1.3.0): o caderno e a biblioteca ensinam o caminho conhecido, e a busca para na primeira prova. Uma vez por era, a campeã
 //   paga 2 e procura de novo um degrau já provado SEM o hábito (sem caderno nem biblioteca). Se a prova vencer a humana, come 110 (o que falta
 //   para o banquete de 150). Cada degrau é olhado uma vez só. Não escreve em caderno nenhum. Desliga: window.provasSemOlhar = true.
@@ -62,7 +66,7 @@
 import { BaseMM, GramaticaMM, MM_VERSAO } from './metamath.js';
 import { Provador, PROVADOR_VERSAO } from './provador.js';
 
-const PROV_VERSAO = '1.3.0', PROV_LS = 'provas_v1';
+const PROV_VERSAO = '1.4.0', PROV_LS = 'provas_v1';
 const PROV_FATIA_MS = 8, PROV_PAUSA_MS = 40, PROV_DESCANSO_MS = 30000, PROV_N = 8;
 const PROV_DEGRAUS = [['proposicional', 'idi', 'ax-gen'], ['predicados', 'ax-gen', null]];   // null = até o fim de logica.mm
 const PROV_ORC = [2000, 60000], PROV_CADERNO_MAX = 600;
@@ -71,10 +75,10 @@ const PROV_REPO = 'https://raw.githubusercontent.com/TalShiYar/koinonia/main/mil
 const PROV_PISO = 50;                                   // a reserva do reflexo de fome do hub (FOME-R1): ninguém é chamado nem levado abaixo disto
 const PROV_TETO_COMUM = 250;                            // só as comuns (teto 200); as de 5 000 e 10 000 são outra história
 const PROV_CUSTO_TREINO = 1, PROV_RACAO_TREINO = 3;     // treinar numa vista
-const PROV_CUSTO_DEGRAU = 4, PROV_RACAO_DEGRAU = 40;    // o degrau: a ração trancada
+const PROV_CUSTO_DEGRAU = 4, PROV_RACAO_DEGRAU = 40, PROV_RACAO_SOBE = 20, PROV_RACAO_TETO = 120, PROV_CUSTO_INSISTIR = 2, PROV_ESFORCO_TETO = 300000;    // o degrau: a ração trancada
 const PROV_MARMITA_MAX = 300, PROV_MARMITA_ALVO = 0.6, PROV_MORDIDA = 5, PROV_LANCHE_MS = 1000;   // o que não coube, guardado
 const PROV_BANQUETE = 150;                              // vencer a prova humana na régua dos mantenedores
-const PROV_CUSTO_OLHAR = 2, PROV_PREMIO_OLHAR = PROV_BANQUETE - PROV_RACAO_DEGRAU;   // olhar de novo, sem o hábito
+const PROV_CUSTO_OLHAR = 2;   // olhar de novo, sem o hábito
 const PROV_FICHAS_MAX = 80, PROV_CADERNO_CRIATURA = 150;
 const PROV_HERANCA = 0.5;                               // que parte do caderno da mãe a filha herda
 const PROV_POVO = true;                                 // a biblioteca do povo: todas escrevem, quem não é do controle lê
@@ -170,9 +174,12 @@ export class PROVAS {
     return { chutes: p.chutes, fundo: p.fundo, orcamento: Math.round(p.orc * orcExtra), peso, registro: new Map(), proibidas: new Set([alvo.rot]), ateBase: this._b.st.length };
   }
   // roda uma tentativa em fatias; devolve o resultado do provador
-  *_tentar(p, alvo, orcExtra, prazoRef, povo = null, escreve = null) {
+  *_tentar(p, alvo, orcExtra, prazoRef, povo = null, escreve = null, insiste = 0) {
     if (_agora() > prazoRef.t) prazoRef.t = yield;
-    const genes = this._genes(p, alvo, orcExtra, povo), it = this._P.provar(alvo.n, genes, 30); let r;
+    const genes = this._genes(p, alvo, orcExtra, povo); 
+    // [1.4.0] insistir: a cada fracasso naquele degrau, o dobro do esforço e mais chutes; na 2ª e na 4ª vez, sem o hábito (caderno e biblioteca)
+    if (insiste) { genes.orcamento = Math.min(PROV_ESFORCO_TETO, genes.orcamento * 2 ** insiste); genes.chutes = Math.max(8, genes.chutes); if (insiste % 2 === 1) genes.peso = new Map(); }
+    const it = this._P.provar(alvo.n, genes, 30); let r;
     for (;;) { r = it.next(); if (r.done) break; if (_agora() > prazoRef.t) prazoRef.t = yield; }
     const res = r.value;
     for (const C of escreve ? [p, escreve] : [p]) {
@@ -254,8 +261,12 @@ export class PROVAS {
     }
   }
 
-  // o próximo degrau: o próximo GUARDADO ainda não provado (até 3 vezes cada; depois os que sobraram)
-  _proximoDegrau() { return this._guardadas.find(m => !this.mem.provadas[m.rot] && (this.mem.tentativas[m.rot] || 0) < 3) || this._guardadas.find(m => !this.mem.provadas[m.rot]) || null; }
+  // o próximo degrau: o próximo GUARDADO ainda não provado (até 4 vezes cada, ou 3 sem insistir; depois os que sobraram)
+  _proximoDegrau() { return this._guardadas.find(m => !this.mem.provadas[m.rot] && (this.mem.tentativas[m.rot] || 0) < (this._op.vezes ?? (this._usaInsistir() ? 4 : 3))) || this._guardadas.find(m => !this.mem.provadas[m.rot]) || null; }
+  // [1.4.0] a ração cresce 20 a cada tentativa fracassada naquele degrau, até 120
+  _usaInsistir() { return (this._op.insistir ?? true) && !(typeof window !== 'undefined' && window.provasSemInsistir === true); }
+  _usaRacaoSobe() { return (this._op.racaoSobe ?? true) && !(typeof window !== 'undefined' && window.provasRacaoFixa === true); }
+  _racao(rot, fracassos = this.mem.tentativas[rot] || 0) { return this._usaRacaoSobe() ? Math.min(PROV_RACAO_TETO, PROV_RACAO_DEGRAU + PROV_RACAO_SOBE * fracassos) : PROV_RACAO_DEGRAU; }
   // a prova de um degrau passa pelo juiz de novo, do zero; devolve o veredito (ou null se recusou)
   _registrarDegrau(alvo, r, quem, extra) {
     const j = this._b.checarProva(alvo.n, r.prova);
@@ -286,12 +297,12 @@ export class PROVAS {
     const lap = e => { const f = this.mem.fichas[e.id]; return (f.acertos + 1) / (f.feitas + 2); };
     const camp = vivas.sort((a, b) => lap(b) - lap(a))[0], alvo = this._proximoDegrau();
     if (camp && alvo) {
-      const f = this.mem.fichas[camp.id]; this.mem.tentativas[alvo.rot] = (this.mem.tentativas[alvo.rot] || 0) + 1; this._mexer(camp, -PROV_CUSTO_DEGRAU, f);
-      this._onde = 'degrau da escada'; const r = yield* this._tentar(f, alvo, 4, pr, this._lePovo(f), null);
+      const f = this.mem.fichas[camp.id], racao = this._racao(alvo.rot), fracassos = this.mem.tentativas[alvo.rot] || 0, insiste = this._usaInsistir() ? Math.min(3, fracassos) : 0; this.mem.tentativas[alvo.rot] = fracassos + 1; this._mexer(camp, -(PROV_CUSTO_DEGRAU + PROV_CUSTO_INSISTIR * insiste), f);
+      this._onde = 'degrau da escada'; const r = yield* this._tentar(f, alvo, 4, pr, this._lePovo(f), null, insiste); { const I = V.insistir ??= [[0, 0], [0, 0], [0, 0], [0, 0]], c = I[Math.min(3, fracassos)]; c[0]++; if (r.ok) c[1]++; }
       if (r.ok) {
-        const j = this._registrarDegrau(alvo, r, 'criatura ' + camp.id, { linh: f.linh });
+        const j = this._registrarDegrau(alvo, r, 'criatura ' + camp.id, { linh: f.linh, rc: racao });
         if (j) {
-          const comida = j.venceHumano ? PROV_BANQUETE : PROV_RACAO_DEGRAU, comeu = this._mexer(camp, comida, f), sobra = this._guardar(f, comida - comeu); this._vistosVivos.add(f.id);
+          const comida = j.venceHumano ? PROV_BANQUETE : racao, comeu = this._mexer(camp, comida, f), sobra = this._guardar(f, comida - comeu); this._vistosVivos.add(f.id);
           f.degraus++; V.comidas++; if (j.venceHumano) { f.vitorias++; V.banquetes++; }
           V.ultimas.unshift({ id: camp.id, rot: alvo.rot, comeu: Math.round(comeu), guardou: Math.round(sobra), banquete: j.venceHumano ? 1 : 0, era: this.mem.eras + 1, viva: this._viva(camp) ? 1 : 0 }); V.ultimas.length = Math.min(V.ultimas.length, 12);
           this._evento(j.venceHumano ? 'BANQUETE' : 'COMIDA', 'a criatura ' + camp.id + ' provou ' + alvo.rot + ' e comeu ' + Math.round(comeu) + (sobra > 0 ? ' e guardou ' + Math.round(sobra) + ' na marmita' : comeu < comida ? ' (o resto não coube)' : ''));
@@ -313,10 +324,10 @@ export class PROVAS {
     this._onde = 'olhar de novo'; if (_agora() > pr.t) pr.t = yield;
     const it = this._P.provar(alvo.n, { chutes: f.chutes, fundo: f.fundo, orcamento: f.orc * 4, peso: new Map() }, 30); let r;
     for (;;) { r = it.next(); if (r.done) break; if (_agora() > pr.t) pr.t = yield; }
-    PV[alvo.rot].o = 1; if (!r.value.ok) return;
+    const premio = PROV_BANQUETE - (PV[alvo.rot].rc || PROV_RACAO_DEGRAU), rc = PV[alvo.rot].rc; PV[alvo.rot].o = 1; if (!r.value.ok) return;
     const j = this._b.checarProva(alvo.n, r.value.prova); if (!j.ok || !j.venceHumano) return;
-    this._registrarDegrau(alvo, r.value, 'criatura ' + camp.id + ', olhando de novo', { linh: f.linh, o: 1 });
-    const comeu = this._mexer(camp, PROV_PREMIO_OLHAR, f), sobra = this._guardar(f, PROV_PREMIO_OLHAR - comeu); this._vistosVivos.add(f.id);
+    this._registrarDegrau(alvo, r.value, 'criatura ' + camp.id + ', olhando de novo', { linh: f.linh, rc, o: 1 });
+    const comeu = this._mexer(camp, premio, f), sobra = this._guardar(f, premio - comeu); this._vistosVivos.add(f.id);
     O.venceu++; f.vitorias++; V.banquetes++;
     V.ultimas.unshift({ id: camp.id, rot: alvo.rot, comeu: Math.round(comeu), guardou: Math.round(sobra), banquete: 1, era: this.mem.eras + 1, viva: this._viva(camp) ? 1 : 0 }); V.ultimas.length = Math.min(V.ultimas.length, 12);
     this._evento('BANQUETE', 'a criatura ' + camp.id + ' olhou ' + alvo.rot + ' de novo e achou uma prova menor que a humana: comeu ' + Math.round(comeu) + (sobra > 0 ? ' e guardou ' + Math.round(sobra) + ' na marmita' : ''));
@@ -374,7 +385,7 @@ export class PROVAS {
     const fortes = fs.filter(f => f.feitas >= 3).sort((a, b) => (b.acertos + 1) / (b.feitas + 2) - (a.acertos + 1) / (a.feitas + 2)).slice(0, 5)
       .map(f => ({ id: f.id, heranca: f.heranca, geracao: f.geracao, acertos: f.acertos, feitas: f.feitas, comeu: Math.round(f.comeu), gastou: Math.round(f.gastou), degraus: f.degraus, viva: M ? (M.has(f.id) ? 1 : 0) : null }));
     return { ligada: this._comVida(), eras: V.eras, semNinguem: V.semNinguem, criaturas: fs.filter(f => f.feitas > 0).length, marmitas: Math.round(fs.reduce((n, f) => n + (f.marmita || 0), 0)), marmitaComida: Math.round(V.marmitaComida || 0), marmitaHerdada: Math.round(V.marmitaHerdada || 0), marmitaPerdida: Math.round(V.marmitaPerdida || 0), chamadas: V.chamadas, ganho: Math.round(V.ganho), gasto: Math.round(V.gasto), comidas: V.comidas, banquetes: V.banquetes, olhar: { ligado: this._usaOlhar(), feitos: 0, venceu: 0, ...(V.olhar || {}) },
-      proximo: alvo ? alvo.rot : null, povo: this.mem.povo ? Object.keys(this.mem.povo.tent).length : 0, grupos: Object.fromEntries(Object.entries(V.grupos).map(([k, g]) => [k, { feitas: g[0], acertos: g[1], taxa: taxa(g) }])), fortes, ultimas: V.ultimas.slice(0, 6) };
+      proximo: alvo ? alvo.rot : null, racao: alvo ? this._racao(alvo.rot) : null, fracassos: alvo ? this.mem.tentativas[alvo.rot] || 0 : 0, insistir: { ligado: this._usaInsistir(), vezes: V.insistir || [[0, 0], [0, 0], [0, 0], [0, 0]] }, povo: this.mem.povo ? Object.keys(this.mem.povo.tent).length : 0, grupos: Object.fromEntries(Object.entries(V.grupos).map(([k, g]) => [k, { feitas: g[0], acertos: g[1], taxa: taxa(g) }])), fortes, ultimas: V.ultimas.slice(0, 6) };
   }
 
   relatorio() {
@@ -385,7 +396,7 @@ export class PROVAS {
     L.push('eras: ' + s.eras + ' · treino nas vistas: ' + s.treino.ok + '/' + s.treino.tent);
     for (const [d, x] of Object.entries(s.degraus)) L.push('degrau ' + d + ': ' + x.provadas + '/' + x.guardadas + ' guardadas provadas · ' + x.vitorias + ' vitória(s) sobre a prova humana');
     for (const v of s.vitorias) L.push('VITÓRIA ' + v.rot + ': ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + v.quem + ', era ' + v.era + ') · prova: ' + v.prova);
-    { const x = s.vida, g = x.grupos; L.push('comida trancada: ' + (x.ligada ? 'LIGADA' : 'desligada (sem mundo ou provasSemVida)') + ' · eras com criaturas ' + x.eras + ' (sem ninguém apto: ' + x.semNinguem + ') · ' + x.criaturas + ' criaturas já tentaram · marmitas: guardado ' + x.marmitas + ', comido ' + x.marmitaComida + ', herdado ' + x.marmitaHerdada + ', perdido ' + x.marmitaPerdida + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações de degrau ' + x.comidas + ' · banquetes ' + x.banquetes + ' · olhar de novo' + (x.olhar.ligado ? '' : ' (desligado)') + ': ' + x.olhar.feitos + ' degraus, ' + x.olhar.venceu + ' vitórias · próximo degrau: ' + x.proximo);
+    { const x = s.vida, g = x.grupos; L.push('comida trancada: ' + (x.ligada ? 'LIGADA' : 'desligada (sem mundo ou provasSemVida)') + ' · eras com criaturas ' + x.eras + ' (sem ninguém apto: ' + x.semNinguem + ') · ' + x.criaturas + ' criaturas já tentaram · marmitas: guardado ' + x.marmitas + ', comido ' + x.marmitaComida + ', herdado ' + x.marmitaHerdada + ', perdido ' + x.marmitaPerdida + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações de degrau ' + x.comidas + ' · banquetes ' + x.banquetes + ' · olhar de novo' + (x.olhar.ligado ? '' : ' (desligado)') + ': ' + x.olhar.feitos + ' degraus, ' + x.olhar.venceu + ' vitórias · degraus provados por tentativa' + (x.insistir.ligado ? '' : ' (insistir desligado)') + ': ' + x.insistir.vezes.map(([n, k], i) => (i + 1) + 'ª ' + k + '/' + n).join(', ') + ' · próximo degrau: ' + x.proximo + ' (ração ' + x.racao + ', fracassos ' + x.fracassos + ')');
       L.push('treino por grupo (acertos/feitas): com biblioteca e herança ' + (g.herdou ? g.herdou.acertos + '/' + g.herdou.feitas : '-') + ' · com biblioteca, mãe sem ficha ' + (g.nova ? g.nova.acertos + '/' + g.nova.feitas : '-') + ' · CONTROLE sem biblioteca nem herança ' + (g.controle ? g.controle.acertos + '/' + g.controle.feitas : '-') + ' · biblioteca do povo: ' + x.povo + ' peças');
       for (const f of x.fortes) L.push('criatura ' + f.id + ' (' + f.heranca + ', geração ' + f.geracao + (f.viva === 0 ? ', morta' : '') + '): ' + f.acertos + '/' + f.feitas + ' · comeu ' + f.comeu + ', gastou ' + f.gastou + ' · degraus ' + f.degraus);
       for (const u of x.ultimas) L.push('comeu: criatura ' + u.id + ' · ' + u.rot + ' · ' + u.comeu + (u.guardou ? ' (+' + u.guardou + ' na marmita)' : '') + (u.banquete ? ' (BANQUETE)' : '') + ' · era ' + u.era); }
@@ -435,9 +446,10 @@ export class PROVAS {
     h += caixa('🧗 A escada', Object.entries(s.degraus).map(([d, x]) => q(d + ': <b>' + x.provadas + '</b> de ' + x.guardadas + ' guardadas · ' + x.vitorias + ' vitória(s) sobre a prova humana')).join('') + q('eras: ' + s.eras + ' · treino nas vistas: ' + s.treino.ok + ' de ' + s.treino.tent));
     h += caixa('🏅 Vitórias sobre a prova humana', (s.vitorias.length ? s.vitorias.map(v => q('<b>' + _esc(v.rot) + '</b>: ' + v.letras + ' letras contra ' + v.humana + ' da prova humana comprimida (' + _esc(v.quem) + ')')).join('') : q('nenhuma ainda')) + q('<span style="color:#9bb;">A régua é a dos mantenedores da set.mm: a prova tem de ficar menor no arquivo e ter menos passos comprimidos (no empate, menos peças diferentes), sem axioma nem definição a mais.</span>'));
     { const x = s.vida, g = x.grupos, t = k => (g[k] && g[k].feitas ? g[k].acertos + ' de ' + g[k].feitas + ' (' + Math.round(100 * g[k].taxa) + '%)' : '—');
-      if (x.ligada || x.eras) h += caixa('🍞 A comida trancada', q('O próximo degrau' + (x.proximo ? ' (<b>' + _esc(x.proximo) + '</b>)' : '') + ' guarda ' + PROV_RACAO_DEGRAU + ' de energia para quem provar; vencer a prova humana vale ' + PROV_BANQUETE + '. Treinar custa ' + PROV_CUSTO_TREINO + ' e acertar devolve ' + PROV_RACAO_TREINO + '. Ninguém com menos de ' + PROV_PISO + ' é chamado.') +
+      if (x.ligada || x.eras) h += caixa('🍞 A comida trancada', q('O próximo degrau' + (x.proximo ? ' (<b>' + _esc(x.proximo) + '</b>)' : '') + ' guarda ' + (x.racao ?? PROV_RACAO_DEGRAU) + ' de energia para quem provar' + (x.fracassos ? ' (já resistiu ' + x.fracassos + (x.fracassos > 1 ? ' vezes)' : ' vez)') : '') + '; vencer a prova humana vale ' + PROV_BANQUETE + '. Treinar custa ' + PROV_CUSTO_TREINO + ' e acertar devolve ' + PROV_RACAO_TREINO + '. Ninguém com menos de ' + PROV_PISO + ' é chamado.') +
         q('eras com criaturas: ' + x.eras + ' · criaturas que já tentaram: ' + x.criaturas + ' · energia ganha ' + x.ganho + ', gasta ' + x.gasto + ' · rações comidas: ' + x.comidas + (x.banquetes ? ' · banquetes: ' + x.banquetes : '')) +
         q('🍱 marmitas: guardado agora ' + x.marmitas + ' · comido depois ' + x.marmitaComida + ' · herdado pelas filhas ' + x.marmitaHerdada + ' · perdido ' + x.marmitaPerdida) +
+        q('💪 insistir, degraus provados por tentativa: ' + (x.insistir.ligado ? '' : 'desligado · ') + x.insistir.vezes.map(([n, k], i) => (i + 1) + 'ª: ' + k + ' de ' + n).join(' · ')) +
         q('🔁 olhar de novo, sem o hábito: ' + (x.olhar.ligado ? '' : 'desligado · ') + x.olhar.feitos + ' degraus olhados, ' + x.olhar.venceu + ' provas menores que a humana') +
         q('acerto no treino · com a biblioteca do povo: herdou da mãe ' + t('herdou') + ', mãe sem ficha ' + t('nova') + ' · <b>sem biblioteca nem herança (comparação)</b>: ' + t('controle')) + (s.vida.povo ? q('📖 a biblioteca do povo tem ' + s.vida.povo + ' peças anotadas') : '') +
         x.ultimas.map(u => q('🍽 criatura ' + u.id + ' provou <b>' + _esc(u.rot) + '</b> e comeu ' + u.comeu + (u.guardou ? ', guardou ' + u.guardou : '') + (u.banquete ? ' (banquete)' : '') + (u.viva ? '' : ' · já morreu'))).join('')); }
