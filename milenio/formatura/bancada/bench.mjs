@@ -8,7 +8,7 @@ export async function montar(seed, { pulso = true, teto = true } = {}) {
     const d = A._salas.get('codigo'); A._salas.set('teto', Object.assign({}, d, { id: 'teto', nome: 'a sala de teto', dados: null, sig: 'teto:0', ref: null })); const R = [];
     for (let i = 0; i < 5000; i++) { const a = Math.floor(Math.random() * 100), b = Math.floor(Math.random() * 100); R.push({ a, b, v: Math.random() < (a < 50 ? 0.75 : 0.25), g: Math.floor(i / 100) }); } A._montar('teto', R); }
   const RM = await carregar(F + 'ramanujan.js', ['__ramWorker', '__ramCatalogo'], '_h'); globalThis.__RAM_CAT__ = RM.__ramCatalogo;
-  const W = RM.__ramWorker({}); const LM = await carregar(F + 'laurea.js', ['_abstrair', '_encaixar', '_nome', '_arvore', '_simbolos', '_funcao', '_duelo', '_linha'], '_h');
+  const W = RM.__ramWorker({}); const LM = await carregar(F + 'laurea.js', ['_abstrair', '_encaixar', '_nome', '_arvore', '_simbolos', '_funcao', '_duelo', '_linha', '__lauCamara', '_fonteCamara'], '_h');
   window.ramanujan = { _m: { juizos: {} }, preverSala: (keys, x, y, e) => W.preverSala(W.parseMare(keys), x, y, e), melhoresPorSala: () => ({}) };
   const U = new LM.LAUREA({ semJanela: true, semRelogio: true, semFreio: true });
   return { A, W, U, LM, M };

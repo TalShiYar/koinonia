@@ -64,3 +64,8 @@ os 10 dias seguintes (22 a 31/12, 1360 intervalos reais e 1360 do relógio falso
 
 A lei é sempre a mesma, com números vizinhos: "é bloco de verdade se demorou menos de 7 ou mais de 13 minutos". Formou entre a 2ª e a 12ª lei julgada.
 **Não é descoberta nova**: a humanidade sabe que os blocos saem ao acaso (Poisson), e um relógio não. É a escola funcionando com dados de verdade.
+
+## 6. A Sala do Tempo (1.1.0)
+
+Ver `PREREGISTRO_SALA_DO_TEMPO.md`. Exames do Hardy até formar: 1 (bitcoin, zeta, collatz, pulso), contra 18 a 38 leis julgadas na busca normal (contadas em todas as salas juntas).
+Collatz: 96,9% (antes 89,6%). `testes.mjs`: 50 de 50. Chromium com Worker de verdade (`camara_chrome.cjs`): 0 erros de página.

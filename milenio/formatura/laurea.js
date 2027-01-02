@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/laurea.js
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  L.Á.U.R.E.A. — Leis Aprovadas que Unem Raciocínios Entre Áreas (2027-01-01) · v1.0.1
+//  L.Á.U.R.E.A. — Leis Aprovadas que Unem Raciocínios Entre Áreas (2027-01-02) · v1.1.0
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  MEDIDO NA BANCADA (milenio/formatura/RESULTADOS.md): a régua + aprender com o erro formam 5 salas em 18 a 190 propostas (o museu de antes: nenhuma em
 //   600, quase sempre). Os moldes de outras salas: em duas medidas com sementes novas NÃO ficou provado que ajudam no conjunto. O placar continua no celular.
@@ -24,6 +24,12 @@
 //      PRIMEIRO SOZINHA: a biblioteca de fora só abre conforme a sala resiste. Sala fácil ela resolve só; ajuda é para quem travou.
 //   5. APRENDER COM O ERRO. Onde já há campeã, metade das vezes a criatura tenta consertá-la: mais um pedaço, ou as posições afinadas.
 //
+//   6. A SALA DO TEMPO (1.1.0). Um cômodo à parte do processador (Worker) onde um dia aqui fora é um ano lá dentro. Entram DUAS criaturas, pagam
+//      energia (20, 40, 80… cada volta custa o dobro) e escolhem uma sala do museu. Um ano = 365 dias; em cada dia, cada uma faz os 36 encaixes que
+//      uma criatura comum faz numa proposta. TREINO DE COMBATE: o que uma erra pesa mais na nota da outra. No fim tentam a FUSÃO das duas leis.
+//      SEM COLA: só entram as linhas VISTAS, em 3 partes (treino, simulado, saída). Os guardados do Hardy ficam do lado de fora. Cada dupla traz no
+//      máximo UMA tese, e só se ela vencer a régua na parte "saída". O juiz é o de sempre. 1 viagem em 8 vai a um alarme (placebo ou regra 30).
+//
 //  CONTROLE. 1 em cada 3 criaturas é AUTODIDATA: mesmo esforço (mesmas linhas, mesmos encaixes), mas só usa formas ao acaso e moldes nascidos na
 //   própria sala. A diferença entre ALUNA e AUTODIDATA é a transferência, e mais nada. O placar só conta enquanto a sala NÃO se formou (depois disso
 //   o molde já é dela, e os dois braços o usam). Se as alunas forem piores (z ≤ −3, com 600 propostas ou mais), a transferência se desliga sozinha.
@@ -33,10 +39,10 @@
 //  CUSTO: nada por quadro. Proposta: ~2,5 ms (Node); no celular, mais, por isso há um freio: depois de gastar t, espera 30·t (nunca passa de ~3% do
 //   tempo). Provas do futuro: um relógio de 5 s, só com a aba visível, uma sala por vez.
 //  LIGAÇÕES: alexandria.conjectura() → propor(ent, sala) · ramanujan (depois do juízo) → juizo(r, chave) · ramanujan._talvezPagar → naoPaga(r, chave).
-//  DESLIGAR: window.laureaOff = true (tudo) · laureaSemRegua · laureaSemMoldes · laureaSemTransferencia (todas autodidatas) · laureaSemFuturo ·
+//  DESLIGAR: window.laureaOff = true (tudo) · laureaSemRegua · laureaSemMoldes · laureaSemTransferencia (todas autodidatas) · laureaSemFuturo · laureaSemCamara (a sala do tempo) ·
 //   laureaSemVida (nenhuma energia).   LER: laurea.relatorio() · laurea.getStats()
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const LAU_VERSAO = '1.0.1', LAU_LS = 'laurea_m1';
+const LAU_VERSAO = '1.1.0', LAU_LS = 'laurea_m1';
 const LAU_P_PROPOR = 0.85;           // das conjecturas de sala, quantas passam por aqui (o resto segue o museu de sempre)
 const LAU_OLHAR = 144, LAU_ENCAIXES = 36, LAU_TENTA = 6;   // linhas que cada criatura olha, encaixes que experimenta (igual para aluna e autodidata) e encaixes por molde
 const LAU_FOLGA = 0.01;              // 1 ponto: sem isso a régua subiria de milímetro em milímetro, pagando cada um
@@ -45,6 +51,7 @@ const LAU_PREMIO_FORMOU = 60, LAU_ROYALTY = 20, LAU_PREMIO_FUTURO = 40;
 const LAU_REMENDOS = ['outro lado', 'outra coisa', 'uma conta', 'um resto'];
 const LAU_CANSACO = 0.012;   // um molde insistente larga o osso: ~5 propostas sem formar e ele volta para o fim da fila
 const LAU_TRAVA = 4;   // primeiro tenta sozinha: com f propostas falhadas na sala, a biblioteca de fora entra com chance f/(f+4)
+const LAU_CAM_DIAS = 365, LAU_CAM_PAUSA = 60000, LAU_CAM_PRECO = 20, LAU_CAM_SOBRA = 30, LAU_CAM_REST = 600000, LAU_CAM_CTRL = 8, LAU_CAM_PAR = 30;   // a sala do tempo
 const LAU_MOLDES_MAX = 60, LAU_CTRL_MIN = 150, LAU_FREIO = 30;
 // t de Student, p = 0,01 de um lado (uma prova só, marcada antes): gl = 1…30
 const LAU_T01 = [31.82, 6.96, 4.54, 3.75, 3.36, 3.14, 3.0, 2.9, 2.82, 2.76, 2.72, 2.68, 2.65, 2.62, 2.6, 2.58, 2.57, 2.55, 2.54, 2.53, 2.52, 2.51, 2.5, 2.49, 2.49, 2.48, 2.47, 2.47, 2.46, 2.46];
@@ -239,11 +246,65 @@ const _contra = (linhas, fl, fr) => { const d = _duelo(linhas, fl, fr); return d
 const _linha = r => (r.length > 5 && Array.isArray(r[5]) ? [r[0], r[1], ...r[5]] : r);   // [oA, oB, v, g…] também serve de [oA, oB] quando não há extras
 const _dia = g => { const m = /(\d{5})$/.exec(String(g)); const d = m ? +m[1] : NaN; return d > 18000 && d < 40000 ? d : null; };   // grupos que são datas (dias desde 1970)
 
+// ════════ 6. a sala do tempo: roda sozinha num Worker (o texto destas funções é copiado para lá) ════════
+/** porta = o self do Worker, ou {} na bancada. Devolve cria(trabalho) → { passo(), fim(), dia, testes }. Não conhece os guardados. */
+function __lauCamara(porta) {
+  const pop = x => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24; }, rnd = Math.random, pk = a => a[Math.floor(rnd() * a.length)];
+  const INV = { '<': '>', '>': '<', '=': '!=', '!=': '=' }, GENTE = 18;
+  const cria = J => {
+    const TR = J.treino, n = TR.length, MAXP = Math.max(2, Math.min(5, 1 + Math.floor(n / 60))), W = (n + 31) >> 5, V = new Uint32Array(W), F = new Uint32Array(W); let nV = 0, nF = 0; TR.forEach((r, i) => { if (r[2] === 1) { V[i >> 5] |= 1 << (i & 31); nV++; } else { F[i >> 5] |= 1 << (i & 31); nF++; } });
+    // os termos: as contas da língua desta sala, já calculadas em todas as linhas do treino
+    const T = []; for (const a of J.termos) { const f = _funcao(a), v = new Float64Array(n); let bom = true; for (let i = 0; i < n && bom; i++) { v[i] = f(_linha(TR[i])); if (!Number.isFinite(v[i])) bom = false; } if (!bom) continue; const u = [...new Set(v)].sort((x, y) => x - y); if (u.length < 2) continue; T.push({ a, v, u, poucos: u.length <= 16, ord: Float64Array.from(v).sort() }); }
+    if (!T.length || !nV || !nF) return null;
+    const cache = new Map(), rels = J.rels.filter(o => o === '<' || o === '>'), iguais = J.rels.includes('=');
+    const lugar = (t, q) => { const x = T[t]; return Math.round(x.poucos ? x.u[Math.min(x.u.length - 1, Math.floor(q * x.u.length))] : x.ord[Math.min(n - 1, Math.floor(q * n))]); };
+    const at = () => { const t = Math.floor(rnd() * T.length); if (J.pares && T.length > 1 && rnd() < 0.3) { let u = t; while (u === t) u = Math.floor(rnd() * T.length); return { t, o: iguais && rnd() < 0.5 ? pk(['=', '!=']) : pk(rels), u }; } return { t, o: iguais && T[t].poucos && rnd() < 0.5 ? pk(['=', '!=']) : pk(rels), c: lugar(t, rnd()) }; };
+    const nome = g => (g.y ? '(' + nome(g.l) + g.y + nome(g.r) + ')' : g.t + g.o + (g.u !== undefined ? 'T' + g.u : g.c)), conta = g => (g.y ? conta(g.l) + conta(g.r) : 1);
+    const folha = g => { const k = nome(g); let b = cache.get(k); if (b) return b; b = new Uint32Array(W); const x = T[g.t].v, y = g.u !== undefined ? T[g.u].v : null, c = g.c, o = g.o; for (let i = 0; i < n; i++) { const p = x[i], q = y ? y[i] : c; if (o === '<' ? p < q : o === '>' ? p > q : o === '=' ? Math.abs(p - q) < 0.01 : p !== q) b[i >> 5] |= 1 << (i & 31); } if (cache.size > 1500) cache.clear(); cache.set(k, b); return b; };
+    const bits = g => { if (!g.y) return folha(g); const a = bits(g.l), b = bits(g.r), c = new Uint32Array(W); if (g.y === 'e') for (let i = 0; i < W; i++) c[i] = a[i] & b[i]; else for (let i = 0; i < W; i++) c[i] = a[i] | b[i]; return c; };
+    let testes = 0, dia = 0; const E = [{ g: [], erros: null }, { g: [], erros: null }];
+    const nota = (b, M, w) => { let tp = 0, tn = 0, mp = 0, mn = 0, a = 0, z = 0; for (let i = 0; i < W; i++) { const x = b[i] & V[i], y = ~b[i] & F[i]; tp += pop(x); tn += pop(y); if (M) { const m = M[i]; if (m) { mp += pop(x & m); mn += pop(y & m); a += pop(V[i] & m); z += pop(F[i] & m); } } } const ba = (tp / nV + tn / nF) / 2; return { ba, s: M && w > 0 ? (1 - w) * ba + w * (((a ? mp / a : ba) + (z ? mn / z : ba)) / 2) : ba }; };
+    const copia = g => (g.y ? { y: g.y, l: copia(g.l), r: copia(g.r) } : Object.assign({}, g)), folhas = (g, L = []) => { if (g.y) { folhas(g.l, L); folhas(g.r, L); } else L.push(g); return L; };
+    const tira = g => { if (!g.y) return g; if (!g.l.y && rnd() < 0.5) return g.r; if (!g.r.y && rnd() < 0.5) return g.l; return rnd() < 0.5 ? { y: g.y, l: tira(g.l), r: g.r } : { y: g.y, l: g.l, r: tira(g.r) }; };
+    const muda = P => {
+      const x = rnd(); if (!P.length || x < 0.1) return at(); const g = copia(P[Math.floor(rnd() * rnd() * P.length)].g), L = folhas(g), a = pk(L);
+      if (x < 0.5) { if (a.u !== undefined) { const b = at(); for (const k of ['t', 'o', 'c', 'u']) { delete a[k]; if (b[k] !== undefined) a[k] = b[k]; } } else { const t = T[a.t]; if (t.poucos) a.c = lugar(a.t, rnd()); else { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (t.ord[m] < a.c) lo = m + 1; else hi = m; } const q = lo / n + (rnd() + rnd() + rnd() - 1.5) * 0.12; a.c = lugar(a.t, Math.max(0, Math.min(0.9999, q))); } } return g; }
+      if (x < 0.62) { const b = at(); for (const k of ['t', 'o', 'c', 'u']) { delete a[k]; if (b[k] !== undefined) a[k] = b[k]; } return g; }
+      if (x < 0.82) return L.length < MAXP ? { y: rnd() < 0.5 ? 'e' : 'ou', l: g, r: at() } : tira(g); if (x < 0.9) return tira(g);
+      const h = copia(pk(P).g); return L.length + conta(h) <= MAXP ? { y: rnd() < 0.5 ? 'e' : 'ou', l: g, r: h } : tira(g);
+    };
+    /** um dia: cada uma faz J.encaixes tentativas; o que a parceira erra pesa mais, e pesa mais no meio do ano */
+    const passo = () => {
+      const w = 0.25 * Math.sin(Math.PI * dia / J.dias); E.forEach((e, k) => {
+        const M = E[1 - k].erros, vistos = new Map(), poe = g => { const id = nome(g); if (vistos.has(id)) return; const b = bits(g), q = nota(b, M, w); testes++; vistos.set(id, { g, ba: q.ba, s: q.s - 0.002 * conta(g) }); }; for (const x of e.g) poe(x.g); testes -= e.g.length; for (let i = 0; i < J.encaixes; i++) poe(muda(e.g));
+        const L = [...vistos.values()].sort((a, b) => b.s - a.s), fica = [], por = {}; for (const x of L) { const c = conta(x.g); if (!por[c]) { por[c] = 1; fica.push(x); } }   // a melhor de cada tamanho fica sempre: a lei curta não pode sumir
+        for (const x of L) { const c = conta(x.g); if (fica.length >= GENTE) break; if (por[c] >= 6 || fica.includes(x)) continue; por[c]++; fica.push(x); } fica.sort((a, b) => b.s - a.s); e.g = fica;
+        const b = bits(fica[0].g), er = new Uint32Array(W); for (let i = 0; i < W; i++) er[i] = (b[i] & F[i]) | (~b[i] & V[i]); e.erros = er; });
+      return ++dia;
+    };
+    const arv = g => (g.y ? { y: g.y, l: arv(g.l), r: arv(g.r) } : { y: 'r', o: g.o, l: T[g.t].a, r: g.u !== undefined ? T[g.u].a : { y: 'n', v: g.c } });
+    /** o fim do ano: as melhores de cada uma e as fusões fazem o simulado; a vencedora faz a prova de saída (linhas que ninguém lá dentro usou) */
+    const fim = () => {
+      const contra = (L, f) => { const g = r => f(_linha(r)), d = _duelo(L, g, r => r[4] === 1); return d && d.regua < 0.5 ? _duelo(L, g, null) : d; }, top = k => E[k].g.slice().sort((a, b) => (b.ba - 0.002 * conta(b.g)) - (a.ba - 0.002 * conta(a.g))), A = top(0), B = top(1), C = [...A.map(x => ({ g: x.g, de: 0 })), ...B.map(x => ({ g: x.g, de: 1 }))];
+      for (const a of A.slice(0, 4)) for (const b of B.slice(0, 4)) if (conta(a.g) + conta(b.g) <= 6) for (const y of ['e', 'ou']) C.push({ g: { y, l: a.g, r: b.g }, de: 2 });
+      let m = null; for (const c of C) { const a = _enxuga(arv(c.g)); if (_simbolos(a).length > 84) continue; const f = _funcao(a), d = contra(J.simulado, f); testes++; if (!d) continue; const se = d.z ? Math.abs(d.dif / d.z) : 0.05, s = d.dif - se - 0.002 * conta(c.g); if (!m || s > m.s) m = { s, a, f, de: c.de, sim: d }; }
+      if (!m) return { passou: false, testes, dia }; const d = contra(J.saida, m.f); return { passou: !!d && d.dif >= 0.01 && d.z >= 1, a: m.a, de: m.de, simulado: m.sim, saida: d, testes, dia };
+    };
+    return { passo, fim, get dia() { return dia; }, get testes() { return testes; } };
+  };
+  if (porta && typeof porta.postMessage === 'function') porta.onmessage = ev => {   // trabalha 60 ms, descansa 60 ms: nunca mais que meio núcleo
+    const J = ev.data, t0 = Date.now(); let gasto = 0, c; try { c = cria(J); } catch (e) { porta.postMessage({ id: J.id, fim: { erro: String(e && e.message || e) } }); return; } if (!c) { porta.postMessage({ id: J.id, fim: { erro: 'sala sem contas possíveis' } }); return; }
+    let avisou = 0; const roda = () => { const a = Date.now(); try { do c.passo(); while (c.dia < J.dias && Date.now() - a < 60); gasto += Date.now() - a; if (c.dia < J.dias) { if (a - avisou > 500) { avisou = a; porta.postMessage({ id: J.id, dia: c.dia }); } setTimeout(roda, 60); return; } const b = Date.now(), f = c.fim(); gasto += Date.now() - b; f.ms = gasto; f.relogio = Date.now() - t0; porta.postMessage({ id: J.id, fim: f }); } catch (e) { porta.postMessage({ id: J.id, fim: { erro: String(e && e.message || e) } }); } }; roda();
+  };
+  return cria;
+}
+const _fonteCamara = () => 'const _E = NaN;\n' + Object.entries({ _VAR, _VK, _AK, _RK, _FK, LAU_T3S }).map(([k, v]) => 'const ' + k + ' = ' + JSON.stringify(v) + ';').join('\n') + '\n' + Object.entries({ _temVar, _logico, _linha, _baDe }).map(([k, f]) => (/^function/.test(f.toString()) ? f.toString() : 'const ' + k + ' = ' + f.toString() + ';')).join('\n') + '\n' + [_numKeys, _simbolos, _funcao, _enxuga, _duelo].map(f => f.toString()).join('\n') + '\n(' + __lauCamara.toString() + ')(self);';
+
 export class LAUREA {
   constructor(op = {}) {
     this.versao = LAU_VERSAO; this._m = this._carregar(); this._ev = []; this._ui = null; this._prop = new Map(); this._comp = new Map(); this._pos = new Map(); this._reg = new Map();
     this._tick = 0; this._timer = null; this._relogioOn = false; this._salvoT = 0; this._botaoOk = false; this._custo = { propor: 0, n: 0, maxPropor: 0, relogio: 0, maxRelogio: 0 }; this._livreEm = 0; this._agora = null; this._semFreio = !!op.semFreio;
-    this._ligado = { museu: false, hardy: false };
+    this._ligado = { museu: false, hardy: false }; this._cam = { w: null, viagem: null, livre: Date.now() + 20000, n: 0, visitas: new WeakMap(), porque: 'abrindo', ocioso: 0, bat: null }; try { if (typeof navigator !== 'undefined' && navigator.getBattery) navigator.getBattery().then(b => { this._cam.bat = b; }).catch(() => {}); } catch (_) {}
     if (typeof window !== 'undefined') window.laurea = this;
     if (!op.semJanela) { try { this._botao(); } catch (_) {} }
     if (!op.semRelogio) this._relogio();
@@ -253,7 +314,7 @@ export class LAUREA {
   _carregar() {
     let m = null; try { m = JSON.parse(_ls.get(LAU_LS) || 'null'); } catch (_) { m = null; }
     if (!m || m.v !== 1) m = { v: 1, sessoes: 0, criado: _hoje() };
-    for (const [k, d] of Object.entries({ salas: {}, moldes: {}, arvore: [], teste: { aluna: [0, 0, 0], auto: [0, 0, 0], porSala: {} }, rotas: {}, remendos: {}, acaso: {}, falsas: 0, controles: 0, energia: 0, desligou: null })) if (m[k] === undefined) m[k] = d;
+    for (const [k, d] of Object.entries({ salas: {}, moldes: {}, arvore: [], teste: { aluna: [0, 0, 0], auto: [0, 0, 0], porSala: {} }, rotas: {}, remendos: {}, acaso: {}, falsas: 0, controles: 0, energia: 0, desligou: null, camara: { viagens: 0, testes: 0, ms: 0, teses: 0, vazias: 0, repetidas: 0, provadas: 0, formou: 0, controles: 0, falsas: 0, pago: 0, salas: {}, diario: [] } })) if (m[k] === undefined) m[k] = d;
     m.sessoes = (m.sessoes | 0) + 1; return m;
   }
   _salvar() { this._salvoT = Date.now(); return _ls.set(LAU_LS, JSON.stringify(this._m)); }
@@ -325,7 +386,7 @@ export class LAUREA {
     const R = this._regua(S, st), P = this._prop.get(S.id + '#' + id) || null, E = r.acerto.E && r.acerto.E.ba, H = r.acerto.H && r.acerto.H.ba; this._prop.delete(S.id + '#' + id);
     const humana = this._humana(S), reguaE = humana && r.teoria && r.teoria.E ? r.teoria.E.baTeoria : R ? R.E : 0.5;
     const nota = () => { if (P) this._anotar(S, P, Number.isFinite(E) && Number.isFinite(reguaE) && E >= reguaE + LAU_FOLGA, !!r.formou); };
-    const nv = st.nivel; try { this._julgar(S, st, r, id, R, P, humana, H); } finally { nota(); if (P) st.trava = r.formou || st.nivel !== nv ? 0 : (st.trava | 0) + 1; }
+    const nv = st.nivel; try { this._julgar(S, st, r, id, R, P, humana, H); } finally { nota(); if (P) st.trava = r.formou || st.nivel !== nv ? 0 : (st.trava | 0) + 1; if (P && P.rota === 'camara') this._camaraVeredito(S, st, r, P, st.nivel !== nv); }
   }
   _julgar(S, st, r, id, R, P, humana, H) {
     if (this._falsa(S)) { this._m.controles++; if (r.status === 'FALSA_DESCOBERTA' || r.status === 'SALA_COMPROVADA') { this._m.falsas++; this._evento('ALARME', '⚠ ' + S.nome + ': uma lei passou onde nada deveria passar: ' + r.texto); } return; }
@@ -485,6 +546,7 @@ export class LAUREA {
   /** o que o juízo ensina: só com os VISTOS (os guardados dão diploma, não dão dica) */
   _anotar(S, P, bom, formou) {
     const R = this._m.rotas[P.rota] || (this._m.rotas[P.rota] = [0, 0]); R[1]++; if (bom) R[0]++;
+    if (P.rota === 'camara') return;   // não entra na comparação aluna × autodidata
     if (P.molde && this._m.moldes[P.molde]) { const m = this._m.moldes[P.molde], x = m.salas[S.id] || (m.salas[S.id] = [0, 0, 0, 0, 0]); x[1]++; if (bom) x[0]++; x[4] = formou ? 0 : (x[4] || 0) + 1; }
     if (P.remendo && !this._falsa(S)) { const E = this._m.remendos[P.remendo] || (this._m.remendos[P.remendo] = {}), k = S.id + ':' + Math.min(P.nivel, 3), x = E[k] || (E[k] = [0, 0, 0, 0]); x[1]++; if (bom) x[0]++; }
     if (this._falsa(S) || P.rota === 'afinar' || P.nivel >= 2) return;   // o teste: só os caminhos em que os dois braços diferem, e só enquanto a sala não se formou
@@ -522,9 +584,73 @@ export class LAUREA {
     if (ok) this._dar(st.campea ? st.campea.autor : null, F.keys, LAU_PREMIO_FUTURO, 'uma lei que acertou o futuro'); this._salvar();
   }
 
+  // ════════ 6. a sala do tempo ════════
+  _camEstado(id) { const C = this._m.camara.salas; return C[id] || (C[id] = { n: 0, falhas: 0, volta: 0 }); }
+  /** as linhas VISTAS em três partes por grupo (o mesmo grupo cai sempre na mesma parte): metade treino, um quarto simulado, um quarto saída. null = poucos grupos */
+  _camPartes(S, R) {
+    // sala com poucos dias de dados (bitcoin, pulso): cada dia vira pedaços. Isso só afrouxa a prova de DENTRO; a do Hardy continua por dia inteiro
+    let chave = r => String(r[3]); const dias = new Map(); for (const r of S.dados.vistos) dias.set(chave(r), (dias.get(chave(r)) | 0) + 1); if (dias.size < 2 || S.dados.vistos.length < 120) return null;
+    if (dias.size < 24) { const ped = Math.ceil(36 / dias.size), i = new Map(), K = new Map(); for (const r of S.dados.vistos) { const g = String(r[3]), k = i.get(g) | 0; i.set(g, k + 1); K.set(r, g + '/' + Math.floor(k * ped / dias.get(g))); } chave = r => K.get(r); }
+    const G = [...new Set(S.dados.vistos.map(chave))].sort((a, b) => _hn('camara' + a) - _hn('camara' + b) || (a < b ? -1 : 1)); if (G.length < 12) return null;
+    const q = Math.max(3, Math.round(G.length / 4)), onde = new Map(G.map((g, i) => [g, i < q ? 1 : i < 2 * q ? 2 : 0])), P = [[], [], []], hum = this._humana(S);
+    for (const r of S.dados.vistos) { const v = hum && S.teoria ? r[4] === 1 : R ? R.f(r) === true : false, x = [r[0], r[1], r[2], chave(r), v ? 1 : 0]; if (r.length > 5 && Array.isArray(r[5])) x.push(r[5]); P[onde.get(x[3])].push(x); }
+    return P.every(p => p.some(r => r[2] === 1) && p.some(r => r[2] !== 1)) ? { treino: P[0], simulado: P[1], saida: P[2] } : null;
+  }
+  /** as contas que a língua desta sala permite (as formas do museu, sorteadas 150 vezes) + cada número puro */
+  _camTermos(S) {
+    const M = new Map(), rels = new Set(['<', '>']); let pares = false; const poe = a => { if (_temVar(a) && !_logico(a) && M.size < 120) M.set(JSON.stringify(a), a); }; for (let i = 0; i < this._ncol(S); i++) poe({ y: 'v', v: i });
+    for (let k = 0; k < 150; k++) { const F = S.formas ? S.formas() : {}; if (F.pares) pares = true; for (const o of F.rels || []) if (_REL[o]) rels.add(_REL[o]); for (const t of F.termos || []) { try { poe(_arvore(t)); } catch (_) {} } } return { termos: [...M.values()], rels: [...rels], pares };
+  }
+  _camTrabalho(S, st) { const R = this._humana(S) && st.nivel < 2 ? null : this._regua(S, st), P = this._camPartes(S, R); if (!P) return null; if (this._humana(S) && st.nivel >= 2 && R) for (const p of Object.values(P)) for (const r of p) r[4] = R.f(r) === true ? 1 : 0; return Object.assign({ dias: LAU_CAM_DIAS, encaixes: LAU_ENCAIXES }, this._camTermos(S), P); }
+  /** qual sala: as que ainda não se formaram primeiro, a menos visitada antes; quem falhou descansa 10 min, 20, 40… até 5 h. 1 em 8: um alarme */
+  _camSala(agora) {
+    const A = this._museu(); if (!A) return null; const L = [...A._salas.values()].filter(S => this._serve(S)), C = this._m.camara; if ((C.viagens + 1) % LAU_CAM_CTRL === 0) { const F = L.filter(S => this._falsa(S)); if (F.length) return _pk(F); }
+    const nv = S => (((this._m.salas[S.id] || {}).nivel | 0) >= 2 ? 1 : 0), X = L.filter(S => !this._falsa(S) && this._camEstado(S.id).volta <= agora); X.sort((a, b) => nv(a) - nv(b) || this._camEstado(a.id).n - this._camEstado(b.id).n || Math.random() - 0.5); return X[0] || null;
+  }
+  _camPreco(e) { return LAU_CAM_PRECO * Math.pow(2, this._cam.visitas.get(e) | 0); }
+  _camDupla() {
+    const W = window.world, T = W && W.allEntities; if (!T || typeof T.values !== 'function') return null; const L = []; for (const e of T.values()) if (e && e.health > 0 && e.id !== undefined && typeof e.energy === 'number' && (window.laureaSemVida === true || e.energy >= this._camPreco(e) + LAU_CAM_SOBRA)) L.push(e);
+    if (L.length < 2) return null; L.sort((a, b) => (this._cam.visitas.get(a) | 0) - (this._cam.visitas.get(b) | 0) || Math.random() - 0.5); return [L[0], L[1]];
+  }
+  /** chamado pelo relógio. agoraMesmo = o botão da janela (pula a espera e o descanso da sala não muda) */
+  _camara(agoraMesmo) {
+    const K = this._cam, agora = Date.now(), nao = p => { K.porque = p; if (K.w && !K.viagem && agora - K.ocioso > 180000) this._camFecha(); return false; };
+    if (K.viagem) { if (agora - K.viagem.sinal > 90000) { this._camFecha(); this._camFim({ erro: 'demorou demais' }); } return false; }
+    if (!this.ativo() || window.laureaSemCamara === true) return nao('desligada'); if (K.falha) return nao('este aparelho não abriu a sala: ' + K.falha); if (!agoraMesmo && agora < K.livre) return nao('arejando entre uma dupla e outra');
+    if (K.bat && !K.bat.charging && K.bat.level < 0.15) return nao('bateria abaixo de 15%: a porta só abre carregando'); const H = window.ramanujan; if (!H || !Array.isArray(H._fila) || !H._filaSet) return nao('esperando o Hardy');
+    const S = this._camSala(agora); if (!S) return nao('todas as salas estão descansando'); const D = this._camDupla(); if (!D) return nao('nenhuma dupla com energia para entrar (precisa de ' + (LAU_CAM_PRECO + LAU_CAM_SOBRA) + ')');
+    const st = this._estado(S), J = this._camTrabalho(S, st), X = this._camEstado(S.id); K.ocioso = agora; if (!J) { X.n++; X.volta = agora + 6 * 3600000; return nao(S.nome + ' tem poucos grupos de dados'); }
+    J.id = ++K.n; try { this._camWorker().postMessage(J); } catch (e) { K.falha = String(e && e.message || e); this._camFecha(); return nao('este aparelho não abriu a sala: ' + K.falha); }
+    let pago = 0; for (const e of D) { const p = this._camPreco(e); K.visitas.set(e, (K.visitas.get(e) | 0) + 1); if (window.laureaSemVida !== true) { e.energy -= p; pago += p; } } this._m.camara.pago += pago;
+    K.viagem = { id: J.id, sala: S.id, nome: S.nome, sig: S.sig, nivel: st.nivel, dupla: D.map(e => e.id), dia: 0, sinal: agora }; K.porque = ''; this._evento('ENTROU', '⏳ #' + D[0].id + ' e #' + D[1].id + ' entraram na Sala do Tempo para estudar ' + S.nome + (pago ? ' (−' + pago + ' de energia)' : '')); return true;
+  }
+  _camWorker() {
+    const K = this._cam; if (K.w) return K.w; const url = URL.createObjectURL(new Blob([_fonteCamara()], { type: 'text/javascript' })); K.w = new Worker(url); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+    K.w.onmessage = ev => { const m = ev.data || {}, v = K.viagem; if (!v || m.id !== v.id) return; v.sinal = Date.now(); if (m.fim) this._camFim(m.fim); else { v.dia = m.dia | 0; this._renderSeAberta(); } }; K.w.onerror = e => { K.falha = (e && e.message) || 'erro'; this._camFecha(); if (K.viagem) this._camFim({ erro: K.falha }); }; return K.w;
+  }
+  _camFecha() { const K = this._cam; try { K.w && K.w.terminate(); } catch (_) {} K.w = null; }
+  /** a dupla saiu: se trouxe tese nova, ela vai para a fila do Hardy como qualquer outra lei */
+  _camFim(f) {
+    const K = this._cam, v = K.viagem, C = this._m.camara; if (!v) return null; K.viagem = null; K.livre = Date.now() + LAU_CAM_PAUSA; K.ocioso = Date.now(); const A = this._museu(), S = A && A._salas.get(v.sala), X = this._camEstado(v.sala), quem = '#' + v.dupla[0] + ' e #' + v.dupla[1]; C.viagens++; X.n++; C.testes += f.testes | 0; C.ms += f.ms | 0;
+    const descansa = () => { X.volta = Date.now() + LAU_CAM_REST * Math.pow(2, Math.min(5, X.falhas)); X.falhas++; }, diz = (t, x) => { C.diario.unshift(Object.assign({ quando: _hoje(), sala: v.nome, dupla: v.dupla, fim: t }, x || {})); C.diario.length = Math.min(C.diario.length, 12); this._evento('SAIU', '⏳ ' + quem + ' · ' + v.nome + ': ' + t); this._salvar(); };
+    if (f.erro || !S || !this._serve(S)) { descansa(); diz('voltaram sem estudar: ' + (f.erro || 'a sala fechou')); return null; } const falsa = this._falsa(S); if (falsa) C.controles++;
+    if (!f.passou) { C.vazias++; descansa(); diz('um ano de estudo e nenhuma lei melhor que a régua. Saíram caladas' + (f.saida ? ' (' + _pct(f.saida.ba) + ' contra ' + _pct(f.saida.regua) + ')' : '')); return null; }
+    const keys = ['var_obs_v', 'rel_eq', 'paren_l', ..._simbolos(f.a), 'paren_r'], id = keys.join('|'), ch = id + '@S' + S.sig, H = window.ramanujan; if (H._m && H._m.juizos && H._m.juizos[ch] || H._filaSet.has(ch)) { C.repetidas++; descansa(); diz('chegaram a uma lei que o Hardy já tinha julgado'); return null; }
+    const a = f.de === 1 ? 1 : 0; this._prop.set(S.id + '#' + id, { braco: 'auto', rota: 'camara', molde: null, origem: null, remendo: null, nivel: this._estado(S).nivel, autora: v.dupla[a], par: v.dupla[1 - a], fusao: f.de === 2 }); H._fila.unshift({ ch, keys, autor: v.dupla[a], sala: S.id }); H._filaSet.add(ch); C.teses++; descansa();
+    diz((f.de === 2 ? 'fundiram as duas leis numa só' : '#' + v.dupla[a] + ' trouxe a tese') + ': ' + _pct(f.saida.ba) + ' contra ' + _pct(f.saida.regua) + ' na prova de saída. Agora é com o Hardy', { lei: id }); return keys;
+  }
+  /** o Hardy julgou a tese (nos guardados, que nunca entraram na sala) */
+  _camaraVeredito(S, st, r, P, subiu) {
+    const C = this._m.camara, X = this._camEstado(S.id), ok = r.status === 'SALA_COMPROVADA' || r.status === 'FALSA_DESCOBERTA', d = C.diario.find(x => x.lei === r.keys.join('|')); if (this._falsa(S)) { if (ok) C.falsas++; } else if (ok) { C.provadas++; if (r.formou) C.formou++; if (subiu) { X.falhas = 0; X.volta = Date.now() + LAU_CAM_REST; } }
+    if (d) { d.lei = r.texto; d.veredito = r.formou ? 'FORMOU A SALA' : r.status; d.H = r.acerto.H ? r.acerto.H.ba : null; } this._evento('HARDY', '⏳ a tese da Sala do Tempo em ' + S.nome + ': ' + r.texto + ' → ' + (r.formou ? '🎓 FORMOU' : r.status) + ' (' + _pct(r.acerto.H ? r.acerto.H.ba : null) + ')');
+    if (ok && !this._falsa(S)) { if (r.formou) this._dar(P.par, r.keys, LAU_CAM_PAR, 'treinar junto na Sala do Tempo'); const T = window.world && window.world.allEntities; if (T && typeof T.get === 'function' && window.laureaSemVida !== true) for (const q of [P.autora, P.par]) { const e = T.get(q); if (e && e.health > 0 && Array.isArray(e.symbolicMemory)) { let hd = null; try { hd = window.HYPER ? window.HYPER.compile(r.keys) : null; } catch (_) {} e.symbolicMemory.push({ id: 'mem_camara_' + q + '_' + C.viagens, intent: 'survive', consequence: 'sala_do_tempo', keys: [...r.keys], originalExpression: r.texto, outcome: 'success', confidence: 0.9, hd_vector: hd, source: 'sala_do_tempo', timestamp: window.frameCount || 0 }); } } } this._salvar();
+  }
+  _camStats() { const C = this._m.camara, K = this._cam, v = K.viagem; return { aberta: !!v, viagem: v ? { sala: v.nome, dupla: v.dupla, dia: v.dia } : null, porque: K.porque, viagens: C.viagens, anos: C.viagens, testes: C.testes, segPorAno: C.viagens ? +(C.ms / C.viagens / 1000).toFixed(1) : 0, teses: C.teses, vazias: C.vazias, repetidas: C.repetidas, provadas: C.provadas, formou: C.formou, controles: C.controles, falsas: C.falsas, pago: C.pago, diario: C.diario }; }
+  _camFrase(c) { return c.viagens + ' viagem(ns) · ' + c.testes.toLocaleString('pt-BR') + ' leis experimentadas · 1 ano lá dentro = ' + String(c.segPorAno).replace('.', ',') + ' s de trabalho do processador · ' + c.teses + ' tese(s), ' + c.provadas + ' aprovada(s), ' + c.formou + ' formatura(s) · alarmes: ' + c.falsas + ' falsas em ' + c.controles; }
+
   // ── relógio: 5 s, aba visível, uma sala por vez ──
   _relogio() {
-    if (this._relogioOn) return; this._relogioOn = true; let k = 0; const bate = () => { this._timer = setTimeout(bate, 5000); if (!this.ativo() || (typeof document !== 'undefined' && document.hidden)) return; const t0 = Date.now(); try { this._passo(k++); } catch (e) { this._evento('ERRO', String(e && e.message || e)); } const ms = Date.now() - t0; this._custo.relogio += ms; if (ms > this._custo.maxRelogio) this._custo.maxRelogio = ms; };
+    if (this._relogioOn) return; this._relogioOn = true; let k = 0; const bate = () => { this._timer = setTimeout(bate, 5000); if (!this.ativo() || (typeof document !== 'undefined' && document.hidden)) return; const t0 = Date.now(); try { this._passo(k++); this._camara(); } catch (e) { this._evento('ERRO', String(e && e.message || e)); } const ms = Date.now() - t0; this._custo.relogio += ms; if (ms > this._custo.maxRelogio) this._custo.maxRelogio = ms; };
     this._timer = setTimeout(bate, 5000); if (this._timer && this._timer.unref) this._timer.unref();
   }
   _passo(k) {
@@ -543,7 +669,7 @@ export class LAUREA {
     if (A) for (const S of A._salas.values()) { if (!this._serve(S)) continue; const st = this._m.salas[S.id] || { nivel: 0, campea: null, vencidas: [], futuro: null, hist: [] }, m = this._reg.get(S.id);
       salas.push({ id: S.id, nome: S.nome, nivel: st.nivel, rotulo: this._rotulo(S, st), regua: this._humana(S) && st.nivel < 2 ? (S.teoriaNome || 'regra humana') : st.nivel >= 2 && st.campea ? st.campea.texto : st.nivel === 1 ? (S.ref ? S.ref.lei : '—') : 'o acaso', reguaE: m && m.r ? m.r.E : null, campea: st.campea, futuro: st.futuro, vencidas: st.vencidas, hist: st.hist }); }
     const moldes = Object.values(this._m.moldes).map(m => ({ nome: m.nome, jeito: _molder(m.nome), nasceu: m.sala, lei: m.lei, autor: m.autor, ensinou: m.ensinou | 0, tentativas: Object.fromEntries(Object.entries(m.salas).map(([k, x]) => [k, x[0] + '/' + x[1]])), traducoes: Object.fromEntries(Object.entries(m.traducoes).map(([k, t]) => [k, t.texto])) })).sort((a, b) => b.ensinou - a.ensinou);
-    return { modulo: 'LAUREA', versao: LAU_VERSAO, ativa: this.ativo(), ligado: this._ligado, sessoes: this._m.sessoes, salas, formadas: salas.filter(s => s.nivel >= 2).length, moldes, arvore: this._m.arvore.slice(0, 20), teste: this.teste(), rotas: this._m.rotas, alarmes: { falsas: this._m.falsas, tentativas: this._m.controles }, energia: Math.round(this._m.energia),
+    return { modulo: 'LAUREA', versao: LAU_VERSAO, ativa: this.ativo(), ligado: this._ligado, sessoes: this._m.sessoes, salas, formadas: salas.filter(s => s.nivel >= 2).length, moldes, arvore: this._m.arvore.slice(0, 20), teste: this.teste(), rotas: this._m.rotas, camara: this._camStats(), alarmes: { falsas: this._m.falsas, tentativas: this._m.controles }, energia: Math.round(this._m.energia),
       custo: { propostas: this._custo.n, msPorProposta: this._custo.n ? +(this._custo.propor / this._custo.n).toFixed(2) : 0, maxProposta: +this._custo.maxPropor.toFixed(1), maxRelogio: this._custo.maxRelogio }, eventos: this._ev.slice(0, 15) };
   }
   _ninguem(s) { return s.moldes.length ? 'ninguém ainda: já há ' + s.moldes.length + ' molde(s), mas nenhuma sala se formou com um molde vindo de outra' : 'ninguém ainda: os moldes nascem quando a primeira sala se forma'; }
@@ -559,6 +685,7 @@ export class LAUREA {
     const V = s.salas.filter(x => x.vencidas.length); if (V.length) { L.push('', '## Diplomas vencidos (os dados mudaram)', ''); for (const x of V) for (const v of x.vencidas) L.push('- ' + x.nome + ': `' + v.texto + '` ' + _pct(v.H) + ' na prova, ' + _pct(v.hoje) + ' em ' + v.quando); }
     L.push('', '## Quem ensinou quem', ''); if (!s.arvore.length) L.push('- ' + this._ninguem(s)); for (const a of s.arvore) L.push('- ' + this._nomeSala(a.de) + ' → ' + this._nomeSala(a.para) + (a.espelho ? ' (ao contrário)' : '') + ': `' + a.leiDe + '` virou `' + a.lei + '` (' + _pct(a.H) + ' contra ' + _pct(a.regua) + ') · ' + a.quando);
     L.push('', '## Moldes', ''); if (!s.moldes.length) L.push('- nenhum ainda: nascem quando uma sala se forma'); for (const m of s.moldes) L.push('- ' + (m.jeito ? m.jeito + ' — ' : '') + '`' + m.nome + '` · nasceu em ' + this._nomeSala(m.nasceu) + ' · ensinou ' + m.ensinou + ' · tentativas que passaram da régua: ' + (Object.entries(m.tentativas).filter(([, v]) => !v.endsWith('/0')).map(([k, v]) => k + ' ' + v).join(', ') || 'nenhuma'));
+    const c = s.camara; L.push('', '## ⏳ A Sala do Tempo', '', '- ' + (c.viagem ? 'dentro agora: #' + c.viagem.dupla.join(' e #') + ', ' + c.viagem.sala + ', dia ' + c.viagem.dia + ' de ' + LAU_CAM_DIAS : 'vazia agora: ' + c.porque), '- ' + this._camFrase(c), '- energia paga para entrar: ' + Math.round(c.pago)); for (const d of c.diario) L.push('- ' + d.quando + ' · #' + d.dupla.join(' e #') + ' · ' + d.sala + ': ' + d.fim + (d.veredito ? ' → ' + d.veredito + ' (' + _pct(d.H) + ') `' + d.lei + '`' : ''));
     L.push('', '## O que se aprende numa sala ajuda em outra?', '', '- ' + this._fraseTeste(s.teste), '- caminhos (passaram da régua / propostas): ' + (Object.entries(s.rotas).map(([k, v]) => k + ' ' + v[0] + '/' + v[1]).join(' · ') || 'nenhum'), '- alarme (placebo e regra 30): ' + s.alarmes.falsas + ' falsas em ' + s.alarmes.tentativas, '- custo: ' + s.custo.propostas + ' propostas nesta sessão, ' + s.custo.msPorProposta + ' ms cada, maior ' + s.custo.maxProposta + ' ms; maior passo do relógio ' + s.custo.maxRelogio + ' ms', '', '## Eventos', '');
     for (const e of this._ev.slice(0, 25)) L.push('- ' + e.quando + ' [' + e.tipo + '] ' + e.msg); return L.join('\n');
   }
@@ -585,6 +712,8 @@ export class LAUREA {
   _render() {
     const w = typeof document !== 'undefined' && document.getElementById('lauJanela'); if (!w) return; const s = this.getStats(), li = x => '<div style="margin:2px 0;">' + x + '</div>', tit = x => '<div style="margin:12px 0 4px;color:#8fe0b8;font-weight:bold;">' + x + '</div>';
     let h = '<div style="color:#a9c9ba;">Comprovada = vence a moeda. Formada = vence a melhor regra de um corte só. Depois disso, a régua é a própria campeã, e só ela paga.</div>';
+    const c = s.camara; h += tit('⏳ A Sala do Tempo') + '<div style="border:1px solid #c9a94a;border-radius:6px;padding:6px 8px;background:#17160c;">' + (c.viagem ? li('<b>#' + _esc(c.viagem.dupla.join(' e #')) + '</b> lá dentro · ' + _esc(c.viagem.sala)) + li('dia <b>' + c.viagem.dia + '</b> de ' + LAU_CAM_DIAS) + '<div style="height:6px;background:#3a351c;border-radius:3px;"><div style="height:6px;border-radius:3px;background:#f0c04a;width:' + Math.round(100 * c.viagem.dia / LAU_CAM_DIAS) + '%;"></div></div>' : li('vazia agora: ' + _esc(c.porque)) + '<button id="lauEntrar" style="padding:5px 10px;margin:4px 0;">Chamar uma dupla agora</button>') + li('<span style="color:#a9c9ba;">' + _esc(this._camFrase(c)) + '</span>')
+      + c.diario.slice(0, 4).map(d => li('#' + _esc(d.dupla.join(' e #')) + ' · <b>' + _esc(d.sala) + '</b>: ' + _esc(d.fim) + (d.veredito ? ' → <b>' + _esc(d.veredito) + '</b> (' + _pct(d.H) + ') ' + _esc(d.lei) : ''))).join('') + '</div>';
     h += tit('O que se aprende numa sala ajuda em outra?') + li(_esc(this._fraseTeste(s.teste)));
     h += tit('Quem ensinou quem') + (s.arvore.length ? s.arvore.slice(0, 8).map(a => '<div style="border-left:3px solid #63c79a;padding:2px 8px;margin:4px 0;">' + _esc(this._nomeSala(a.de)) + ' → <b>' + _esc(this._nomeSala(a.para)) + '</b>' + (a.espelho ? ' <span style="color:#f0c04a;">(ao contrário)</span>' : '') + '<br><span style="color:#a9c9ba;">' + _esc(a.leiDe) + '</span><br>' + _esc(a.lei) + ' · ' + _pct(a.H) + ' contra ' + _pct(a.regua) + '</div>').join('') : li(this._ninguem(s)));
     h += tit('Salas');
@@ -593,7 +722,7 @@ export class LAUREA {
       if (this._falta(x)) h += li('<span style="color:#f0c04a;">' + _esc(this._falta(x)) + '</span>'); if (x.futuro) h += li('🔭 futuro: ' + _esc(this._fraseFuturo(x.futuro))); if (x.vencidas[0]) h += li('<span style="color:#e0b080;">⏳ diploma vencido: ' + _esc(x.vencidas[0].texto) + ' (' + _pct(x.vencidas[0].H) + ' na prova, ' + _pct(x.vencidas[0].hoje) + ' depois)</span>'); h += '</div>'; }
     h += tit('Moldes (a lei sem os números)') + (s.moldes.length ? s.moldes.map(m => li('🧬 <b>' + _esc(m.jeito || m.nome) + '</b> · nasceu em ' + _esc(this._nomeSala(m.nasceu)) + ' · ensinou ' + m.ensinou + ' sala(s)' + Object.entries(m.traducoes).map(([k, t]) => '<br><span style="color:#a9c9ba;">&nbsp;&nbsp;' + _esc(this._nomeSala(k)) + ': ' + _esc(t) + '</span>').join(''))).join('') : li('nenhum ainda'));
     h += '<div style="margin-top:10px;color:#a9c9ba;">alarme (placebo e regra 30): ' + s.alarmes.falsas + ' falsas em ' + s.alarmes.tentativas + ' · energia dada ' + s.energia + ' · ' + s.custo.propostas + ' propostas, ' + s.custo.msPorProposta + ' ms cada</div>';
-    h += '<div style="margin-top:6px;color:#8aa89a;max-height:160px;overflow-y:auto;">' + this._ev.slice(0, 14).map(e => '<div>' + _esc(e.quando + ' [' + e.tipo + '] ' + e.msg) + '</div>').join('') + '</div>'; w.querySelector('#lauCorpo').innerHTML = h;
+    h += '<div style="margin-top:6px;color:#8aa89a;max-height:160px;overflow-y:auto;">' + this._ev.slice(0, 14).map(e => '<div>' + _esc(e.quando + ' [' + e.tipo + '] ' + e.msg) + '</div>').join('') + '</div>'; w.querySelector('#lauCorpo').innerHTML = h; const be = w.querySelector('#lauEntrar'); if (be) be.onclick = () => { this._camara(true); this._render(); };
   }
 }
 // o carregador do hub usa isClass: false: o módulo nasce ao ser importado
