@@ -1,6 +1,6 @@
 // ./js/modules/OMEGA/laurea.js
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  L.Á.U.R.E.A. — Leis Aprovadas que Unem Raciocínios Entre Áreas (2027-01-01) · v1.0.0
+//  L.Á.U.R.E.A. — Leis Aprovadas que Unem Raciocínios Entre Áreas (2027-01-01) · v1.0.1
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  MEDIDO NA BANCADA (milenio/formatura/RESULTADOS.md): a régua + aprender com o erro formam 5 salas em 18 a 190 propostas (o museu de antes: nenhuma em
 //   600, quase sempre). Os moldes de outras salas: em duas medidas com sementes novas NÃO ficou provado que ajudam no conjunto. O placar continua no celular.
@@ -36,7 +36,7 @@
 //  DESLIGAR: window.laureaOff = true (tudo) · laureaSemRegua · laureaSemMoldes · laureaSemTransferencia (todas autodidatas) · laureaSemFuturo ·
 //   laureaSemVida (nenhuma energia).   LER: laurea.relatorio() · laurea.getStats()
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const LAU_VERSAO = '1.0.0', LAU_LS = 'laurea_m1';
+const LAU_VERSAO = '1.0.1', LAU_LS = 'laurea_m1';
 const LAU_P_PROPOR = 0.85;           // das conjecturas de sala, quantas passam por aqui (o resto segue o museu de sempre)
 const LAU_OLHAR = 144, LAU_ENCAIXES = 36, LAU_TENTA = 6;   // linhas que cada criatura olha, encaixes que experimenta (igual para aluna e autodidata) e encaixes por molde
 const LAU_FOLGA = 0.01;              // 1 ponto: sem isso a régua subiria de milímetro em milímetro, pagando cada um
@@ -263,7 +263,7 @@ export class LAUREA {
 
   // ── quais salas entram ──
   _serve(S) { return !!(S && S.modo === 'classe' && S.dados && S.dados.n >= 60 && !S.controle && !S.induz && S.dados.iV.length >= 5 && S.dados.iF.length >= 5); }
-  _falsa(S) { return !!(S.placebo || S.aberto); }   // salas sem lei: servem de alarme
+  _falsa(S) { return !!(S.placebo || S.id === 'regra30'); }   // salas sem lei: servem de alarme. [1.0.1] uma sala ABERTA (zeta × GUE) não é alarme: é pergunta de verdade, e uma lei aprovada ali vale
   _humana(S) { return !!S.teoria && !(typeof window !== 'undefined' && window.protagorasReguaOff === true); }
 
   // ── a lei como função de uma linha [oA, oB, v, g, teoria, extras] ──
@@ -328,7 +328,7 @@ export class LAUREA {
     const nv = st.nivel; try { this._julgar(S, st, r, id, R, P, humana, H); } finally { nota(); if (P) st.trava = r.formou || st.nivel !== nv ? 0 : (st.trava | 0) + 1; }
   }
   _julgar(S, st, r, id, R, P, humana, H) {
-    if (this._falsa(S)) { this._m.controles++; if (r.status === 'FALSA_DESCOBERTA' || (S.aberto && r.status === 'SALA_COMPROVADA')) { this._m.falsas++; this._evento('ALARME', '⚠ ' + S.nome + ': uma lei passou onde nada deveria passar: ' + r.texto); } return; }
+    if (this._falsa(S)) { this._m.controles++; if (r.status === 'FALSA_DESCOBERTA' || r.status === 'SALA_COMPROVADA') { this._m.falsas++; this._evento('ALARME', '⚠ ' + S.nome + ': uma lei passou onde nada deveria passar: ' + r.texto); } return; }
     if (r.status !== 'SALA_COMPROVADA') return;
     const mesma = st.campea && st.campea.keys.join('|') === id;
     if (humana) {   // a regra humana já foi vencida pela conta do Hardy; daí em diante a campeã é a régua
